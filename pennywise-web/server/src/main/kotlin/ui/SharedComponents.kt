@@ -117,7 +117,6 @@ object SharedComponents {
                     attributes["rel"] = "noopener noreferrer"
                     +"Paresh Kalinani"
                 }
-                +"."
             }
             p(classes = "site-legal-copy") {
                 +"Licensed under the "
@@ -125,7 +124,6 @@ object SharedComponents {
                     attributes["rel"] = "noopener noreferrer"
                     +"GNU AGPLv3"
                 }
-                +"."
             }
         }
     }
