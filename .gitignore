@@ -110,3 +110,4 @@ email-bridge/.pytest_cache/
 email-bridge/data/
 /.idea/
 /local-stuff/
+/scripts/build_release.ps1

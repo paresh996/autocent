@@ -77,7 +77,9 @@ jobs:
 
       - name: Set up Android SDK
         if: steps.tag_check.outputs.exists == 'false'
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
 
       - name: Cache Gradle packages
         if: steps.tag_check.outputs.exists == 'false'
