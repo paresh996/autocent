@@ -1,9 +1,5 @@
 <a name="top"></a>
-<p align="center">
-  <a href="https://github.com/paresh996/autocent">
-    <img src="banner.png" alt="Autocent" width="160" />
-  </a>
-</p>
+[![Autocent: Automate your cents, from bank alerts to Beancount ledgers](banner.png)](https://autocent.paresh.is-cool.dev/)
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL%20v3-blue" alt="License" /></a>
   <a href="https://developer.android.com/about/versions/oreo/android-8.0"><img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84" alt="Android" /></a>
@@ -25,30 +21,20 @@ I am a computer engineer who wrote Android apps long before Kotlin existed, and 
 
 
 ## Screenshots
-
-<details>
-<summary>In-app screenshots (light and dark themes)</summary>
-
-<br/>
-
 **Light theme**
 
 <table>
 <tr>
 <td><img src="screenshots/home-light.png" width="160"/></td>
-<td><img src="screenshots/home-scroll-light.png" width="160"/></td>
 <td><img src="screenshots/analytics-light.png" width="160"/></td>
 <td><img src="screenshots/analytics-scroll-light.png" width="160"/></td>
 <td><img src="screenshots/transaction-detail-light.png" width="160"/></td>
-<td><img src="screenshots/chat-light.png" width="160"/></td>
 </tr>
 <tr>
 <td align="center">Home</td>
-<td align="center">Financial Brain</td>
 <td align="center">Analytics</td>
 <td align="center">Trends</td>
 <td align="center">Details</td>
-<td align="center">AI Chat</td>
 </tr>
 </table>
 
@@ -56,24 +42,18 @@ I am a computer engineer who wrote Android apps long before Kotlin existed, and 
 
 <table>
 <tr>
-<td><img src="screenshots/home-dark.png" width="160"/></td>
 <td><img src="screenshots/home-scroll-dark.png" width="160"/></td>
 <td><img src="screenshots/analytics-dark.png" width="160"/></td>
 <td><img src="screenshots/account-detail-dark.png" width="160"/></td>
-<td><img src="screenshots/accounts-dark.png" width="160"/></td>
 <td><img src="screenshots/chat-dark.png" width="160"/></td>
 </tr>
 <tr>
-<td align="center">Home</td>
 <td align="center">Financial Brain</td>
 <td align="center">Analytics</td>
 <td align="center">Account Detail</td>
-<td align="center">Accounts</td>
 <td align="center">AI Chat</td>
 </tr>
 </table>
-
-</details>
 
 ## How it works
 
@@ -85,12 +65,12 @@ I am a computer engineer who wrote Android apps long before Kotlin existed, and 
 
 Everything in PennyWise (SMS parsing, multi-currency tracking, budgets, subscriptions, loans, groups, webhooks, on-device AI chat, and MCP relay) is still here. Autocent adds:
 
-- **In-place editing and manual entry**: Edit any field directly on Transaction Details with UNDO, swipe lists to recategorize or split all 5 transaction types, and use a `+ - * / =` calculator bar above the keypad.
+- **In-place editing and manual entry**: Edit any field directly on Transaction Details with UNDO and swipe lists to recategorize or split all 5 transaction types.
 - **Refunds, reimbursables, and duplicates**: Link cross-currency refunds and reimbursements, track expected reimbursements with custom-time daily reminders and a Postpone action, tuck matching SMS/Email/Notification/UPI alerts behind a `+N` badge, and lock reconciled ranges with Freeze Periods.
 - **Needs vs Wants and Investments**: Every Expense and Credit carries a Needs or Wants tag, with Investment as its own category type (9 sub-categories) and scheduled Tags Review reminders.
 - **Financial Brain**: Five budgeting models (including Auto-Adaptive), a rolling Wants Wallet, Wants Debt payoff coach, 7-month emergency runway, sinking funds, and "Can I buy this?" checks.
 - **Email sync, rules, and Analytics**: HDFC Bank email parsing (Gmail OAuth, IMAP, or self-hosted Email Bridge), Scrollable Trends and Cumulative charts, and Automatic Rules with OpenStreetMap location radius matching.
-- **Privacy vault, Beancount, and backups**: Lock Sensitive Data with a Keystore-encrypted App PIN and one-way Shake Lock, AES-256-GCM `.autocent` backups (still imports legacy `.pennywisebackup`), Google Drive OAuth2 without Play Services, Beancount `.bean` / `.bean.gpg` / `.zip` round-tripping, and automated backup profiles.
+- **Privacy vault, Beancount, and backups**: Lock Sensitive Data with a Keystore-encrypted App PIN and one-way Shake Lock, AES-256-GCM `.autocent` backups (still imports `.pennywisebackup`), Google Drive OAuth2 without Play Services, Beancount `.bean` / `.bean.gpg` / `.zip` round-tripping, and automated backup profiles.
 - **AI, Demo Mode, and automation**: Multi-model local AI chat (Qwen2.5, Qwen3, Gemma 3), self-hosted MCP relay with Review & Approve Proposals, isolated 12-month Demo Mode, and Tasker/MacroDroid/ADB broadcasts.
 
 Full details live in [docs/FORK_FEATURES.md](docs/FORK_FEATURES.md) and on [autocent.paresh.is-cool.dev](https://autocent.paresh.is-cool.dev).
@@ -101,7 +81,7 @@ The bank SMS parser catalog comes from upstream [PennyWise](https://github.com/s
 
 <details>
 <summary><b>Show every supported bank, by country</b></summary>
-
+<br/>
 <!-- SUPPORTED_BANKS:START (generated by scripts/update-supported-banks.sh — do not edit by hand) -->
 Supporting **187 banks & services** across **27 countries** with **multi-currency** capabilities:
 
@@ -205,10 +185,10 @@ cd autocent
 ```
 
 Requirements: Android 8.0+ (API 26), Android Studio Ladybug or newer, and JDK 21.
+</br>
+### Using PennyWise already and want to try Autocent?
 
-### Migrating from PennyWise
-
-Export a `.pennywisebackup` file from PennyWise, install Autocent, and import it from Settings > Data & Backup > Import Data. Both plain and `PWENC` encrypted backups work (including `refund_links`). Future exports use `.autocent`. Deep links accept both `autocent://` and `pennywise://`.
+Get the `.pennywisebackup` file from PennyWise, install Autocent, and import it from Settings > Data & Backup > Import Data. 
 
 ## Documentation
 
@@ -218,7 +198,6 @@ Export a `.pennywisebackup` file from PennyWise, install Autocent, and import it
 - [docs/backup-format.md](docs/backup-format.md): backup schema details
 - [docs/UPSTREAM_SYNC_GUIDE.md](docs/UPSTREAM_SYNC_GUIDE.md): pulling updates from upstream
 - [PRIVACY.md](PRIVACY.md) / [SECURITY.md](SECURITY.md) / [TRADEMARKS.md](TRADEMARKS.md)
-- Website & guide: [autocent.paresh.is-cool.dev](https://autocent.paresh.is-cool.dev)
 
 ## Credits and upstream contributors
 
