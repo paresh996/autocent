@@ -1,7 +1,7 @@
 <a name="top"></a>
 <p align="center">
   <a href="https://github.com/paresh996/autocent">
-    <img src="screenshots/autocent-logo.png" alt="Autocent" width="160" />
+    <img src="banner.png" alt="Autocent" width="160" />
   </a>
 </p>
 <p align="center">
@@ -19,11 +19,61 @@ A free, open-source Android expense tracker that turns bank SMS and email alerts
 
 ## Why I built Autocent
 
-I used a closed-source SMS expense tracker for years because it parsed messages well, caught duplicates, linked refunds, and felt easy to use. What bothered me was what it missed. It was closed source, and it had no Beancount support, no automatic rules, and no lock for sensitive numbers. Other apps each covered one of those pieces, never all of them in one place.
+I used a closed-source SMS expense tracker for years because it parsed alerts well, caught duplicates, and linked refunds. It bothered me that it was closed source and had no Beancount support, no automatic rules, and no lock for sensitive numbers. When I found [PennyWise](https://pennywise.zynth.dev), it covered the core experience in the open, so I built Autocent around it to automate as much as possible, including bank emails (HDFC Bank works out of the box today) and Beancount workflows.
 
-Then I found [PennyWise](https://pennywise.zynth.dev). It already did most of what I liked about the closed-source app, and it was open source. That led to Autocent: short for automating as much as I could around money, including bank emails, because many banks skip SMS alerts for small amounts while emails stay free. Only HDFC Bank email parsing works out of the box today.
+I am a computer engineer who wrote Android apps long before Kotlin existed, and I built Autocent with heavy help from AI while learning Kotlin. Updates and upstream syncs happen when I have time, since AI tokens cost money and this fork has drifted far from upstream. Read the full story on [autocent.paresh.is-cool.dev](https://autocent.paresh.is-cool.dev/why-autocent) or browse the [user guide](https://autocent.paresh.is-cool.dev/guide).
 
-I am a computer engineer who built Android apps long before Kotlin existed. I am still learning Kotlin, and I built Autocent with heavy help from AI. It burnt a lot of tokens. Because tokens cost money and this fork has drifted far from upstream, bug fixes, new features, and upstream syncs happen when I have time. Clear bug reports are always helpful.
+
+## Screenshots
+
+<details>
+<summary>In-app screenshots (light and dark themes)</summary>
+
+<br/>
+
+**Light theme**
+
+<table>
+<tr>
+<td><img src="screenshots/home-light.png" width="160"/></td>
+<td><img src="screenshots/home-scroll-light.png" width="160"/></td>
+<td><img src="screenshots/analytics-light.png" width="160"/></td>
+<td><img src="screenshots/analytics-scroll-light.png" width="160"/></td>
+<td><img src="screenshots/transaction-detail-light.png" width="160"/></td>
+<td><img src="screenshots/chat-light.png" width="160"/></td>
+</tr>
+<tr>
+<td align="center">Home</td>
+<td align="center">Financial Brain</td>
+<td align="center">Analytics</td>
+<td align="center">Trends</td>
+<td align="center">Details</td>
+<td align="center">AI Chat</td>
+</tr>
+</table>
+
+**Dark theme**
+
+<table>
+<tr>
+<td><img src="screenshots/home-dark.png" width="160"/></td>
+<td><img src="screenshots/home-scroll-dark.png" width="160"/></td>
+<td><img src="screenshots/analytics-dark.png" width="160"/></td>
+<td><img src="screenshots/account-detail-dark.png" width="160"/></td>
+<td><img src="screenshots/accounts-dark.png" width="160"/></td>
+<td><img src="screenshots/chat-dark.png" width="160"/></td>
+</tr>
+<tr>
+<td align="center">Home</td>
+<td align="center">Financial Brain</td>
+<td align="center">Analytics</td>
+<td align="center">Account Detail</td>
+<td align="center">Accounts</td>
+<td align="center">AI Chat</td>
+</tr>
+</table>
+
+</details>
 
 ## How it works
 
@@ -31,54 +81,26 @@ I am a computer engineer who built Android apps long before Kotlin existed. I am
 2. Autocent extracts the amount, merchant, category, Needs or Wants tag, account, and date on your device.
 3. Edit entries in place, link refunds, inspect trends, test purchases with Financial Brain, or export to `.autocent`, Beancount, or CSV.
 
-For the full change list compared to upstream, see [docs/FORK_FEATURES.md](docs/FORK_FEATURES.md).
-
 ## What Autocent adds on top of PennyWise
 
-PennyWise's SMS parsing, multi-currency tracking, budgets, subscriptions, loans, groups, webhooks, on-device AI chat, and MCP relay are all still here. On top of that base, Autocent adds:
+Everything in PennyWise (SMS parsing, multi-currency tracking, budgets, subscriptions, loans, groups, webhooks, on-device AI chat, and MCP relay) is still here. Autocent adds:
 
-### Editing and entry
-- Transaction Details is the editing screen. Tap merchant, amount, currency, type, category or split, date, account, tags, notes, reference, receipt (image or PDF), or location to edit in place. Use the UNDO button at the top to revert changes from that visit.
-- Manual entry uses the same layout, remembers a merchant's usual category, defaults to a Cash account if needed, and includes a `+ - * / =` calculator bar above the number pad.
-- Swipe left or tap a category icon in lists to change category, apply it to past rows from the same merchant, or split any of the 5 transaction types (Expense, Income, Investment, Credit, Transfer).
+- **In-place editing and manual entry**: Edit any field directly on Transaction Details with UNDO, swipe lists to recategorize or split all 5 transaction types, and use a `+ - * / =` calculator bar above the keypad.
+- **Refunds, reimbursables, and duplicates**: Link cross-currency refunds and reimbursements, track expected reimbursements with custom-time daily reminders and a Postpone action, tuck matching SMS/Email/Notification/UPI alerts behind a `+N` badge, and lock reconciled ranges with Freeze Periods.
+- **Needs vs Wants and Investments**: Every Expense and Credit carries a Needs or Wants tag, with Investment as its own category type (9 sub-categories) and scheduled Tags Review reminders.
+- **Financial Brain**: Five budgeting models (including Auto-Adaptive), a rolling Wants Wallet, Wants Debt payoff coach, 7-month emergency runway, sinking funds, and "Can I buy this?" checks.
+- **Email sync, rules, and Analytics**: HDFC Bank email parsing (Gmail OAuth, IMAP, or self-hosted Email Bridge), Scrollable Trends and Cumulative charts, and Automatic Rules with OpenStreetMap location radius matching.
+- **Privacy vault, Beancount, and backups**: Lock Sensitive Data with a Keystore-encrypted App PIN and one-way Shake Lock, AES-256-GCM `.autocent` backups (still imports legacy `.pennywisebackup`), Google Drive OAuth2 without Play Services, Beancount `.bean` / `.bean.gpg` / `.zip` round-tripping, and automated backup profiles.
+- **AI, Demo Mode, and automation**: Multi-model local AI chat (Qwen2.5, Qwen3, Gemma 3), self-hosted MCP relay with Review & Approve Proposals, isolated 12-month Demo Mode, and Tasker/MacroDroid/ADB broadcasts.
 
-### Refunds, duplicates, and Freeze Periods
-- Link an Expense or Credit to one or more Income entries (including across currencies) with exact per-link offsets. Lists, Home, Analytics, AI, and the web dashboard show your net out-of-pocket cost. Surplus reimbursements count as Income.
-- Mark any Expense or Credit as reimbursable (both when adding a transaction manually and from its Hero Card) with an expected amount (auto-clamped if the transaction amount decreases), settlement date/time (defaulting to 7 days out at the transaction's time), and optional daily reminders fired at that same time starting 3 days before (continuing while overdue and stopping automatically once linked reimbursements settle it). Notifications include a **Postpone** action that opens the dialog directly.
-- Matching alerts across SMS, Email, Notification, and UPI tuck behind the main row with a `+N` badge (SMS wins over Email) instead of disappearing. Tap See Duplicates to promote one as main, unlink it, or merge clusters.
-- Freeze Periods lock named date and time ranges so syncs, rules, imports, deletes, and Force Resync cannot touch reconciled history.
-
-### Needs vs Wants, Investments, and tags review
-- Every Expense and Credit gets either Needs or Wants (never both), with category defaults. Investment is its own category type with 9 built-in sub-categories (Mutual Funds, Crypto, Fixed Deposits, Direct Stocks, Sovereign Gold Bonds, Corporate Bonds, Real Estate, F&O, PPF/NSC/NPS).
-- Tags Review reminders at midnight (daily, weekly, or monthly) let you flip auto-tagged items between Needs and Wants quickly. Rule-tagged and manual entries are skipped.
-
-### Financial Brain and "Can I buy this?"
-- Five budgeting models: Auto-Adaptive (adjusts for city cost tier, age, and income with a 12% investment floor), 50/20/30 FIRE, 60/20/20, 55/25/20, and 50/30/20.
-- Tracks a rolling Wants Wallet (capped at 30 months), a Wants Debt payoff coach, a 7-month emergency runway, upcoming bill reservations, sinking funds, idle cash, and purchase checks for general Wants, essentials, vehicles (20-4-10 rule), and homes (30-30-3 rule).
-- Full formulas and examples live in [docs/FINANCIAL_BRAIN_GUIDE.md](docs/FINANCIAL_BRAIN_GUIDE.md).
-
-### Analytics, rules, and location
-- Scrollable Trends bar chart (weekly, monthly, quarterly, yearly) with overlay lines, drill-down to matching transactions, zoomable line charts, and a Cumulative running-total graph.
-- Multi-select filters for types, categories, tags, and accounts, Last FY (April to March), and Set as Default for your preferred starting view.
-- Automatic Rules add Location radius matching (50 m to 1 km via OpenStreetMap), Reference/UTR, Recurring status, Exclude from Analytics, Currency, SMS Sender, and setting Account as an action.
-
-### Privacy vault and backups
-- Lock Sensitive Data hides Income, Investments, Account Balances, Account Details, and Data & Backup behind authentication with a 15-second auto-relock. Long-press any lock icon (or the Lock Data quick toggle) to jump to Security settings.
-- Custom 4 to 6 digit App PIN encrypted in Android Keystore (30-second lockout after 5 failed tries), plus one-way Shake Lock.
-- Export AES-256-GCM encrypted `.autocent` backups that keep links, duplicate clusters, locations, Freeze Periods, Financial Brain settings, webhooks, and security preferences. Import still reads legacy PennyWise `.pennywisebackup` files (including `PWENC` and `refund_links`).
-- Export and import Beancount `.bean`, OpenPGP `.bean.gpg`, or receipt-bundled `.zip` ledgers with field-level diff previews and posting-free `custom "autocent-duplicate-transaction"` directives.
-- Google Drive sync uses browser OAuth2 + PKCE and works without Google Play Services. Automated Backup Profiles support daily, weekly, monthly, quarterly, and cron schedules with retention pruning. CSV export/import handles 19 columns.
-
-### Local AI, MCP access, Demo Mode, and automation
-- Local AI Chat lets you switch between Qwen2.5-1.5B-Instruct (1,524 MB), Qwen3-0.6B (585 MB), and Gemma 3 1B-IT (557 MB) with pause/resume downloads.
-- AI Access (MCP) shows a caution prompt first, runs 5, 15, or 30 minute sessions, supports custom `http://` or `https://` self-hosted relays (`relay/`), and defaults to Review & Approve Proposals while keeping the web dashboard read-only.
-- Demo Mode loads 12 months of isolated mock data (loans, duplicates, refunds, budgets, goals, and Financial Brain).
-- External Automation lets MacroDroid, Tasker, Automate, Termux, or ADB create, edit, or delete transactions via broadcast intents. See [docs/AUTOMATION_GUIDE.md](docs/AUTOMATION_GUIDE.md).
-- Settings includes an instant search bar above Quick Toggles (long-press Dark Theme for Appearance, Lock Data for Security), Tracking-Only accounts, compact or relaxed density, Google Sans Flex, Odometer digit roll, and Circular theme reveal.
+Full details live in [docs/FORK_FEATURES.md](docs/FORK_FEATURES.md) and on [autocent.paresh.is-cool.dev](https://autocent.paresh.is-cool.dev).
 
 ## Supported banks and countries
 
-The bank SMS parser catalog comes from upstream [PennyWise](https://github.com/sarim2000/pennywiseai-tracker) and its contributors:
+The bank SMS parser catalog comes from upstream [PennyWise](https://github.com/sarim2000/pennywiseai-tracker) and its contributors. **HDFC Bank email parsing** is also supported out of the box.
+
+<details>
+<summary><b>Show every supported bank, by country</b></summary>
 
 <!-- SUPPORTED_BANKS:START (generated by scripts/update-supported-banks.sh — do not edit by hand) -->
 Supporting **187 banks & services** across **27 countries** with **multi-currency** capabilities:
@@ -165,72 +187,9 @@ Supporting **187 banks & services** across **27 countries** with **multi-currenc
 **Enpara**
 <!-- SUPPORTED_BANKS:END -->
 
-To request a new SMS bank parser or report an SMS parsing issue, open a [bank support request on PennyWise](https://github.com/sarim2000/pennywiseai-tracker/issues/new?template=bank_support_request.md). For email parser issues or requests, open an [issue on Autocent](https://github.com/paresh996/autocent/issues).
-
-## Privacy and network calls
-
-Transactions, SMS, emails, and local AI all run on your phone. There are no ads, analytics SDKs, or crash-reporting SDKs. Full details are in [PRIVACY.md](PRIVACY.md).
-
-The app only makes outbound network calls for these optional or user-triggered features:
-1. Exchange rates from `open.er-api.com` when you hold multiple currencies or open the currency picker (sends only a 3-letter currency code).
-2. City cost-of-living lookup for Financial Brain's Auto-Adaptive model when toggled on (a bundled city list works offline).
-3. On-device AI model downloads (557 MB to 1,524 MB) from Hugging Face if you download a model in Settings > AI Features.
-4. Email Sync and Google Drive backup when you configure them. Tokens stay sealed in Android Keystore.
-5. AI Access relay while you explicitly run a 5, 15, or 30 minute session. You can host `relay/` yourself.
-6. Links that open in your browser.
-
-## Screenshots
-
-Existing captures in `screenshots/` and `fastlane/` are being refreshed alongside the new icon and banner.
-
-<details>
-<summary>In-app screenshots (light and dark themes)</summary>
-
-<br/>
-
-**Light theme**
-
-<table>
-<tr>
-<td><img src="screenshots/home-light.png" width="160"/></td>
-<td><img src="screenshots/home-scroll-light.png" width="160"/></td>
-<td><img src="screenshots/analytics-light.png" width="160"/></td>
-<td><img src="screenshots/analytics-scroll-light.png" width="160"/></td>
-<td><img src="screenshots/transaction-detail-light.png" width="160"/></td>
-<td><img src="screenshots/chat-light.png" width="160"/></td>
-</tr>
-<tr>
-<td align="center">Home</td>
-<td align="center">Financial Brain</td>
-<td align="center">Analytics</td>
-<td align="center">Trends</td>
-<td align="center">Details</td>
-<td align="center">AI Chat</td>
-</tr>
-</table>
-
-**Dark theme**
-
-<table>
-<tr>
-<td><img src="screenshots/home-dark.png" width="160"/></td>
-<td><img src="screenshots/home-scroll-dark.png" width="160"/></td>
-<td><img src="screenshots/analytics-dark.png" width="160"/></td>
-<td><img src="screenshots/account-detail-dark.png" width="160"/></td>
-<td><img src="screenshots/accounts-dark.png" width="160"/></td>
-<td><img src="screenshots/chat-dark.png" width="160"/></td>
-</tr>
-<tr>
-<td align="center">Home</td>
-<td align="center">Financial Brain</td>
-<td align="center">Analytics</td>
-<td align="center">Account Detail</td>
-<td align="center">Accounts</td>
-<td align="center">AI Chat</td>
-</tr>
-</table>
-
 </details>
+
+To request a new SMS bank parser or report an SMS parsing issue, open a [bank support request on PennyWise](https://github.com/sarim2000/pennywiseai-tracker/issues/new?template=bank_support_request.md). For email parser issues, open an [issue on Autocent](https://github.com/paresh996/autocent/issues).
 
 ## Quick start
 
@@ -258,7 +217,8 @@ Export a `.pennywisebackup` file from PennyWise, install Autocent, and import it
 - [docs/AUTOMATION_GUIDE.md](docs/AUTOMATION_GUIDE.md): MacroDroid, Tasker, and ADB automation reference
 - [docs/backup-format.md](docs/backup-format.md): backup schema details
 - [docs/UPSTREAM_SYNC_GUIDE.md](docs/UPSTREAM_SYNC_GUIDE.md): pulling updates from upstream
-- [PRIVACY.md](PRIVACY.md) / [SECURITY.md](SECURITY.md) / [TRADEMARKS.md](TRADEMARKS.md) / [CONTRIBUTING.md](CONTRIBUTING.md)
+- [PRIVACY.md](PRIVACY.md) / [SECURITY.md](SECURITY.md) / [TRADEMARKS.md](TRADEMARKS.md)
+- Website & guide: [autocent.paresh.is-cool.dev](https://autocent.paresh.is-cool.dev)
 
 ## Credits and upstream contributors
 
@@ -328,8 +288,8 @@ GNU Affero General Public License v3.0. See [LICENSE](LICENSE).
 ---
 
 <p align="center">
+<a href="https://autocent.paresh.is-cool.dev">Website</a> •
 <a href="https://github.com/paresh996/autocent/releases">Download</a> •
 <a href="https://pennywise.zynth.dev">Upstream PennyWise</a> •
-<a href="https://github.com/paresh996/autocent/issues">Report Bug</a> •
-<a href="https://github.com/paresh996/autocent/issues">Request Feature</a>
+<a href="https://github.com/paresh996/autocent/issues">Report Bug</a>
 </p>

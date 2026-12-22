@@ -19,6 +19,13 @@ upstream merges stay clean; new exports use `.autocent`.
   `app/build.gradle.kts` reads them into `BuildConfig.UPSTREAM_BASE_VERSION` /
   `UPSTREAM_BASE_COMMIT` (shown on **About**), and `advance-base` updates the
   `<!-- UPSTREAM_BASE -->...<!-- /UPSTREAM_BASE -->` marker in `README.md`.
+- **Supported banks auto-generation rule:** Never hand-edit the
+  `<!-- SUPPORTED_BANKS:START -->...<!-- SUPPORTED_BANKS:END -->` block (inside
+  `<details>`) or `<!-- BANKS_SUMMARY -->` marker in `README.md`. Run
+  `scripts/update-supported-banks.sh` after changing any bank parser — it
+  regenerates `README.md`, `docs/supported-banks.json`,
+  `pennywise-web/server/src/main/resources/supported-banks.json`, and
+  `bank-samples.json` via `SupportedBanksDocTest` / `BankSamplesDocTest`.
 
 **This file is a router, not a manual.** Read the linked topic doc when a task
 touches its area. Everything under **Hard Constraints** is non-negotiable.
