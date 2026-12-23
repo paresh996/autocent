@@ -1,4 +1,4 @@
-"""FastAPI application for PennyWise Self-Hosted Email Bridge."""
+"""FastAPI application for Autocent Self-Hosted Email Bridge."""
 
 from __future__ import annotations
 
@@ -60,7 +60,7 @@ def create_app(settings: Settings | None = None, db: BridgeDatabase | None = Non
                 bridge_db.close()
 
     app = FastAPI(
-        title="PennyWise Email Bridge",
+        title="Autocent Email Bridge",
         version="1.0.0",
         lifespan=lifespan,
     )

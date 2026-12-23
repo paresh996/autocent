@@ -47,8 +47,8 @@ sequenceDiagram
    *(Or point the `ntfy` app to your own self-hosted `ntfy` server.)*
 4. Open the `ntfy` app → tap **`+`** → subscribe to your topic name.
 5. **Enable Local Broadcasts (Required!):**
-   - In the `ntfy` app, open **Settings → Advanced / Broadcasts** and turn **ON** **"Broadcast received messages"** *(this emits `io.heckel.ntfy.MESSAGE_RECEIVED` locally on your phone when a push arrives)*.
-   - *(Optional)* You can also mute/minimize notification sound for that topic inside `ntfy` so wake-up pings stay silent while still waking Autocent.
+   - In the `ntfy` app, open **Settings -> Advanced** and turn **ON** **"Broadcast messages"** *(this emits `io.heckel.ntfy.MESSAGE_RECEIVED` locally on your phone when a push arrives)*.
+   - *(Optional)* You can also mute or minimize notification sound for that topic inside `ntfy` so wake-up pings stay silent while still waking Autocent.
 
 > [!NOTE]
 > **UnifiedPush users:** Autocent's `EmailPushReceiver` also listens for `org.unifiedpush.android.connector.MESSAGE` if you route wake-ups through UnifiedPush.
@@ -57,11 +57,11 @@ sequenceDiagram
 
 ## Step 2: Configure Autocent
 
-1. Open Autocent → **Settings → SMS & Email Tracking → Email Sync**.
+1. Open Autocent -> **Settings -> SMS & Email Tracking**, turn on **Email Tracking**, and tap **Email Sync**.
 2. Under **Sync & Real-Time Delivery**, select **Real-Time Wake-up via ntfy**.
 3. Fill in:
    - **ntfy Topic filter (optional, recommended):** Enter your exact topic name (e.g., `autocent-mail-8f3a91c4e2b0`). This ensures unrelated `ntfy` notifications on your phone never wake Autocent.
-   - **Shared verification secret (optional, strongly recommended):** Enter a random secret phrase (e.g. generated with `openssl rand -hex 12`). Autocent will only trigger a sync if the incoming `ntfy` message text contains this secret, protecting you even if someone guesses your topic on `ntfy.sh`. *(Stored encrypted in Android Keystore and never retrievable.)*
+   - **Shared verification secret (optional, strongly recommended):** Enter a random secret phrase (e.g. generated with `openssl rand -hex 12`). Autocent will only trigger a sync if the incoming `ntfy` message text contains this secret, which blocks blind or accidental spam publishes to your topic. *(Note: on public `ntfy.sh`, anyone who guesses your topic name can also subscribe and read future wake pings, so keep your topic name random and unguessable—or use a self-hosted, authenticated `ntfy` server. Stored encrypted in Android Keystore and never retrievable.)*
 4. Tap **Save ntfy Settings**.
 5. *(Recommended if using Email Bridge)* Scroll inside the `ntfy` card to **Optional Email Bridge Pull URL**, enter your **Email Bridge Base URL** and **Email Bridge Bearer Token**, and tap **Save Bridge Settings**.
    - If you leave this blank, Autocent will pull from whichever account mode you connected at the top (**Google OAuth** or **IMAP + App Password**).
@@ -86,8 +86,10 @@ Restart the container to apply:
 
 ```bash
 cd email-bridge
-docker compose up -d
+docker compose --profile caddy up -d
 ```
+
+*(If you manage HTTPS with your own reverse proxy instead of the bundled Caddy profile, run `docker compose up -d`.)*
 
 Whenever a new bank email arrives, `email-bridge` caches it in SQLite and sends a minimal `"autocent-wake <NTFY_SECRET>"` ping to `ntfy`. **Zero financial details ever touch the `ntfy` server.**
 
@@ -123,7 +125,7 @@ Within 1–5 seconds:
 
 | Symptom | Fix |
 |---|---|
-| `ntfy` receives the notification, but Autocent doesn't sync | Open the `ntfy` app → **Settings** and verify **"Broadcast received messages"** is turned **ON**. |
+| `ntfy` receives the notification, but Autocent doesn't sync | Open the `ntfy` app -> **Settings -> Advanced** and verify **"Broadcast messages"** is turned **ON**. |
 | Still not syncing after enabling broadcasts | Check that **Email Tracking** is enabled, **Real-Time Wake-up via ntfy** is selected, **ntfy Topic filter** matches your topic spelling, and the **Shared verification secret** matches what the sender sends. |
 | Wake-ups are delayed by several minutes when screen is off | Exempt the **`ntfy`** app (not necessarily Autocent) from battery optimization, and on F-Droid `ntfy` builds ensure **Instant Delivery** is enabled. |
 | `Last sync` updates, but `0 new` and no error | Your push worked! If using Email Bridge, verify `SENDER_FILTERS` in `email-bridge/.env` matches your bank's sender domain. If using OAuth/IMAP directly, check `Sync Now` to confirm inbox access. |

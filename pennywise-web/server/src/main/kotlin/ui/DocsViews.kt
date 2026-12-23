@@ -53,7 +53,7 @@ object DocsViews {
             fileName = "imap-app-password-setup.md",
             group = "Email authentication",
             title = "IMAP + App Password setup",
-            summary = "How to generate a 16-character App Password, enable IMAP, and connect Gmail or any IMAP host without Google Cloud.",
+            summary = "How to generate an App Password and connect Gmail or any supported IMAP host without touching Google Cloud.",
         ),
         DocEntry(
             slug = "google-oauth-setup",

@@ -23,10 +23,10 @@ class NtfyNotifier:
         url = f"{base}/{topic}"
 
         secret = self._settings.ntfy_secret.strip()
-        payload = f"pennywise-wake {secret}" if secret else "pennywise-wake"
+        payload = f"autocent-wake {secret}" if secret else "autocent-wake"
 
         headers = {
-            "Title": "PennyWise Sync",
+            "Title": "Autocent Sync",
             "Priority": "default",
         }
         token = self._settings.ntfy_access_token.strip()

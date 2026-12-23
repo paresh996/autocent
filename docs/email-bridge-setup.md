@@ -56,13 +56,12 @@ Because Google removed App Passwords from the top-level Security menu, use any o
 ### 1.3 Create & Copy the App Password
 1. In the **App name** box, type a label you'll recognize (for example, `Autocent Email Bridge`) and click **Create**.
 2. Google will show a **16-character password** (4 groups of 4 letters, like `abcd efgh ijkl mnop`).
-3. **Copy it immediately.** Once you close the popup, Google will never show it again. *(You can paste it into `.env` with or without spaces.)*
+3. **Copy it immediately.** Once you close the popup, Google will never show it again. *(Remove the spaces before pasting it into `.env` so it is a single 16-character string.)*
 
-### 1.4 Verify IMAP Is Enabled in Gmail
-1. Open [Gmail](https://mail.google.com) on the web.
-2. Click the **Settings gear icon** (top right) → **See all settings**.
-3. Go to the **Forwarding and POP/IMAP** tab.
-4. Under **IMAP access**, ensure **Enable IMAP** is selected, then click **Save Changes** at the bottom.
+### 1.4 Check IMAP Access (Workspace & Non-Gmail Only)
+- **Personal `@gmail.com` accounts:** No action needed. Google removed the manual Enable IMAP toggle in January 2025, and IMAP is permanently enabled.
+- **Google Workspace accounts:** IMAP access is controlled by your Workspace administrator in the Google Admin console.
+- **Non-Gmail providers (Fastmail, iCloud, Yahoo, custom IMAP):** Use your provider's IMAP host, TLS port `993`, and an app-specific password (enable IMAP in webmail settings if required). *(Outlook.com / Hotmail no longer supports IMAP App Passwords.)*
 
 *(For non-Gmail providers like Fastmail, iCloud, or custom IMAP, use your provider's IMAP host, TLS port `993`, and an app-specific password.)*
 
@@ -89,7 +88,8 @@ Edit `.env` and fill in your values:
 ```env
 # Required: Your Gmail / IMAP credentials
 IMAP_EMAIL=you@gmail.com
-IMAP_APP_PASSWORD=xxxx-xxxx-xxxx-xxxx
+# 16-character App Password with no spaces or hyphens
+IMAP_APP_PASSWORD=abcdefghijklmnop
 
 # Required: Paste the random token generated above
 BRIDGE_AUTH_TOKEN=your-generated-random-token
@@ -97,7 +97,7 @@ BRIDGE_AUTH_TOKEN=your-generated-random-token
 # Required for Caddy HTTPS: Your domain pointing to this VM
 BRIDGE_DOMAIN=email-bridge.example.com
 
-# Optional: Comma-separated sender keywords to cache (or * for all emails)
+# Optional: Comma-separated sender keywords to cache (example below matches HDFC; add your banks or use * for all emails)
 SENDER_FILTERS=hdfcbank
 
 # Optional: Auto-delete cached messages after N days
@@ -134,7 +134,7 @@ MESSAGE_RETENTION_DAYS=7
 
 ## Step 4: Connect Email Bridge in Autocent
 
-1. Open Autocent on your phone → **Settings → SMS & Email Tracking → Email Sync**.
+1. Open Autocent on your phone -> **Settings -> SMS & Email Tracking**, turn on **Email Tracking**, and tap **Email Sync**.
 2. Under **Sync & Real-Time Delivery**, select **Self-Hosted Email Bridge**.
 3. Enter:
    - **Email Bridge Base URL (HTTPS):** `https://email-bridge.example.com`
@@ -164,5 +164,5 @@ MESSAGE_RETENTION_DAYS=7
 |---|---|
 | `Test Bridge` fails with connection timeout | Check that your VM firewall / security group allows TCP `80` and `443`, and `docker compose ps` shows both `email-bridge` and `caddy` running. |
 | `Email Bridge health check failed (401)` | `BRIDGE_AUTH_TOKEN` in `.env` does not match the Bearer token entered in Autocent. Re-enter and tap **Save Bridge Settings**. |
-| `imapConnected: false` in `/v1/health` | Check `docker compose logs -f email-bridge`. Usually caused by an incorrect Gmail App Password, 2-Step Verification being off, or IMAP not enabled in Gmail settings. |
+| `imapConnected: false` in `/v1/health` | Check `docker compose logs -f email-bridge`. Usually caused by an incorrect App Password (check for accidental spaces or hyphens in `.env`), 2-Step Verification being off, or IMAP being disabled by a Workspace admin or non-Gmail host. |
 | Expected emails aren't showing up | Check `SENDER_FILTERS` in `.env`. Add your bank's domain comma-separated (e.g., `hdfcbank,icicibank`) or set `SENDER_FILTERS=*`, then run `docker compose --profile caddy up -d`. |

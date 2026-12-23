@@ -1,1 +1,1 @@
-"""PennyWise Self-Hosted Email Bridge package."""
+"""Autocent Self-Hosted Email Bridge package."""

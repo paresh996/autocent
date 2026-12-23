@@ -1,4 +1,4 @@
-"""Environment-driven configuration for PennyWise Email Bridge."""
+"""Environment-driven configuration for Autocent Email Bridge."""
 
 from functools import lru_cache
 from pydantic import Field

@@ -13,25 +13,21 @@ When you publish your own OAuth app in Google Cloud Console without paying for a
 That warning is expected and safe to click past here because:
 
 - You are the developer who created that Client ID in your own Google Cloud project.
-- Only you and the test accounts you allow can use your Client ID.
+- Your Client ID stays private to your own setup, and even if someone else saw it, it can never grant access to your Google account without your login and consent.
 - Your tokens go straight between Google and Autocent on your phone. Autocent has no server sitting in the middle.
 
 Publishing the app to "In production" without paying for verification keeps it free for personal use (Google allows up to 100 unverified users on your own project) and stops your login from expiring every 7 days.
-
-![Google unverified app red warning screen with Advanced link](images/email-guides/oauth-07-unverified-banner.png)
 
 ## Step 1: Gather your app details from Autocent
 
 Before opening Google Cloud Console, copy two values directly from Autocent:
 
-1. Open Autocent and go to Settings, then SMS & Email Tracking, then Email Sync.
+1. Open Autocent, go to Settings -> SMS & Email Tracking, turn on Email Tracking (if you plan to sync Gmail), and tap Email Sync.
 2. Scroll to the Google OAuth 2.0 card.
 3. Expand App details for Google Cloud Console.
 4. Keep this screen handy or copy both values into a note:
    - Package name (usually `dev.autocent` for release builds, or `dev.autocent.debug` for debug builds).
    - SHA-1 certificate fingerprint (calculated automatically from your installed APK).
-
-![Autocent Google OAuth card showing expandable App details for Google Cloud Console](images/email-guides/oauth-01-autocent-app-details.png)
 
 If you ever switch from a debug build to a release build (or from a self-built APK to an official signed release), the package name or SHA-1 can change. You can add another Android OAuth client inside the same Google Cloud project if needed.
 
@@ -45,15 +41,13 @@ If you ever switch from a debug build to a release build (or from a self-built A
 
 No billing account or credit card is required.
 
-![Google Cloud Console New Project dialog](images/email-guides/oauth-02-new-project.png)
-
 ## Step 3: Enable the Gmail API and Google Drive API
 
 1. Open the left menu and go to APIs & Services, then Library.
 2. Search for `Gmail API`, open it, and click Enable.
 3. Go back to Library, search for `Google Drive API`, open it, and click Enable.
 
-![Google Cloud API Library showing Gmail API and Google Drive API](images/email-guides/oauth-03-enable-apis.png)
+If you only want Google Drive backups (and use IMAP or Email Bridge for bank emails), you only need to enable `Google Drive API`.
 
 ## Step 4: Configure the OAuth consent screen
 
@@ -72,7 +66,7 @@ Google Cloud shows this under Google Auth platform (newer layout) or APIs & Serv
    - `https://www.googleapis.com/auth/gmail.readonly` (lets Autocent read bank alert emails without sending, editing, or deleting any mail)
 3. Click Update, then Save.
 
-![Google Cloud Data Access page showing drive.file and gmail.readonly scopes](images/email-guides/oauth-04-scopes.png)
+If you only want Google Drive backups, you can skip `gmail.readonly` (or leave the Gmail permission box unchecked during sign-in).
 
 ### Publish your app to "In production" (important)
 
@@ -83,8 +77,6 @@ If you leave the publishing status on Testing, Google expires your refresh token
 3. Confirm the popup to move the app to In production.
 4. Ignore any prompt asking you to submit for verification. You do not need to verify a personal project, and verification is what triggers Google's review process and security assessment costs.
 
-![Google Cloud Audience page showing Publishing status set to In production](images/email-guides/oauth-05-publish-production.png)
-
 ## Step 5: Create an Android OAuth Client ID
 
 1. Open Clients (or APIs & Services -> Credentials -> Create Credentials -> OAuth client ID).
@@ -92,13 +84,11 @@ If you leave the publishing status on Testing, Google expires your refresh token
 3. Give it a name like `Autocent Android`.
 4. Paste the Package name you copied from Autocent (for example, `dev.autocent` or `dev.autocent.debug`).
 5. Paste the SHA-1 certificate fingerprint you copied from Autocent.
-6. Expand Advanced settings and turn on Enable custom URI scheme (Autocent uses `<package-name>:/oauth2redirect` for browser PKCE sign-in).
-7. Click Create.
-8. Copy the generated Client ID. It ends with `.apps.googleusercontent.com`.
+6. If Advanced settings is visible on this form, expand it and turn on Enable custom URI scheme (Autocent uses `<package-name>:/oauth2redirect` for browser PKCE sign-in).
+7. Click Create, then copy the generated Client ID (it ends with `.apps.googleusercontent.com`).
+8. If Advanced settings was not shown during creation, click your new Android client in the Clients list to open its settings, expand Advanced settings, turn on Enable custom URI scheme, and click Save. Wait 1 to 5 minutes for Google to propagate this change before signing in.
 
 You do not need a client secret. Autocent uses browser OAuth 2.0 with PKCE, so no secret is stored in the app and it works on GrapheneOS, CalyxOS, F-Droid, and standard Android alike.
-
-![Google Cloud Create Android OAuth Client ID form with custom URI scheme enabled](images/email-guides/oauth-06-android-client-id.png)
 
 ## Step 6: Paste the Client ID and sign in inside Autocent
 
@@ -110,17 +100,15 @@ You do not need a client secret. Autocent uses browser OAuth 2.0 with PKCE, so n
 6. Check the boxes for Google Drive file access and read-only Gmail access, then tap Continue.
 7. Your browser redirects back into Autocent. You should now see "Connected as you@gmail.com".
 
-![Google OAuth consent screen showing both requested permission checkboxes](images/email-guides/oauth-08-consent-checkboxes.png)
-
 ## Keeping Drive backups and IMAP separate
 
-You can connect Google OAuth 2.0 for Google Drive backups and still use [IMAP + App Password](imap-app-password-setup.md) for a different email inbox at the same time. Autocent keeps both connections independent.
+You can connect Google OAuth 2.0 strictly for Google Drive backups and use [IMAP + App Password](imap-app-password-setup.md) or [Self-Hosted Email Bridge](email-bridge-setup.md) for your bank alert inbox at the same time. Autocent keeps both connections independent. If you intentionally leave out Gmail access, you can safely ignore the "Connected for Drive only" notice.
 
 ## Common problems
 
 - `Error 400: redirect_uri_mismatch` or `invalid_request`: make sure Enable custom URI scheme is turned on inside your Android OAuth client in Google Cloud Console, and check that the package name matches the exact APK you installed (`dev.autocent` vs `dev.autocent.debug`).
-- `Error 400: invalid_client`: double-check that you copied the full Client ID ending in `.apps.googleusercontent.com` with no extra spaces or line breaks.
+- `Error 401: invalid_client`: double-check that you copied the full Client ID ending in `.apps.googleusercontent.com` with no extra spaces or line breaks.
 - `Error 403: access_denied` or expired login every 7 days: check that Publishing status is set to In production, not Testing. If you prefer staying in Testing, add your Gmail address under Test users.
-- Connected for Drive only warning in Autocent: tap Reconnect with Gmail access so both `drive.file` and `gmail.readonly` scopes are granted.
+- Connected for Drive only warning in Autocent: tap Reconnect with Gmail access so both `drive.file` and `gmail.readonly` scopes are granted. (Ignore this warning if you intentionally use OAuth only for Google Drive backups alongside IMAP or Email Bridge.)
 - Sign-in works, but no emails sync: check the Supported Email Banks card on Email Sync (currently HDFC Bank out of the box), and confirm Gmail API is enabled in your Google Cloud project.
 - Want faster background delivery after connecting? Pair with [Self-Hosted Email Bridge](email-bridge-setup.md) or [Real-Time Wake-up via ntfy](email-ntfy-setup.md).

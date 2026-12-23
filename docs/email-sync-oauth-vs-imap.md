@@ -17,10 +17,10 @@ Here is the short answer:
 | Red unverified-app banner | No | Yes, once during sign-in on your own free Client ID |
 | Supported email providers | Gmail, Fastmail, iCloud, Yahoo, and custom IMAP | Gmail only |
 | Google Drive cloud backups | No | Yes |
-| Token expiry | None (works until revoked) | None if published to In production, 7 days in Testing |
+| Token expiry | None (until revoked, 2-Step Verification disabled, or password changed) | None while active in In production (expires if unused for 6 months or password changed); 7 days in Testing |
 | Direct IMAP IDLE on phone | Yes | No |
 | Works without Google Play Services | Yes | Yes (browser PKCE) |
-| Works with Self-Hosted Email Bridge | Yes | Not needed (Bridge uses IMAP) |
+| Self-Hosted Email Bridge | Not needed on phone (Bridge connects via IMAP on your server) | Not needed for mail (keep OAuth only if you want Drive backups) |
 | Access scope | Full mailbox login via IMAP (Autocent only reads matching alerts) | Strictly scoped to `gmail.readonly` and `drive.file` |
 | Setup guide | [IMAP + App Password guide](imap-app-password-setup.md) | [Google OAuth 2.0 guide](google-oauth-setup.md) |
 
