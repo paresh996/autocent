@@ -7,8 +7,6 @@ Here is the short answer:
 - Pick IMAP + App Password if you only want email tracking, use a non-Gmail provider, or want the fastest setup without touching Google Cloud.
 - Pick Google OAuth 2.0 if you use Gmail and also want automated Google Drive backups from the same account.
 
-![Autocent Email Sync screen showing IMAP above Google OAuth 2.0](images/email-guides/compare-01-email-sync-overview.png)
-
 ## Side-by-side comparison
 
 | Feature | IMAP + App Password | Google OAuth 2.0 |
