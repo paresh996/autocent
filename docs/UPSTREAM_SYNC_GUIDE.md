@@ -103,7 +103,7 @@ Committed in repo using only Python 3 stdlib + `git` + `gradlew.bat` (Windows-na
 - **Never rename files, classes, or packages** (`com.pennywiseai.tracker`, `PennyWiseApplication`, `PennyWiseDatabase`, `PennyWiseBackup`, `ProViews.kt`, etc.) — keeping paths and symbols intact ensures 3-way merges from upstream work cleanly and `git log`/`git blame` never hit rename thresholds (`<50%` file diff rule).
 - **Centralized brand constants:** User-facing brand strings live in `Constants.Brand` / `Constants.Links` (`app/`), `BrandConfig.kt` (`pennywise-web/`), `relay/src/brand.ts`, and `relay/dashboard/src/lib/brand.ts`.
 - **Android UI vs Backup Exception:** Never show `"PennyWise"` in Android UI except in backup-import copy where `.pennywisebackup` import compatibility is explained. Keep `autocent://` + `pennywise://` deep links and `X-Autocent-*` + `X-PennyWise-*` relay protocol headers dual-accepted.
-- **Web & Relay Requirements:** Keep Guide as `/` (nav order: Guide → Parser → Supported banks), keep `/pro` and Discord links removed (`ProViews.kt` remains in-tree unrouted to avoid delete/modify merge conflicts), and keep the PennyWise attribution footer (`https://pennywise.zynth.dev`) on every web page in `pennywise-web/` and `relay/`.
+- **Web & Relay Requirements:** Keep Guide as `/` (nav order: Guide → Parser → Supported banks), keep `/pro` and Discord links removed (`ProViews.kt` remains in-tree unrouted to avoid delete/modify merge conflicts), and keep the PennyWise attribution footer (`https://github.com/sarim2000/pennywiseai-tracker`) on every web page in `pennywise-web/` and `relay/`.
 - **Post-sync audit:** Always run `python scripts/upstream_sync.py check-rebrand` after syncing upstream changes.
 
 ---

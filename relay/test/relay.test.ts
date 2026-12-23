@@ -488,12 +488,12 @@ describe("dashboard", () => {
 		const page = await call(`/authorize?${q}`);
 		const html = await page.text();
 		expect(html).toContain("Autocent");
-		expect(html).toContain("https://pennywise.zynth.dev");
+		expect(html).toContain("https://github.com/sarim2000/pennywiseai-tracker");
 		expect(html).toContain("PennyWise");
 
 		const errPage = await call("/authorize");
 		const errHtml = await errPage.text();
-		expect(errHtml).toContain("https://pennywise.zynth.dev");
+		expect(errHtml).toContain("https://github.com/sarim2000/pennywiseai-tracker");
 	});
 });
 

@@ -25,6 +25,6 @@ Ask "what did I spend on food last month?" and get a real answer. The AI model (
 • Open source (AGPL-3.0) — read the code yourself
 
 ★ Built on PennyWise
-Autocent is an open-source (AGPL-3.0) derivative work based on PennyWise (https://pennywise.zynth.dev).
+Autocent is an open-source (AGPL-3.0) derivative work based on PennyWise (https://github.com/sarim2000/pennywiseai-tracker).
 
 A money manager, budget planner and spending tracker in one — for people who hate typing in expenses.

@@ -71,8 +71,9 @@ class BankRoutesTest {
     fun `sitemap advertises every page and nothing that 404s`() = routingOnly {
         val sitemap = client.get("/sitemap.xml").bodyAsText()
         val guideSubpages = com.example.ui.GuideViews.paths.filter { it != "/" && it != "/guide" }
-        // "/" + "/guide" + "/tools/parse" + "/why-autocent" + "/terms" + "/banks", one page per country and per bank, then the guide subpages.
-        val expected = 6 + SupportedBanks.countries.size + SupportedBanks.banks.size + guideSubpages.size
+        val docsSubpages = com.example.ui.DocsViews.paths.filter { it != "/docs" }
+        // "/" + "/guide" + "/docs" + "/tools/parse" + "/why-autocent" + "/terms" + "/banks", one page per country and per bank, then docs and guide subpages.
+        val expected = 7 + SupportedBanks.countries.size + SupportedBanks.banks.size + guideSubpages.size + docsSubpages.size
         assertEquals(expected, Regex("<loc>").findAll(sitemap).count(), "sitemap URL count")
 
         val originPattern = Regex.escape(BrandConfig.SITE_ORIGIN)
@@ -94,7 +95,7 @@ class BankRoutesTest {
         val home = client.get("/").bodyAsText()
         assertTrue(home.contains("Everything you get in one app"), "home page should render the landing page")
         assertTrue(home.contains("Thank you, PennyWise"), "landing page should prominently thank PennyWise")
-        assertTrue(home.contains("https://pennywise.zynth.dev"), "home page should link to PennyWise")
+        assertTrue(home.contains("https://github.com/sarim2000/pennywiseai-tracker"), "home page should link to PennyWise")
         assertFalse(home.contains("discord.gg"), "home page must not link to Discord")
         assertFalse(home.contains("pro-banner"), "home page must not show Pro banner")
 
@@ -108,7 +109,7 @@ class BankRoutesTest {
 
         listOf("/", "/guide", "/tools/parse", "/banks", "/terms", "/why-autocent").forEach { path ->
             val body = client.get(path).bodyAsText()
-            assertTrue(body.contains("https://pennywise.zynth.dev"), "$path missing PennyWise attribution link")
+            assertTrue(body.contains("https://github.com/sarim2000/pennywiseai-tracker"), "$path missing PennyWise attribution link")
             assertFalse(body.contains("discord.gg"), "$path should not contain Discord link")
         }
     }

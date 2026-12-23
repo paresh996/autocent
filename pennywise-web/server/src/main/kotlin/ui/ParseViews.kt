@@ -37,7 +37,6 @@ object ParseViews {
                     unsafe {
                         +commonStyles
                         +"""
-                        .header-content, .container { max-width: 860px; }
                         .row { display: grid; grid-template-columns: 160px 1fr; gap: 8px; margin: 6px 0; }
                         .row > div:first-child { color: var(--muted); font-family: var(--mono); font-size: 12px; }
                         .row > div:last-child { word-break: break-word; font-family: var(--mono); font-size: 13.5px; }

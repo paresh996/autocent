@@ -10,7 +10,7 @@ export const BRAND = {
 	dashboardClient: `${appName} dashboard`,
 	dashboardTitle: `${appName} Dashboard`,
 	upstreamName: "PennyWise",
-	upstreamUrl: "https://pennywise.zynth.dev",
+	upstreamUrl: "https://github.com/sarim2000/pennywiseai-tracker",
 	attributionNote: `${appName} would not be possible without its base, PennyWise.`,
 	attributionCta: "Visit PennyWise",
 } as const;

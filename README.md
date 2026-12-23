@@ -4,18 +4,18 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL%20v3-blue" alt="License" /></a>
   <a href="https://developer.android.com/about/versions/oreo/android-8.0"><img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84" alt="Android" /></a>
   <a href="https://kotlinlang.org/"><img src="https://img.shields.io/badge/Kotlin-2.4.21-7F52FF" alt="Kotlin" /></a>
-  <a href="https://pennywise.zynth.dev"><img src="https://img.shields.io/badge/Based_on-PennyWise-1976d2" alt="Upstream" /></a>
+  <a href="https://github.com/sarim2000/pennywiseai-tracker"><img src="https://img.shields.io/badge/Based_on-PennyWise-1976d2" alt="Upstream" /></a>
 </p>
 
 ## Autocent
 
 A free, open-source Android expense tracker that turns bank SMS and email alerts into a searchable ledger, financial planner, Beancount archives and supports automatic backups. Everything runs on your phone.
 
-> Built on <!-- UPSTREAM_BASE -->PennyWise AI v2.28.0 (`ba58d9ba8`)<!-- /UPSTREAM_BASE -->. Autocent would not exist without [PennyWise](https://pennywise.zynth.dev) by [sarim2000](https://github.com/sarim2000/pennywiseai-tracker) and its contributors. The bank SMS parser engine (<!-- BANKS_SUMMARY -->187 banks across 27 countries<!-- /BANKS_SUMMARY -->), core Room database, base Material 3 UI, and on-device AI setup all come from PennyWise. Autocent is an Android-only AGPL-3.0 fork with no Pro version.
+> Built on <!-- UPSTREAM_BASE -->PennyWise AI v2.28.0 (`ba58d9ba8`)<!-- /UPSTREAM_BASE -->. Autocent would not exist without [PennyWise](https://github.com/sarim2000/pennywiseai-tracker) by [sarim2000](https://github.com/sarim2000) and its contributors. The bank SMS parser engine (<!-- BANKS_SUMMARY -->187 banks across 27 countries<!-- /BANKS_SUMMARY -->), core Room database, base Material 3 UI, and on-device AI setup all come from PennyWise. Autocent is an Android-only AGPL-3.0 fork with no Pro version.
 
 ## Why I built Autocent
 
-I used a closed-source SMS expense tracker for years because it parsed alerts well, caught duplicates, and linked refunds. It bothered me that it was closed source and had no Beancount support, no automatic rules, and no lock for sensitive numbers. When I found [PennyWise](https://pennywise.zynth.dev), it covered the core experience in the open, so I built Autocent around it to automate as much as possible, including bank emails (HDFC Bank works out of the box today) and Beancount workflows.
+I used a closed-source SMS expense tracker for years because it parsed alerts well, caught duplicates, and linked refunds. It bothered me that it was closed source and had no Beancount support, no automatic rules, and no lock for sensitive numbers. When I found [PennyWise](https://github.com/sarim2000/pennywiseai-tracker), it covered the core experience in the open, so I built Autocent around it to automate as much as possible, including bank emails (HDFC Bank works out of the box today) and Beancount workflows.
 
 I am a computer engineer who wrote Android apps long before Kotlin existed, and I built Autocent with heavy help from AI while learning Kotlin. Updates and upstream syncs happen when I have time, since AI tokens cost money and this fork has drifted far from upstream. Read the full story on [autocent.paresh.is-cool.dev](https://autocent.paresh.is-cool.dev/why-autocent) or browse the [user guide](https://autocent.paresh.is-cool.dev/guide).
 
@@ -201,7 +201,7 @@ Get the `.pennywisebackup` file from PennyWise, install Autocent, and import it 
 
 ## Credits and upstream contributors
 
-Autocent builds on [PennyWise](https://pennywise.zynth.dev) (`sarim2000/pennywiseai-tracker`). Thanks to [sarim2000](https://github.com/sarim2000) and everyone below who built the parsers, core architecture, and base app:
+Autocent builds on [PennyWise](https://github.com/sarim2000/pennywiseai-tracker). Thanks to [sarim2000](https://github.com/sarim2000) and everyone below who built the parsers, core architecture, and base app:
 
 <!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
 <!-- prettier-ignore-start -->
@@ -269,6 +269,6 @@ GNU Affero General Public License v3.0. See [LICENSE](LICENSE).
 <p align="center">
 <a href="https://autocent.paresh.is-cool.dev">Website</a> •
 <a href="https://github.com/paresh996/autocent/releases">Download</a> •
-<a href="https://pennywise.zynth.dev">Upstream PennyWise</a> •
+<a href="https://github.com/sarim2000/pennywiseai-tracker">Upstream PennyWise</a> •
 <a href="https://github.com/paresh996/autocent/issues">Report Bug</a>
 </p>

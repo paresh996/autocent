@@ -7,7 +7,7 @@
         "name": "Paresh",
         "email": "paresh996@gmail.com",
         "phone": "",
-        "description": "Maintainer of Autocent, an Android-only fork derived from PennyWise (https://pennywise.zynth.dev).",
+        "description": "Maintainer of Autocent, an Android-only fork derived from PennyWise (https://github.com/sarim2000/pennywiseai-tracker).",
         "webpageUrl": {
             "url": "https://github.com/paresh996"
         }
@@ -15,7 +15,7 @@
     "projects": [{
         "guid": "autocent",
         "name": "Autocent",
-        "description": "Autocent is a privacy-first, open-source (AGPL-3.0) expense tracker for Android based on PennyWise (https://pennywise.zynth.dev). It turns bank transaction SMS and optional connected emails into categorized, searchable financial records entirely on-device with zero ads, accounts, or telemetry.",
+        "description": "Autocent is a privacy-first, open-source (AGPL-3.0) expense tracker for Android based on PennyWise (https://github.com/sarim2000/pennywiseai-tracker). It turns bank transaction SMS and optional connected emails into categorized, searchable financial records entirely on-device with zero ads, accounts, or telemetry.",
         "webpageUrl": {
             "url": "https://github.com/paresh996/pennywiseai-tracker"
         },

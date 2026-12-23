@@ -2,7 +2,7 @@
 
 Ktor server that hosts the Autocent user guide (`/` and `/guide`), the live SMS and email parser tester (`/tools/parse`), supported bank pages (`/banks`), and feedback and roadmap routes. The directory and Gradle project name stay `pennywise-web` so upstream pulls merge cleanly.
 
-> Attribution: Autocent is built on top of [PennyWise](https://pennywise.zynth.dev).
+> Attribution: Autocent is built on top of [PennyWise](https://github.com/sarim2000/pennywiseai-tracker).
 
 ## Structure
 

@@ -1,7 +1,7 @@
 # Autocent (PennyWise Fork) — Agent Guide
 
 Autocent is a privacy-first, AI-powered expense tracker (derived from
-[PennyWise](https://pennywise.zynth.dev)) that extracts transactions from bank
+[PennyWise](https://github.com/sarim2000/pennywiseai-tracker)) that extracts transactions from bank
 SMS **entirely on-device**. This repository is an Android-only fork (Jetpack
 Compose + Material 3); it contains the `app` module, a Kotlin Multiplatform
 `shared` module, a `parser-core` module, a `pennywise-web` frontend, and `relay`.

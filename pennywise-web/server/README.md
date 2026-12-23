@@ -1,6 +1,6 @@
 # Autocent web server
 
-Ktor server that serves the Autocent user guide, the live SMS and email parser tester, and the supported banks directory. Based on [PennyWise](https://pennywise.zynth.dev).
+Ktor server that serves the Autocent user guide, the live SMS and email parser tester, and the supported banks directory. Based on [PennyWise](https://github.com/sarim2000/pennywiseai-tracker).
 
 ## What it serves
 

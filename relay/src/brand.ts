@@ -16,7 +16,7 @@ export const BRAND = {
 	submitHeader: "X-Autocent-Submit",
 	legacySubmitHeader: "X-PennyWise-Submit",
 	upstreamName: "PennyWise",
-	upstreamUrl: "https://pennywise.zynth.dev",
+	upstreamUrl: "https://github.com/sarim2000/pennywiseai-tracker",
 	attributionNote: `${rawBrandName} would not be possible without its base, PennyWise.`,
 	attributionCta: "Visit PennyWise",
 } as const;
