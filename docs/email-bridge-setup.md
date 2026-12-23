@@ -1,9 +1,9 @@
 # Self-Hosted Email Bridge - Concept & Setup Guide
 
-The **Self-Hosted Email Bridge** lets your own always-on server (for example a free-tier cloud VM) watch your email inbox 24×7 over `IMAP IDLE` and serve new bank transaction emails to PennyWise over a lightweight HTTPS API without keeping a battery-draining IMAP socket open on your phone.
+The **Self-Hosted Email Bridge** lets your own always-on server (for example a free-tier cloud VM) watch your email inbox 24×7 over `IMAP IDLE` and serve new bank transaction emails to Autocent over a lightweight HTTPS API without keeping a battery-draining IMAP socket open on your phone.
 
 > **Not to be confused with the AI Access Relay (`relay/`):**
-> PennyWise uses **Relay** exclusively for the optional MCP connection to Claude/ChatGPT. **Email Bridge** (`email-bridge/`) is solely for syncing bank transaction emails into PennyWise on your phone.
+> Autocent uses **Relay** exclusively for the optional MCP connection to Claude/ChatGPT. **Email Bridge** (`email-bridge/`) is solely for syncing bank transaction emails into Autocent on your phone.
 
 ---
 
@@ -15,7 +15,7 @@ flowchart LR
     Mailbox <-->|"24x7 IMAPS IDLE (Read-only BODY.PEEK)"| Bridge["Self-Hosted Email Bridge (Docker + Caddy HTTPS)"]
     Bridge -->|"Caches matching alerts in SQLite"| DB[("email-bridge.db")]
     Bridge -->|"Optional zero-PII wake-up ping"| Ntfy["ntfy (1-5s Push)"]
-    Ntfy -->|"Wakes PennyWise for <1s"| App["PennyWise Android App"]
+    Ntfy -->|"Wakes Autocent for <1s"| App["Autocent Android App"]
     App -->|"HTTPS GET /v1/messages + Bearer Token"| Bridge
 ```
 
@@ -23,8 +23,8 @@ flowchart LR
 1. **24×7 Inbox Watching on Your Server:** The `email-bridge` Docker container holds a single encrypted TLS (`IMAPS`) connection to your mailbox using `IMAP IDLE`.
 2. **Read-Only & Privacy-Filtered:** It fetches messages using `BODY.PEEK[]` so emails are **never marked as read**. By default (`SENDER_FILTERS`), it caches only matching bank alert emails (not personal emails) in a local SQLite database with automatic expiry (`MESSAGE_RETENTION_DAYS=7`).
 3. **Battery-Friendly Pull on Your Phone:**
-   - **With Polling + App Open:** PennyWise checks your Email Bridge on your chosen schedule (`15m`–`6h`) and whenever you open the app.
-   - **Paired with `ntfy` (Recommended for Instant Delivery):** As soon as Email Bridge caches a new email, it sends a tiny zero-PII wake-up ping to `ntfy`. Your phone wakes PennyWise for less than a second to pull the new email immediately, giving you **1–5 second delivery with ~0% battery drain**.
+   - **With Polling + App Open:** Autocent checks your Email Bridge on your chosen schedule (`15m`–`6h`) and whenever you open the app.
+   - **Paired with `ntfy` (Recommended for Instant Delivery):** As soon as Email Bridge caches a new email, it sends a tiny zero-PII wake-up ping to `ntfy`. Your phone wakes Autocent for less than a second to pull the new email immediately, giving you **1–5 second delivery with ~0% battery drain**.
 
 ---
 
@@ -54,7 +54,7 @@ Because Google removed App Passwords from the top-level Security menu, use any o
 - **Via Menus:** Go to **Security → 2-Step Verification** (re-enter your password if asked), then scroll all the way down to the bottom of the page and click **App passwords**.
 
 ### 1.3 Create & Copy the App Password
-1. In the **App name** box, type a label you'll recognize (for example, `PennyWise Email Bridge`) and click **Create**.
+1. In the **App name** box, type a label you'll recognize (for example, `Autocent Email Bridge`) and click **Create**.
 2. Google will show a **16-character password** (4 groups of 4 letters, like `abcd efgh ijkl mnop`).
 3. **Copy it immediately.** Once you close the popup, Google will never show it again. *(You can paste it into `.env` with or without spaces.)*
 
@@ -73,12 +73,12 @@ Because Google removed App Passwords from the top-level Security menu, use any o
 On your server, clone the repository (or copy the `email-bridge/` folder):
 
 ```bash
-git clone https://github.com/paresh996/pennywiseai-tracker.git
-cd pennywiseai-tracker/email-bridge
+git clone https://github.com/paresh996/autocent.git
+cd autocent/email-bridge
 cp .env.example .env
 ```
 
-Generate a strong random bearer token that PennyWise will use to authenticate with your Email Bridge:
+Generate a strong random bearer token that Autocent will use to authenticate with your Email Bridge:
 
 ```bash
 openssl rand -hex 24
@@ -132,29 +132,29 @@ MESSAGE_RETENTION_DAYS=7
 
 ---
 
-## Step 4: Connect Email Bridge in PennyWise
+## Step 4: Connect Email Bridge in Autocent
 
-1. Open PennyWise on your phone → **Settings → SMS & Email Tracking → Email Sync**.
+1. Open Autocent on your phone → **Settings → SMS & Email Tracking → Email Sync**.
 2. Under **Sync & Real-Time Delivery**, select **Self-Hosted Email Bridge**.
 3. Enter:
    - **Email Bridge Base URL (HTTPS):** `https://email-bridge.example.com`
    - **Email Bridge Bearer Token:** the `BRIDGE_AUTH_TOKEN` from your `.env` (stored encrypted in Android Keystore AES-256-GCM; never viewable again or exported in backups)
 4. Tap **Test Bridge**. You should see `Email Bridge reachable: {"status":"ok",...,"imapConnected":true,...}`.
 5. Tap **Save Bridge Settings**.
-6. Choose your fallback **Background polling interval** (e.g. `30m` or `1h`) and keep **Instant sync when opening PennyWise** enabled.
+6. Choose your fallback **Background polling interval** (e.g. `30m` or `1h`) and keep **Instant sync when opening Autocent** enabled.
 7. Tap **Sync Now** at the bottom to test fetching cached emails immediately.
 
 > [!NOTE]
-> When **Self-Hosted Email Bridge** (or **Real-Time Wake-up via ntfy** with an Email Bridge URL configured) is active, PennyWise fetches emails from your Email Bridge instead of connecting directly to Gmail OAuth or IMAP from your phone. You don't need to sign into Google OAuth or IMAP inside the app unless you want Google Drive backups.
+> When **Self-Hosted Email Bridge** (or **Real-Time Wake-up via ntfy** with an Email Bridge URL configured) is active, Autocent fetches emails from your Email Bridge instead of connecting directly to Gmail OAuth or IMAP from your phone. You don't need to sign into Google OAuth or IMAP inside the app unless you want Google Drive backups.
 
 ---
 
 ## Security & Privacy Model
 
-- **End-to-end control:** Your server runs open-source code (`email-bridge/`). No PennyWise cloud service ever sees your emails.
+- **End-to-end control:** Your server runs open-source code (`email-bridge/`). No Autocent cloud service ever sees your emails.
 - **Encrypted credentials:** Your `BRIDGE_AUTH_TOKEN` on the phone is sealed with Android Keystore AES-256-GCM and excluded from backups.
-- **Minimal retention:** Cached emails are pruned automatically after `MESSAGE_RETENTION_DAYS` (default `7` days). Set `DELETE_ON_ACK=true` in `.env` if you want messages deleted immediately as soon as PennyWise acknowledges receipt.
-- **HTTPS enforcement:** PennyWise requires `https://` for any public domain.
+- **Minimal retention:** Cached emails are pruned automatically after `MESSAGE_RETENTION_DAYS` (default `7` days). Set `DELETE_ON_ACK=true` in `.env` if you want messages deleted immediately as soon as Autocent acknowledges receipt.
+- **HTTPS enforcement:** Autocent requires `https://` for any public domain.
 
 ---
 
@@ -163,6 +163,6 @@ MESSAGE_RETENTION_DAYS=7
 | Symptom | Fix |
 |---|---|
 | `Test Bridge` fails with connection timeout | Check that your VM firewall / security group allows TCP `80` and `443`, and `docker compose ps` shows both `email-bridge` and `caddy` running. |
-| `Email Bridge health check failed (401)` | `BRIDGE_AUTH_TOKEN` in `.env` does not match the Bearer token entered in PennyWise. Re-enter and tap **Save Bridge Settings**. |
+| `Email Bridge health check failed (401)` | `BRIDGE_AUTH_TOKEN` in `.env` does not match the Bearer token entered in Autocent. Re-enter and tap **Save Bridge Settings**. |
 | `imapConnected: false` in `/v1/health` | Check `docker compose logs -f email-bridge`. Usually caused by an incorrect Gmail App Password, 2-Step Verification being off, or IMAP not enabled in Gmail settings. |
 | Expected emails aren't showing up | Check `SENDER_FILTERS` in `.env`. Add your bank's domain comma-separated (e.g., `hdfcbank,icicibank`) or set `SENDER_FILTERS=*`, then run `docker compose --profile caddy up -d`. |
