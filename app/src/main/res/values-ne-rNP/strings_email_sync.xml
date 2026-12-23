@@ -61,7 +61,7 @@
     <string name="email_sync_strategy_idle_title">प्रत्यक्ष IMAP IDLE (अन-डिभाइस पुश)</string>
     <string name="email_sync_strategy_idle_pros">बाह्य सर्भर वा तेस्रो-पक्ष पुश एप बिना वास्तविक-समय पुश (१-५ सेकेन्ड)।</string>
     <string name="email_sync_strategy_idle_cons">सबैभन्दा बढी ब्याट्री/RAM प्रयोग र स्थायी Android सूचना आवश्यक पर्छ; IMAP मोडमा मात्र।</string>
-    <string name="email_sync_info_cd">थप जान्नुहोस्</string>
+    <string name="email_sync_info_cd">सेटअप गाइड खोल्नुहोस्</string>
     <string name="email_sync_scan_period_title">इमेल स्क्यान अवधि</string>
     <string name="email_sync_scan_period_dialog_body">पुन: स्क्यान गर्दा इमेलहरू कति पछाडिसम्म स्क्यान गर्ने छान्नुहोस्</string>
     <string name="email_sync_scan_subtitle_all_time">सबै इमेल स्क्यान गर्नुहोस्</string>
@@ -92,4 +92,20 @@
     <string name="email_sync_never_synced">अहिलेसम्म कहिल्यै सिंक गरिएको छैन</string>
     <string name="email_sync_previews_empty">अहिलेसम्म कुनै इमेल पूर्वावलोकन तानिएको छैन। इनबक्स पहुँच प्रमाणित गर्न जडान गरेपछि «अहिले सिंक गर्नुहोस्» मा ट्याप गर्नुहोस्।</string>
     <string name="email_sync_drive_disabled_imap">IMAP मोड सक्रिय हुँदा असक्षम (Google OAuth आवश्यक पर्छ)</string>
+    <string name="email_sync_auth_compare_title">IMAP बनाम Google OAuth 2.0: कुन रोज्ने?</string>
+    <string name="email_sync_auth_compare_subtitle">छोटो तुलना पढ्नुहोस् (इमेल मात्र सजिलो सेटअप बनाम Gmail + Drive ब्याकअप)</string>
+    <string name="email_sync_mode_oauth_pros">एउटै Gmail साइन-इनले Google Drive ब्याकअप र पढ्ने-मात्र Gmail पहुँच दुवै दिन्छ।</string>
+    <string name="email_sync_mode_oauth_cons">आफ्नै निःशुल्क Client ID सँग सेटअप लामो छ, एकपटक रातो चेतावनी देखिन्छ, Gmail मात्र।</string>
+    <string name="email_sync_mode_imap_pros">छिटो सेटअप, जुनसुकै इमेल प्रदायकसँग चल्छ, टोकन म्याद सकिँदैन, रातो ब्यानर आउँदैन।</string>
+    <string name="email_sync_mode_imap_cons">इमेल मात्र। Google Drive ब्याकअपका लागि प्रयोग हुँदैन (चाहिएमा तल OAuth थप्नुहोस्)।</string>
+    <string name="email_sync_oauth_app_details_title">Google Cloud Console का लागि एप विवरण</string>
+    <string name="email_sync_oauth_package_label">प्याकेज नाम</string>
+    <string name="email_sync_oauth_sha1_label">SHA-1 फिंगरप्रिन्ट</string>
+    <string name="email_sync_oauth_sha1_unavailable">यो बिल्डमा उपलब्ध छैन</string>
+    <string name="email_sync_oauth_copy_cd">कपी गर्नुहोस्</string>
+    <string name="email_sync_copied_toast">क्लिपबोर्डमा कपी भयो</string>
+    <string name="email_sync_checking_docs_toast">गाइड लिङ्क जाँच हुँदैछ…</string>
+    <string name="email_sync_pros_prefix">फाइदा: </string>
+    <string name="email_sync_cons_prefix">बेफाइदा: </string>
+    <string name="email_sync_learn_how_to_setup">यो सेटअप गर्ने तरिका जान्न यहाँ ट्याप गर्नुहोस्</string>
 </resources>

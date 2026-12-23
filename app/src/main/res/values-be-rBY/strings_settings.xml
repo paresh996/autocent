@@ -656,7 +656,7 @@
     <string name="faq_credit_meaning_question">Што азначае тып транзакцыі «Credit» (Крэдыт)?</string>
     <string name="faq_credit_meaning_answer">Credit (Крэдыт) азначае выдаткі праз крэдытную лінію або лічбавы кашалёк (напрыклад, крэдытныя карткі, Amazon Pay або Paytm Wallet), а не прамое спісанне з банкаўскага рахунку. Як і выдаткі, запісы Credit выкарыстоўваюць звычайныя катэгорыі трат і ўлічваюцца ў вашым бюджэце Патрэб (Needs) або Жаданняў (Wants).</string>
     <string name="faq_email_sync_how_question">Як працуе адсочванне пошты і якія акаўнты падтрымліваюцца?</string>
-    <string name="faq_email_sync_how_answer">У Наладах → Адсочванне SMS і пошты → Сінхранізацыя пошты вы можаце падключыцца праз Google OAuth 2.0 (для рэзервовых копій Google Drive і доступу да Gmail) і/або IMAP + пароль праграмы (па змаўчанні imap.gmail.com:993, з рэдагуемым хостам і портам у раздзеле «Дадаткова» для любога правайдэра IMAP). Абодва спосабы могуць быць уключаны адначасова (напрыклад, адзін акаўнт Google для рэзервовых копій Google Drive, а іншая скрыня праз IMAP для лістоў).</string>
+    <string name="faq_email_sync_how_answer">У Наладах → Адсочванне SMS і пошты → Сінхранізацыя пошты можна падключыць IMAP + пароль праграмы (хуткая налада, любы IMAP-сервер, па змаўчанні imap.gmail.com:993) і/або Google OAuth 2.0 (для копій Google Drive і Gmail са сваім бясплатным Client ID). Абодва спосабы могуць працаваць адначасова.</string>
     <string name="faq_email_sync_modes_question">Які варыянт дастаўкі сінхранізацыі пошты выбраць?</string>
     <string name="faq_email_sync_modes_answer">Прамое апытанне правярае пошту па раскладзе (15 хв – 6 гадз) і пры адкрыцці праграмы з мінімальным расходам батарэі. Самастойны Email Bridge забірае лісты з вашага ўласнага сервера Email Bridge. Абуджэнне ў рэальным часе праз ntfy запускае імгненную загрузку, калі ntfy абуджае Autocent без сэрвісу 24x7. Прамы IMAP IDLE трымае адкрытым сокет у рэальным часе на прыладзе з пастаянным апавяшчэннем (толькі для рэжыму IMAP).</string>
     <string name="faq_email_dedup_question">Ці створыць уключэнне адсочвання SMS і пошты адначасова дублікаты транзакцый?</string>
@@ -756,4 +756,9 @@
     <string name="app_journey_ai_body">Я інжынер-праграміст, які пісаў праграмы для Android яшчэ да з\'яўлення Kotlin. Я ўсё яшчэ вучу Kotlin, таму стварыў %1$s з вялікай дапамогай ШІ. Ён бясплатны, толькі для Android і без версіі Pro. Паколькі форк далёка адышоў ад арыгінала, выпраўленні і зліцці адбываюцца павольна, калі ў мяне ёсць час. Токены ШІ каштуюць грошай, таму калі праграма эканоміць ваш час, невялікая падтрымка дапаможа іх пакрыць.</string>
     <string name="faq_web_guide_title">Інтэрнэт-даведнік</string>
     <string name="faq_web_guide_subtitle">Скрыншоты і пакрокавыя інструкцыі</string>
+    <string name="faq_email_link_compare">Параўнаць IMAP і Google OAuth 2.0</string>
+    <string name="faq_email_link_imap_guide">Інструкцыя IMAP + пароль праграмы</string>
+    <string name="faq_email_link_oauth_guide">Інструкцыя Google OAuth 2.0</string>
+    <string name="faq_email_link_bridge_guide">Інструкцыя Email Bridge</string>
+    <string name="faq_email_link_ntfy_guide">Інструкцыя апавяшчэнняў праз ntfy</string>
 </resources>

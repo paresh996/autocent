@@ -30,7 +30,7 @@
     <string name="permission_title">Povolit oprávnění pro SMS</string>
     <string name="permission_description">Autocent může automaticky rozpoznat a kategorizovat vaše bankovní transakce pomocí SMS zpráv, ušetřit vám čas a úsilí.</string>
     <string name="permission_privacy_title">Záleží na vašem soukromí</string>
-    <string name="permission_privacy_points">• Pouze transakční zprávy jsou zpracovávány\n• Všechna data zůstávají na vašem zařízení\n• Žádné osobní zprávy nejsou čteny\n• Přístup můžete odvolat kdykoliv v Nastavení</string>
+    <string name="permission_privacy_points">• Všechna data zůstávají na vašem zařízení\n• Žádné osobní zprávy nejsou čteny\n• Přístup můžete odvolat kdykoliv v Nastavení</string>
     <string name="permission_notification_title">Povolit přístup k bankovním oznámením</string>
     <string name="permission_notification_description">Povolit Autocent číst oznámení o transakcích z podporovaných bankovních aplikací. To pomáhá zachytávat nákupy, když je SMS zpožděna nebo není dostupná.</string>
     <string name="permission_notification_enabled">Přístup k oznámením povolen</string>

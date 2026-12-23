@@ -373,13 +373,13 @@
     <string name="recurring_day_of_week_any">कोई भी</string>
     <string name="recurring_field_note">नोट (वैकल्पिक)</string>
     <string name="recurring_field_active">चालू</string>
-    <string name="share_card_caption_transactions">बैंक मैसेज ट्रैक हुए। 0 टाइप किए।</string>
+    <string name="share_card_caption_transactions">बैंक मैसेज ट्रैक हुए।</string>
     <plurals name="share_card_caption_subscriptions">
         <item quantity="one">भूली हुई सदस्यता</item>
         <item quantity="other">भूली हुई सदस्यताएँ</item>
     </plurals>
     <string name="share_card_period_all_time">अब तक</string>
-    <string name="share_card_tagline">मेरे बैंक SMS से पढ़ा गया। कुछ भी मेरे फ़ोन से बाहर नहीं गया।</string>
+    <string name="share_card_tagline">पूरी तरह मुफ्त और निजी पर्सनल फ़ाइनेंस ट्रैकर। अधिक जानने के लिए विज़िट करें:</string>
     <string name="share_sheet_no_amounts">कोई राशि शामिल नहीं है।</string>
     <string name="share_sheet_share">साझा करें</string>
     <string name="share_sheet_done">समाप्त</string>

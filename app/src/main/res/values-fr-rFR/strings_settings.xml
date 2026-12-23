@@ -632,7 +632,7 @@
     <string name="faq_credit_meaning_question">Que signifie le type de transaction « Credit » ?</string>
     <string name="faq_credit_meaning_answer">Credit représente les dépenses effectuées via une ligne de crédit ou un portefeuille numérique (comme les cartes de crédit, Amazon Pay ou Paytm Wallet) plutôt que par débit direct sur un compte bancaire. Comme les Dépenses, les entrées Credit utilisent des catégories de dépenses classiques et comptent dans votre budget Besoins ou Envies.</string>
     <string name="faq_email_sync_how_question">Comment fonctionne le suivi des e-mails et quels comptes sont pris en charge ?</string>
-    <string name="faq_email_sync_how_answer">Dans Paramètres → Suivi SMS &amp; e-mail → Synchronisation e-mail, vous pouvez vous connecter via Google OAuth 2.0 (pour les sauvegardes Google Drive et l\'accès Gmail) et/ou IMAP + mot de passe d\'application (par défaut imap.gmail.com:993, avec hôte et port modifiables sous Avancé pour tout fournisseur IMAP). Les deux peuvent rester activés simultanément (par exemple, un compte Google pour les sauvegardes Drive et une autre boîte mail via IMAP pour les e-mails).</string>
+    <string name="faq_email_sync_how_answer">Dans Paramètres → Suivi SMS et e-mail → Sync e-mail, vous pouvez vous connecter via IMAP + mot de passe d\'application (plus rapide, tout fournisseur IMAP, par défaut imap.gmail.com:993) et/ou Google OAuth 2.0 (sauvegardes Google Drive et Gmail avec votre propre Client ID gratuit). Les deux peuvent rester actifs en même temps.</string>
     <string name="faq_email_sync_modes_question">Quelle option de réception pour la synchronisation e-mail choisir ?</string>
     <string name="faq_email_sync_modes_answer">L\'interrogation directe vérifie selon un planning (15 min–6 h) et à l\'ouverture de l\'application avec une consommation minimale de batterie. Email Bridge auto-hébergé récupère les e-mails depuis votre propre serveur Email Bridge. Réveil en temps réel via ntfy déclenche une récupération instantanée quand ntfy réveille Autocent sans service 24h/24. IMAP IDLE direct maintient un socket en temps réel ouvert sur l\'appareil à l\'aide d\'une notification persistante (mode IMAP uniquement).</string>
     <string name="faq_email_dedup_question">Activer le suivi des SMS et des e-mails créera-t-il des transactions en double ?</string>
@@ -728,4 +728,9 @@
     <string name="app_journey_ai_body">Je suis ingénieur en informatique et j\'ai créé des applications Android bien avant l\'existence de Kotlin. J\'apprends encore Kotlin, alors j\'ai bâti %1$s avec beaucoup d\'aide de l\'IA. L\'application est gratuite, réservée à Android et sans version Pro. Comme ce fork s\'est beaucoup éloigné du projet d\'origine, les correctifs et fusions avancent lentement quand j\'ai du temps. Les jetons d\'IA coûtent de l\'argent, donc si l\'application vous fait gagner du temps, un petit coup de pouce aide à les couvrir.</string>
     <string name="faq_web_guide_title">Guide en ligne</string>
     <string name="faq_web_guide_subtitle">Captures d\'écran et guides étape par étape</string>
+    <string name="faq_email_link_compare">Comparer IMAP et Google OAuth 2.0</string>
+    <string name="faq_email_link_imap_guide">Guide IMAP + mot de passe d\'application</string>
+    <string name="faq_email_link_oauth_guide">Guide Google OAuth 2.0</string>
+    <string name="faq_email_link_bridge_guide">Guide Email Bridge auto-hébergé</string>
+    <string name="faq_email_link_ntfy_guide">Guide réveil temps réel via ntfy</string>
 </resources>

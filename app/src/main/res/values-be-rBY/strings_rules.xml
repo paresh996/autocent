@@ -30,7 +30,7 @@
     <string name="permission_title">Уключыць дазвол на SMS</string>
     <string name="permission_description">Autocent можа сам знаходзіць банкаўскія транзакцыі ў SMS і раскладваць іх па катэгорыях, эканомячы ваш час.</string>
     <string name="permission_privacy_title">Ваша прыватнасць важная</string>
-    <string name="permission_privacy_points">• Апрацоўваюцца толькі паведамленні пра транзакцыі\n• Усе даныя застаюцца на прыладзе\n• Асабістыя паведамленні не чытаюцца\n• Доступ можна адклікаць у любы час у наладах</string>
+    <string name="permission_privacy_points">• Усе даныя застаюцца на прыладзе\n• Асабістыя паведамленні не чытаюцца\n• Доступ можна адклікаць у любы час у наладах</string>
     <string name="permission_notification_title">Доступ да апавяшчэнняў банкаў</string>
     <string name="permission_notification_description">Дазвольце Autocent чытаць апавяшчэнні пра транзакцыі з падтрымліваемых банкаўскіх праграм. Гэта дапамагае ўлічваць пакупкі, калі SMS затрымліваецца або не прыходзіць.</string>
     <string name="permission_notification_enabled">Доступ да апавяшчэнняў уключаны</string>

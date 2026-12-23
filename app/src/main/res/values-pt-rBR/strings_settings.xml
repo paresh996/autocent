@@ -632,7 +632,7 @@
     <string name="faq_credit_meaning_question">O que significa o tipo de transação “Credit” (Crédito)?</string>
     <string name="faq_credit_meaning_answer">Credit (Crédito) representa gastos feitos por meio de uma linha de crédito ou carteira digital (como cartões de crédito, Amazon Pay ou Paytm Wallet) em vez de um débito direto em conta bancária. Assim como Despesas, lançamentos de Credit usam categorias normais de gastos e contam para o seu orçamento de Necessidades (NEEDS) ou Desejos (WANTS).</string>
     <string name="faq_email_sync_how_question">Como funciona o rastreamento por e-mail e quais contas são compatíveis?</string>
-    <string name="faq_email_sync_how_answer">Em Configurações → Rastreamento por SMS e e-mail → Sincronização de e-mail, você pode conectar via Google OAuth 2.0 (para backups no Google Drive e acesso ao Gmail) e/ou IMAP + Senha de app (padrão imap.gmail.com:993, com host/porta editáveis em Avançado para qualquer provedor IMAP). Ambos podem ficar ativos ao mesmo tempo (por exemplo, uma conta Google para backups no Google Drive e outra caixa de entrada via IMAP para e-mails).</string>
+    <string name="faq_email_sync_how_answer">Em Configurações → Rastreamento de SMS e e-mail → Sincronização de e-mail, conecte via IMAP + senha de app (mais rápido, qualquer provedor IMAP, padrão imap.gmail.com:993) e/ou Google OAuth 2.0 (para backups no Google Drive e Gmail com seu próprio Client ID gratuito). Ambos podem ficar ativos ao mesmo tempo.</string>
     <string name="faq_email_sync_modes_question">Qual opção de entrega da sincronização de e-mail devo escolher?</string>
     <string name="faq_email_sync_modes_answer">O Polling direto verifica em uma programação (15m–6h) e ao abrir o app com consumo mínimo de bateria. O Email Bridge auto-hospedado busca do seu próprio servidor Email Bridge. O Despertar em tempo real via ntfy aciona uma busca instantânea quando o ntfy desperta o Autocent sem serviço 24x7. O IMAP IDLE direto mantém um soquete em tempo real aberto no dispositivo usando uma notificação persistente (somente modo IMAP).</string>
     <string name="faq_email_dedup_question">Ativar o rastreamento por SMS e por e-mail criará transações duplicadas?</string>
@@ -728,4 +728,9 @@
     <string name="app_journey_ai_body">Sou engenheiro de computação e criei apps Android bem antes de o Kotlin existir. Ainda estou aprendendo Kotlin, então construí o %1$s com muita ajuda de IA. Ele é gratuito, só para Android e sem versão Pro. Como este fork se afastou bastante do original, correções e merges do upstream acontecem devagar quando tenho tempo. Tokens de IA custam dinheiro, então se o app economiza seu tempo, uma pequena gorjeta ajuda a cobrir os custos.</string>
     <string name="faq_web_guide_title">Guia online</string>
     <string name="faq_web_guide_subtitle">Capturas de tela e guias passo a passo</string>
+    <string name="faq_email_link_compare">Comparar IMAP vs Google OAuth 2.0</string>
+    <string name="faq_email_link_imap_guide">Guia IMAP + senha de app</string>
+    <string name="faq_email_link_oauth_guide">Guia Google OAuth 2.0</string>
+    <string name="faq_email_link_bridge_guide">Guia do Email Bridge auto-hospedado</string>
+    <string name="faq_email_link_ntfy_guide">Guia de alerta em tempo real via ntfy</string>
 </resources>

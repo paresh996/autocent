@@ -373,13 +373,13 @@
     <string name="recurring_day_of_week_any">Qualquer</string>
     <string name="recurring_field_note">Nota (opcional)</string>
     <string name="recurring_field_active">ativo</string>
-    <string name="share_card_caption_transactions">Textos bancários rastreados. 0 digitados.</string>
+    <string name="share_card_caption_transactions">SMS bancários rastreados.</string>
     <plurals name="share_card_caption_subscriptions">
         <item quantity="one">assinatura que esqueci</item>
         <item quantity="other">inscrições que esqueci</item>
     </plurals>
     <string name="share_card_period_all_time">TODOS OS TEMPO</string>
-    <string name="share_card_tagline">Ler do meu banco SMS. Nada deixou o meu telefone.</string>
+    <string name="share_card_tagline">O gestor de finanças pessoais totalmente gratuito e privado. Visite para saber mais:</string>
     <string name="share_sheet_no_amounts">Nenhum montante está incluído.</string>
     <string name="share_sheet_share">Compartilhar</string>
     <string name="share_sheet_done">Concluído</string>

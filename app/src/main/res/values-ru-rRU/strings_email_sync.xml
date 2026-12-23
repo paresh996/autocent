@@ -61,7 +61,7 @@
     <string name="email_sync_strategy_idle_title">Прямой IMAP IDLE (Push на устройстве)</string>
     <string name="email_sync_strategy_idle_pros">Настоящий push в реальном времени (1–5 с) без внешних серверов и сторонних push-приложений.</string>
     <string name="email_sync_strategy_idle_cons">Наибольший расход батареи/ОЗУ и требуется постоянное уведомление Android; только для режима IMAP.</string>
-    <string name="email_sync_info_cd">Подробнее</string>
+    <string name="email_sync_info_cd">Открыть инструкцию</string>
     <string name="email_sync_scan_period_title">Период сканирования почты</string>
     <string name="email_sync_scan_period_dialog_body">Выберите, за какой период проверять письма при повторном сканировании</string>
     <string name="email_sync_scan_subtitle_all_time">Сканировать все письма</string>
@@ -94,4 +94,20 @@
     <string name="email_sync_never_synced">Еще не синхронизировалось</string>
     <string name="email_sync_previews_empty">Пока нет полученных предпросмотров писем. Нажмите «Синхронизировать сейчас» после подключения, чтобы проверить доступ к ящику.</string>
     <string name="email_sync_drive_disabled_imap">Отключено, пока активен режим IMAP (требуется Google OAuth)</string>
+    <string name="email_sync_auth_compare_title">IMAP или Google OAuth 2.0: что выбрать?</string>
+    <string name="email_sync_auth_compare_subtitle">Краткое сравнение (быстрая почта или Gmail + копии Drive)</string>
+    <string name="email_sync_mode_oauth_pros">Один вход в Gmail даёт и копии Google Drive, и доступ к почте только для чтения.</string>
+    <string name="email_sync_mode_oauth_cons">Дольше настраивать со своим бесплатным Client ID, один раз будет красный баннер, только Gmail.</string>
+    <string name="email_sync_mode_imap_pros">Быстрее настроить, любой почтовый сервис, токен не истекает и нет красного баннера.</string>
+    <string name="email_sync_mode_imap_cons">Только почта. Не подходит для копий Google Drive (при необходимости добавьте OAuth ниже).</string>
+    <string name="email_sync_oauth_app_details_title">Данные приложения для Google Cloud Console</string>
+    <string name="email_sync_oauth_package_label">Имя пакета</string>
+    <string name="email_sync_oauth_sha1_label">Отпечаток SHA-1</string>
+    <string name="email_sync_oauth_sha1_unavailable">Недоступно в этой сборке</string>
+    <string name="email_sync_oauth_copy_cd">Копировать</string>
+    <string name="email_sync_copied_toast">Скопировано в буфер обмена</string>
+    <string name="email_sync_checking_docs_toast">Проверка ссылки на руководство…</string>
+    <string name="email_sync_pros_prefix">Плюсы: </string>
+    <string name="email_sync_cons_prefix">Минусы: </string>
+    <string name="email_sync_learn_how_to_setup">Нажмите здесь, чтобы узнать, как настроить</string>
 </resources>

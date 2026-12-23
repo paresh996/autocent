@@ -373,13 +373,13 @@
     <string name="recurring_day_of_week_any">Yoyote</string>
     <string name="recurring_field_note">Kumbuka (si lazima)</string>
     <string name="recurring_field_active">Inatumika</string>
-    <string name="share_card_caption_transactions">SMS za benki zimefuatiliwa. 0 zimeandikwa.</string>
+    <string name="share_card_caption_transactions">SMS za benki zimefuatiliwa.</string>
     <plurals name="share_card_caption_subscriptions">
         <item quantity="one">usajili niliousahau</item>
         <item quantity="other">usajili niliousahau</item>
     </plurals>
     <string name="share_card_period_all_time">MUDA WOTE</string>
-    <string name="share_card_tagline">Imesomwa kutoka SMS za benki yangu. Hakuna kilichotoka kwenye simu yangu.</string>
+    <string name="share_card_tagline">Kifuatiliaji cha fedha binafsi kilicho bure kabisa na cha faragha. Tembelea kujua zaidi:</string>
     <string name="share_sheet_no_amounts">Hakuna kiasi kilichojumuishwa.</string>
     <string name="share_sheet_share">Shiriki</string>
     <string name="share_sheet_done">Imekamilika</string>

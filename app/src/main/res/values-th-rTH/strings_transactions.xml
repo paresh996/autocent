@@ -363,12 +363,12 @@
     <string name="recurring_day_of_week_any">วันไหนก็ได้</string>
     <string name="recurring_field_note">หมายเหตุ (ไม่บังคับ)</string>
     <string name="recurring_field_active">ใช้งานอยู่</string>
-    <string name="share_card_caption_transactions">ข้อความธนาคารที่บันทึกให้ พิมพ์เอง 0 รายการ</string>
+    <string name="share_card_caption_transactions">ข้อความธนาคารที่ติดตามแล้ว</string>
     <plurals name="share_card_caption_subscriptions">
         <item quantity="other">การสมัครสมาชิกที่ฉันลืมไป</item>
     </plurals>
     <string name="share_card_period_all_time">ตลอดเวลา</string>
-    <string name="share_card_tagline">อ่านจาก SMS ธนาคารของฉัน ไม่มีข้อมูลออกจากโทรศัพท์เลย</string>
+    <string name="share_card_tagline">แอปติดตามการเงินส่วนบุคคลที่ฟรีและเป็นส่วนตัวโดยสมบูรณ์ ดูเพิ่มเติมได้ที่:</string>
     <string name="share_sheet_no_amounts">ไม่มีการแสดงจำนวนเงิน</string>
     <string name="share_sheet_share">แชร์</string>
     <string name="share_sheet_done">เสร็จสิ้น</string>

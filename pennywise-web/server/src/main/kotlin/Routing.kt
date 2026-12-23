@@ -24,6 +24,8 @@ import com.example.ui.PrivacyViews.respondPrivacyPage
 import com.example.ui.TermsViews.respondTermsPage
 import com.example.ui.WhyViews.respondWhyPage
 import com.example.ui.HomeViews.respondHomePage
+import com.example.ui.DocsViews.respondDocPage
+import com.example.ui.DocsViews.respondDocsIndex
 import com.example.ui.GuideViews.respondGuideHub
 import com.example.ui.GuideViews.respondGuidePage
 
@@ -89,6 +91,10 @@ fun Application.configureRouting() {
         get("/guide") { call.respondGuideHub() }
         get("/guide/{slug}") {
             if (!call.respondGuidePage(call.parameters["slug"].orEmpty())) call.respond(HttpStatusCode.NotFound, "Unknown guide")
+        }
+        get("/docs") { call.respondDocsIndex() }
+        get("/docs/{slug}") {
+            if (!call.respondDocPage(call.parameters["slug"].orEmpty())) call.respond(HttpStatusCode.NotFound, "Unknown doc")
         }
         get("/tools/parse") { call.respondParsePage() }
 

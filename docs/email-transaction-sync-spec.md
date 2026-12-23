@@ -10,15 +10,15 @@
 1. **Capture transactions delivered only via email** (where no bank SMS is sent), while cleanly deduplicating transactions that arrive via **both** SMS/notification and email.
 2. **Preserve existing Google OAuth 2.0 PKCE support** (currently used for Google Drive backups in `GoogleDriveOAuthManager`), extending it to also support Gmail access when OAuth is active.
 3. **Add an optional IMAP + App Password mode** for users who prefer not to use Google OAuth or want to connect non-Gmail IMAP providers.
-4. **Mutually exclusive active connection mode:** Only **one** authentication mode (**Google OAuth** *or* **IMAP + App Password**) can be active at a time.
+4. **Independent concurrent connections:** Both **IMAP + App Password** and **Google OAuth 2.0** can stay connected at the same time (for example, one Gmail account for Drive backups and a separate mailbox via IMAP for emails). `EmailSyncScreen` stacks **IMAP + App Password** above **Google OAuth 2.0** with concise Pros/Cons, a comparison link, copyable Package name + SHA-1 fingerprint (`AppSigningInfo`), and `?` links using `DocsLinkOpener` (2.5s reachability check to `autocent.paresh.is-cool.dev/docs/{slug}` with GitHub Markdown fallback).
 5. **Non-retrievable secrets:** The IMAP App Password (and any Email Bridge bearer secret) must be encrypted at rest via Android Keystore and **must never be retrievable, viewable, or exported** back to the user.
 6. **Multiple delivery/sync strategies:** Support zero-dependency polling + instant sync, self-hosted Email Bridge, `ntfy` real-time wake-up, and direct `IMAP IDLE`, with concise **Pros & Cons** shown directly in the UI for each option.
 
 ---
 
-## 2. Authentication Modes (Mutually Exclusive)
+## 2. Authentication Modes (Concurrent & Independent)
 
-Only one mode is active at any time. Switching from OAuth to IMAP (or vice versa) disconnects and clears the active credentials of the previous mode after user confirmation.
+Both authentication modes can remain active simultaneously on separate or shared accounts. See [`imap-app-password-setup.md`](imap-app-password-setup.md), [`google-oauth-setup.md`](google-oauth-setup.md), and [`email-sync-oauth-vs-imap.md`](email-sync-oauth-vs-imap.md) (also rendered at `/docs/{slug}` on `pennywise-web`).
 
 ### Mode A: Google OAuth 2.0 (PKCE) — Drive + Gmail
 

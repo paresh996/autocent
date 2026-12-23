@@ -27,7 +27,7 @@
     <string name="permission_title">เปิดการอนุญาต SMS</string>
     <string name="permission_description">Autocent ตรวจจับและจัดหมวดหมู่ธุรกรรมธนาคารจากข้อความ SMS ให้อัตโนมัติ ช่วยประหยัดเวลาและแรงของคุณ</string>
     <string name="permission_privacy_title">ความเป็นส่วนตัวของคุณสำคัญ</string>
-    <string name="permission_privacy_points">• ประมวลผลเฉพาะข้อความธุรกรรมเท่านั้น\n• ข้อมูลทั้งหมดอยู่บนเครื่องของคุณ\n• ไม่อ่านข้อความส่วนตัว\n• ยกเลิกสิทธิ์ได้ทุกเมื่อในการตั้งค่า</string>
+    <string name="permission_privacy_points">• ข้อมูลทั้งหมดอยู่บนเครื่องของคุณ\n• ไม่อ่านข้อความส่วนตัว\n• ยกเลิกสิทธิ์ได้ทุกเมื่อในการตั้งค่า</string>
     <string name="permission_notification_title">เปิดสิทธิ์เข้าถึงการแจ้งเตือนธนาคาร</string>
     <string name="permission_notification_description">อนุญาตให้ Autocent อ่านการแจ้งเตือนธุรกรรมจากแอปธนาคารที่รองรับ ช่วยบันทึกการซื้อเวลาที่ SMS มาช้าหรือไม่มี SMS</string>
     <string name="permission_notification_enabled">เปิดสิทธิ์เข้าถึงการแจ้งเตือนแล้ว</string>

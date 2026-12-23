@@ -632,7 +632,7 @@
     <string name="faq_credit_meaning_question">Was bedeutet der Transaktionstyp „Credit“?</string>
     <string name="faq_credit_meaning_answer">Credit steht für Ausgaben über einen Kreditrahmen oder eine digitale Geldbörse (wie Kreditkarten, Amazon Pay oder Paytm Wallet) statt einer direkten Abbuchung vom Bankkonto. Wie Ausgaben verwenden Credit-Einträge reguläre Ausgabenkategorien und zählen zu Ihrem Bedarf- oder Wünsche-Budget.</string>
     <string name="faq_email_sync_how_question">Wie funktioniert das E-Mail-Tracking und welche Konten werden unterstützt?</string>
-    <string name="faq_email_sync_how_answer">Unter Einstellungen → SMS- &amp; E-Mail-Tracking → E-Mail-Sync können Sie sich über Google OAuth 2.0 (für Google Drive-Backups und Gmail-Zugriff) und/oder IMAP + App-Passwort (standardmäßig imap.gmail.com:993, mit bearbeitbarem Host/Port unter Erweitert für jeden IMAP-Anbieter) verbinden. Beide können gleichzeitig aktiv bleiben (z. B. ein Google-Konto für Drive-Backups und ein anderes Postfach per IMAP für E-Mails).</string>
+    <string name="faq_email_sync_how_answer">Unter Einstellungen → SMS- &amp; E-Mail-Erfassung → E-Mail-Sync können Sie sich per IMAP + App-Passwort (schnelleres Setup, jeder IMAP-Anbieter, Standard imap.gmail.com:993) und/oder Google OAuth 2.0 (für Google-Drive-Backups und Gmail mit eigener kostenloser Client-ID) verbinden. Beide können gleichzeitig aktiv bleiben.</string>
     <string name="faq_email_sync_modes_question">Welche Zustelloption für E-Mail-Sync soll ich wählen?</string>
     <string name="faq_email_sync_modes_answer">Direkter Abruf prüft nach Zeitplan (15 Min.–6 Std.) und beim Öffnen der App bei minimalem Akkuverbrauch. Selbstgehostete Email Bridge ruft von Ihrem eigenen Email Bridge-Server ab. Echtzeit-Wecksignal über ntfy löst einen sofortigen Abruf aus, wenn ntfy Autocent weckt, ohne einen 24/7-Dienst. Direktes IMAP IDLE hält einen Echtzeit-Socket auf dem Gerät über eine dauerhafte Benachrichtigung offen (nur im IMAP-Modus).</string>
     <string name="faq_email_dedup_question">Erzeugt das Aktivieren von SMS- und E-Mail-Tracking doppelte Transaktionen?</string>
@@ -728,4 +728,9 @@
     <string name="app_journey_ai_body">Ich bin Informatiker und habe Android-Apps gebaut, lange bevor es Kotlin gab. Ich lerne Kotlin noch, deshalb entstand %1$s mit viel Hilfe von KI. Die App ist kostenlos, nur für Android und hat keine Pro-Version. Weil sich dieser Fork weit vom Original entfernt hat, kommen Fehlerbehebungen und Upstream-Merges langsam, wenn ich Zeit habe. KI-Tokens kosten Geld. Wenn dir die App Zeit spart, hilft ein kleines Trinkgeld bei den Kosten.</string>
     <string name="faq_web_guide_title">Online-Anleitung</string>
     <string name="faq_web_guide_subtitle">Screenshots und Schritt-für-Schritt-Guides</string>
+    <string name="faq_email_link_compare">IMAP vs. Google OAuth 2.0 vergleichen</string>
+    <string name="faq_email_link_imap_guide">IMAP + App-Passwort Anleitung</string>
+    <string name="faq_email_link_oauth_guide">Google OAuth 2.0 Anleitung</string>
+    <string name="faq_email_link_bridge_guide">Anleitung für selbstgehostete Email Bridge</string>
+    <string name="faq_email_link_ntfy_guide">Echtzeit-Weckruf per ntfy Anleitung</string>
 </resources>

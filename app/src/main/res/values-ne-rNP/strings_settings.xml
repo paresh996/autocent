@@ -632,7 +632,7 @@
     <string name="faq_credit_meaning_question">“Credit” (क्रेडिट) कारोबार प्रकारको अर्थ के हो?</string>
     <string name="faq_credit_meaning_answer">Credit ले प्रत्यक्ष बैंक खाता डेबिटको सट्टा क्रेडिट लाइन वा डिजिटल वालेट (जस्तै क्रेडिट कार्ड, Amazon Pay वा Paytm Wallet) मार्फत गरिएको खर्चलाई जनाउँछ। खर्च जस्तै, Credit प्रविष्टिहरूले नियमित खर्च श्रेणीहरू प्रयोग गर्छन् र तपाईंको NEEDS (आवश्यकता) वा WANTS (इच्छा) बजेटमा गनिन्छन्।</string>
     <string name="faq_email_sync_how_question">इमेल ट्र्याकिङले कसरी काम गर्छ, र कुन खाताहरू समर्थित छन्?</string>
-    <string name="faq_email_sync_how_answer">सेटिङहरू → SMS र इमेल ट्र्याकिङ → इमेल सिंक मा, तपाईं Google OAuth 2.0 (Google Drive ब्याकअप र Gmail पहुँचका लागि) र/वा IMAP + एप पासवर्ड (डिफल्ट imap.gmail.com:993, कुनै पनि IMAP प्रदायकका लागि «उन्नत» अन्तर्गत सम्पादन गर्न मिल्ने होस्ट/पोर्टसहित) मार्फत जडान गर्न सक्नुहुन्छ। दुवै एकै समयमा सक्रिय रहन सक्छन् (उदाहरणका लागि, Google Drive ब्याकअपका लागि एउटा Google खाता र इमेलका लागि IMAP मार्फत अर्को मेलबक्स)।</string>
+    <string name="faq_email_sync_how_answer">सेटिङ्स → SMS र इमेल ट्र्याकिङ → इमेल सिंकमा IMAP + एप पासवर्ड (छिटो सेटअप, जुनसुकै IMAP प्रदायक, पूर्वनिर्धारित imap.gmail.com:993) र/वा Google OAuth 2.0 (आफ्नै निःशुल्क Client ID सँग Google Drive ब्याकअप र Gmail पहुँच) जोड्न सकिन्छ। दुवै एकैसाथ चल्न सक्छन्।</string>
     <string name="faq_email_sync_modes_question">मैले कुन इमेल सिंक डेलिभरी विकल्प छान्नुपर्छ?</string>
     <string name="faq_email_sync_modes_answer">प्रत्यक्ष पोलिङले न्यूनतम ब्याट्री प्रयोग गरी तालिका (१५ मिनेट–६ घण्टा) अनुसार र एप खोल्दा जाँच गर्छ। स्व-होस्ट गरिएको इमेल ब्रिजले तपाईंको आफ्नै इमेल ब्रिज सर्भरबाट तान्छ। ntfy मार्फत वास्तविक-समय वेक-अपले २४x७ सेवा बिना नै ntfy ले Autocent लाई ब्युँझाउँदा तुरुन्त तान्छ। प्रत्यक्ष IMAP IDLE ले स्थायी सूचना प्रयोग गरी डिभाइसमै वास्तविक-समय सकेट खुला राख्छ (IMAP मोडमा मात्र)।</string>
     <string name="faq_email_dedup_question">SMS र इमेल ट्र्याकिङ दुवै सक्रिय गर्दा दोहोरिएका कारोबारहरू बन्छन्?</string>
@@ -728,4 +728,9 @@
     <string name="app_journey_ai_body">म कम्प्युटर इन्जिनियर हुँ र Kotlin आउनुभन्दा धेरै अघि नै Android एप बनाएको थिएँ। म अझै Kotlin सिक्दै छु, त्यसैले %1$s लाई AI को धेरै सहयोगमा बनाएँ। यो निःशुल्क छ, Android का लागि मात्र हो र यसमा Pro संस्करण छैन। यो फोर्क मूल प्रोजेक्टबाट धेरै टाढा गएकाले बग फिक्स र मर्ज मसँग समय हुँदा बिस्तारै हुन्छन्। AI टोकनमा खर्च लाग्छ, त्यसैले एपले तपाईंको समय बचाउँछ भने सानो सहयोगले त्यो खर्च धान्न मद्दत गर्छ।</string>
     <string name="faq_web_guide_title">अनलाइन गाइड</string>
     <string name="faq_web_guide_subtitle">स्क्रिनसट र चरणबद्ध गाइड</string>
+    <string name="faq_email_link_compare">IMAP बनाम Google OAuth 2.0 तुलना</string>
+    <string name="faq_email_link_imap_guide">IMAP + एप पासवर्ड सेटअप गाइड</string>
+    <string name="faq_email_link_oauth_guide">Google OAuth 2.0 सेटअप गाइड</string>
+    <string name="faq_email_link_bridge_guide">सेल्फ-होस्टेड इमेल ब्रिज गाइड</string>
+    <string name="faq_email_link_ntfy_guide">ntfy रियल-टाइम वेक-अप गाइड</string>
 </resources>

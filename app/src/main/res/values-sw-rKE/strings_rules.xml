@@ -28,7 +28,7 @@
     <string name="permission_title">Washa Ruhusa ya SMS</string>
     <string name="permission_description">Autocent inaweza kutambua na kupanga miamala yako ya benki kutoka kwa SMS moja kwa moja, ikikuokolea muda na juhudi.</string>
     <string name="permission_privacy_title">Faragha Yako Ni Muhimu</string>
-    <string name="permission_privacy_points">• Ujumbe wa miamala tu ndio unashughulikiwa\n• Data yote inabaki kwenye kifaa chako\n• Hakuna ujumbe binafsi unaosomwa\n• Unaweza kuondoa ruhusa wakati wowote kwenye Mipangilio</string>
+    <string name="permission_privacy_points">• Data yote inabaki kwenye kifaa chako\n• Hakuna ujumbe binafsi unaosomwa\n• Unaweza kuondoa ruhusa wakati wowote kwenye Mipangilio</string>
     <string name="permission_notification_title">Washa Ufikiaji wa Arifa za Benki</string>
     <string name="permission_notification_description">Ruhusu Autocent isome arifa za miamala kutoka app za benki zinazotumika. Hii husaidia kunasa manunuzi SMS ikichelewa au isipopatikana.</string>
     <string name="permission_notification_enabled">Ufikiaji wa arifa umewashwa</string>

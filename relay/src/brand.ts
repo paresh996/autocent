@@ -17,6 +17,6 @@ export const BRAND = {
 	legacySubmitHeader: "X-PennyWise-Submit",
 	upstreamName: "PennyWise",
 	upstreamUrl: "https://pennywise.zynth.dev",
-	attributionNote: `${rawBrandName} cannot be possible without its base, PennyWise.`,
+	attributionNote: `${rawBrandName} would not be possible without its base, PennyWise.`,
 	attributionCta: "Visit PennyWise",
 } as const;

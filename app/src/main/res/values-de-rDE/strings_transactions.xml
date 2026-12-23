@@ -373,13 +373,13 @@
     <string name="recurring_day_of_week_any">Alle</string>
     <string name="recurring_field_note">Notiz (optional)</string>
     <string name="recurring_field_active">Aktiv</string>
-    <string name="share_card_caption_transactions">bank Texte verfolgt. 0 eingegeben.</string>
+    <string name="share_card_caption_transactions">Bank-SMS erfasst.</string>
     <plurals name="share_card_caption_subscriptions">
         <item quantity="one">abonnement, das ich vergessen habe</item>
         <item quantity="other">vergaß ich</item>
     </plurals>
     <string name="share_card_period_all_time">ALLE ZEIT</string>
-    <string name="share_card_tagline">Lesen Sie von meiner Bank-SMS. Nichts hat mein Telefon verlassen.</string>
+    <string name="share_card_tagline">Der komplett kostenlose und private Finanztracker. Mehr erfahren unter:</string>
     <string name="share_sheet_no_amounts">Es sind keine Beträge enthalten.</string>
     <string name="share_sheet_share">Teilen</string>
     <string name="share_sheet_done">Fertig</string>

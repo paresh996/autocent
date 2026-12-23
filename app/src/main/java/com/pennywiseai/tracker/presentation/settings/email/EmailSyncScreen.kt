@@ -6,6 +6,7 @@ import android.os.PowerManager
 import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,9 +26,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -35,7 +38,9 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material.icons.outlined.AddCircleOutline
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.RemoveCircleOutline
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -53,6 +58,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SelectableDates
@@ -65,15 +71,19 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -83,7 +93,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.parser.core.email.EmailParserRegistry
 import com.pennywiseai.tracker.R
-import com.pennywiseai.tracker.email.model.ConnectionMode
+import com.pennywiseai.tracker.core.Constants
 import com.pennywiseai.tracker.email.model.EmailSyncStrategy
 import com.pennywiseai.tracker.email.model.ImapConfigSnapshot
 import com.pennywiseai.tracker.ui.components.PennyWiseScaffold
@@ -92,16 +102,13 @@ import com.pennywiseai.tracker.presentation.settings.SettingsChoice
 import com.pennywiseai.tracker.presentation.settings.SettingsChoiceSheet
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.AppDates
+import com.pennywiseai.tracker.utils.AppSigningInfo
+import com.pennywiseai.tracker.utils.DocsLinkOpener
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
-
-private const val EMAIL_BRIDGE_SETUP_DOCS_URL =
-    "https://github.com/paresh996/autocent/blob/main/docs/email-bridge-setup.md"
-private const val NTFY_SETUP_DOCS_URL =
-    "https://github.com/paresh996/autocent/blob/main/docs/email-ntfy-setup.md"
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -113,6 +120,7 @@ fun EmailSyncScreen(
     val syncWorkInfo by viewModel.syncWorkInfo.collectAsStateWithLifecycle()
     val isSyncProgressVisible by viewModel.isSyncProgressVisible.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val runWithNotificationPermission = com.pennywiseai.tracker.ui.components.rememberNotificationPermissionThenRun()
 
     LaunchedEffect(Unit) {
@@ -122,16 +130,6 @@ fun EmailSyncScreen(
     }
 
     var forceResync by rememberSaveable { mutableStateOf(false) }
-
-    var selectedTab by rememberSaveable {
-        mutableStateOf(
-            if (state.connection.mode == ConnectionMode.IMAP_APP_PASSWORD && !state.connection.isOAuthConnected) {
-                ConnectionMode.IMAP_APP_PASSWORD
-            } else {
-                ConnectionMode.GOOGLE_OAUTH
-            }
-        )
-    }
 
     var oauthClientIdInput by rememberSaveable(state.customOAuthClientId, state.defaultOAuthClientId) {
         mutableStateOf(state.customOAuthClientId ?: state.defaultOAuthClientId)
@@ -154,10 +152,13 @@ fun EmailSyncScreen(
     var showEmailScanDatePicker by remember { mutableStateOf(false) }
     var customDatePicked by remember { mutableStateOf(false) }
 
-    fun openDocsUrl(url: String) {
-        runCatching {
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-        }
+    fun openDocsLink(webUrl: String, githubUrl: String) {
+        DocsLinkOpener.openWithFallback(
+            context = context,
+            scope = scope,
+            webUrl = webUrl,
+            githubUrl = githubUrl
+        )
     }
 
     PennyWiseScaffold(
@@ -294,76 +295,113 @@ fun EmailSyncScreen(
                 }
             }
 
-            // Section 1: Account & Authentication (OAuth 2.0 and IMAP can both be enabled simultaneously)
+            // Section 1: Account & Authentication (IMAP shown first, stacked above Google OAuth 2.0)
             item {
-                val oauthConnected = state.connection.isOAuthConnected
-                val imapConnected = state.connection.isImapConnected ||
-                    (state.imapConfig.hasPassword && state.imapConfig.email.isNotBlank())
-                Text(
-                    text = stringResource(R.string.email_sync_section_account),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Spacer(Modifier.height(Spacing.xs))
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.xs)
-                ) {
-                    FilterChip(
-                        selected = selectedTab == ConnectionMode.GOOGLE_OAUTH,
-                        onClick = { selectedTab = ConnectionMode.GOOGLE_OAUTH },
-                        label = { Text("Google OAuth 2.0") },
-                        leadingIcon = { Icon(Icons.Default.Cloud, contentDescription = null, modifier = Modifier.size(18.dp)) },
-                        trailingIcon = if (oauthConnected) {
-                            { Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary) }
-                        } else null
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.smd)) {
+                    Text(
+                        text = stringResource(R.string.email_sync_section_account),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
                     )
-                    FilterChip(
-                        selected = selectedTab == ConnectionMode.IMAP_APP_PASSWORD,
-                        onClick = { selectedTab = ConnectionMode.IMAP_APP_PASSWORD },
-                        label = { Text("IMAP + App Password") },
-                        leadingIcon = { Icon(Icons.Default.Email, contentDescription = null, modifier = Modifier.size(18.dp)) },
-                        trailingIcon = if (imapConnected) {
-                            { Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary) }
-                        } else null
-                    )
+                    OutlinedCard(
+                        onClick = {
+                            openDocsLink(
+                                Constants.Links.EMAIL_COMPARISON_WEB_URL,
+                                Constants.Links.EMAIL_COMPARISON_DOC_URL
+                            )
+                        },
+                        colors = CardDefaults.outlinedCardColors(
+                            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
+                        ),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(Spacing.md),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.email_sync_auth_compare_title),
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Text(
+                                text = stringResource(R.string.email_sync_auth_compare_subtitle),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            OutlinedButton(
+                                onClick = {
+                                    openDocsLink(
+                                        Constants.Links.EMAIL_COMPARISON_WEB_URL,
+                                        Constants.Links.EMAIL_COMPARISON_DOC_URL
+                                    )
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                shapes = ButtonDefaults.shapes()
+                            ) {
+                                Text(stringResource(R.string.email_sync_learn_how_to_setup))
+                                Spacer(Modifier.width(Spacing.xs))
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        }
+                    }
                 }
             }
 
             item {
-                if (selectedTab == ConnectionMode.GOOGLE_OAUTH) {
-                    GoogleOAuthCard(
-                        state = state,
-                        clientIdInput = oauthClientIdInput,
-                        onClientIdChange = { oauthClientIdInput = it },
-                        showAdvanced = showAdvancedOAuth,
-                        onToggleAdvanced = { showAdvancedOAuth = !showAdvancedOAuth },
-                        onConnect = {
-                            viewModel.connectGoogleOAuth(context, oauthClientIdInput.ifBlank { null })
-                        },
-                        onDisconnect = viewModel::disconnectGoogleOAuth
-                    )
-                } else {
-                    ImapCredentialsCard(
-                        state = state,
-                        email = imapEmail,
-                        onEmailChange = { imapEmail = it },
-                        password = imapPassword,
-                        onPasswordChange = { imapPassword = it },
-                        host = imapHost,
-                        onHostChange = { imapHost = it },
-                        port = imapPort,
-                        onPortChange = { imapPort = it },
-                        showAdvanced = showAdvancedImap,
-                        onToggleAdvanced = { showAdvancedImap = !showAdvancedImap },
-                        onSave = {
-                            viewModel.connectImap(imapEmail, imapPassword, imapHost, imapPort) {
-                                imapPassword = ""
-                            }
-                        },
-                        onDisconnect = viewModel::disconnectImap
-                    )
-                }
+                ImapCredentialsCard(
+                    state = state,
+                    email = imapEmail,
+                    onEmailChange = { imapEmail = it },
+                    password = imapPassword,
+                    onPasswordChange = { imapPassword = it },
+                    host = imapHost,
+                    onHostChange = { imapHost = it },
+                    port = imapPort,
+                    onPortChange = { imapPort = it },
+                    showAdvanced = showAdvancedImap,
+                    onToggleAdvanced = { showAdvancedImap = !showAdvancedImap },
+                    onOpenGuide = {
+                        openDocsLink(
+                            Constants.Links.IMAP_SETUP_WEB_URL,
+                            Constants.Links.IMAP_SETUP_DOC_URL
+                        )
+                    },
+                    onSave = {
+                        viewModel.connectImap(imapEmail, imapPassword, imapHost, imapPort) {
+                            imapPassword = ""
+                        }
+                    },
+                    onDisconnect = viewModel::disconnectImap
+                )
+            }
+
+            item {
+                GoogleOAuthCard(
+                    state = state,
+                    clientIdInput = oauthClientIdInput,
+                    onClientIdChange = { oauthClientIdInput = it },
+                    showAdvanced = showAdvancedOAuth,
+                    onToggleAdvanced = { showAdvancedOAuth = !showAdvancedOAuth },
+                    onOpenGuide = {
+                        openDocsLink(
+                            Constants.Links.OAUTH_SETUP_WEB_URL,
+                            Constants.Links.OAUTH_SETUP_DOC_URL
+                        )
+                    },
+                    onConnect = {
+                        viewModel.connectGoogleOAuth(context, oauthClientIdInput.ifBlank { null })
+                    },
+                    onDisconnect = viewModel::disconnectGoogleOAuth
+                )
             }
 
             // Section 2: Email Scan Period (matches SMS Scan Period)
@@ -460,8 +498,13 @@ fun EmailSyncScreen(
                     cons = stringResource(R.string.email_sync_strategy_bridge_cons),
                     selected = state.syncStrategy == EmailSyncStrategy.EMAIL_BRIDGE,
                     enabled = true,
-                    infoUrl = EMAIL_BRIDGE_SETUP_DOCS_URL,
-                    onOpenInfo = { openDocsUrl(EMAIL_BRIDGE_SETUP_DOCS_URL) },
+                    infoUrl = Constants.Links.EMAIL_BRIDGE_WEB_URL,
+                    onOpenInfo = {
+                        openDocsLink(
+                            Constants.Links.EMAIL_BRIDGE_WEB_URL,
+                            Constants.Links.EMAIL_BRIDGE_DOC_URL
+                        )
+                    },
                     onSelect = { viewModel.selectSyncStrategy(EmailSyncStrategy.EMAIL_BRIDGE) }
                 ) {
                     EmailBridgeControls(
@@ -491,8 +534,13 @@ fun EmailSyncScreen(
                     cons = stringResource(R.string.email_sync_strategy_ntfy_cons),
                     selected = state.syncStrategy == EmailSyncStrategy.NTFY_WAKEUP,
                     enabled = true,
-                    infoUrl = NTFY_SETUP_DOCS_URL,
-                    onOpenInfo = { openDocsUrl(NTFY_SETUP_DOCS_URL) },
+                    infoUrl = Constants.Links.NTFY_SETUP_WEB_URL,
+                    onOpenInfo = {
+                        openDocsLink(
+                            Constants.Links.NTFY_SETUP_WEB_URL,
+                            Constants.Links.NTFY_SETUP_DOC_URL
+                        )
+                    },
                     onSelect = { viewModel.selectSyncStrategy(EmailSyncStrategy.NTFY_WAKEUP) }
                 ) {
                     NtfyControls(
@@ -627,11 +675,11 @@ fun EmailSyncScreen(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
-                Spacer(Modifier.height(Spacing.xs))
+                Spacer(Modifier.height(Spacing.smd))
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column(
                         modifier = Modifier.padding(Spacing.md),
-                        verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+                        verticalArrangement = Arrangement.spacedBy(Spacing.md)
                     ) {
                         val lastSyncedText = state.syncStatus.lastSyncAtMillis?.let { millis ->
                             val formatted = Instant.ofEpochMilli(millis)
@@ -641,20 +689,21 @@ fun EmailSyncScreen(
                             "Last sync: $formatted (${state.syncStatus.lastFetchedCount} new)"
                         } ?: stringResource(R.string.email_sync_never_synced)
 
-                        Text(lastSyncedText, style = MaterialTheme.typography.bodyMedium)
+                        Text(lastSyncedText, style = MaterialTheme.typography.bodyLarge)
                         state.syncStatus.lastSyncError?.let { err ->
                             Text(
                                 text = "Last error: $err",
-                                style = MaterialTheme.typography.bodySmall,
+                                style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.error
                             )
                         }
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable(enabled = !state.isBusy) { forceResync = !forceResync },
+                                .clickable(enabled = !state.isBusy) { forceResync = !forceResync }
+                                .padding(vertical = Spacing.xs),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                         ) {
                             Checkbox(
                                 checked = forceResync,
@@ -663,7 +712,7 @@ fun EmailSyncScreen(
                             )
                             Text(
                                 text = stringResource(R.string.email_sync_force_resync_checkbox),
-                                style = MaterialTheme.typography.bodySmall,
+                                style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.weight(1f)
                             )
@@ -675,7 +724,9 @@ fun EmailSyncScreen(
                                 }
                             },
                             enabled = !state.isBusy,
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = Spacing.xs),
                             shapes = ButtonDefaults.shapes()
                         ) {
                             if (state.isBusy) {
@@ -804,15 +855,105 @@ private fun GoogleOAuthCard(
     onClientIdChange: (String) -> Unit,
     showAdvanced: Boolean,
     onToggleAdvanced: () -> Unit,
+    onOpenGuide: () -> Unit,
     onConnect: () -> Unit,
     onDisconnect: () -> Unit
 ) {
+    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+    val copiedToast = stringResource(R.string.email_sync_copied_toast)
+    val signingDetails = remember(context) { AppSigningInfo.read(context) }
+    var showAppDetails by rememberSaveable { mutableStateOf(false) }
+
     val isOAuthActive = state.connection.isOAuthConnected
     val oauthEmail = state.connection.oauthEmail ?: state.connection.accountEmail
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            Text(stringResource(R.string.email_sync_mode_oauth_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            Text(stringResource(R.string.email_sync_mode_oauth_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Cloud,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp)
+                )
+                Text(
+                    text = stringResource(R.string.email_sync_mode_oauth_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f)
+                )
+                if (isOAuthActive) {
+                    Icon(
+                        imageVector = Icons.Default.CheckCircle,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
+            Text(
+                stringResource(R.string.email_sync_mode_oauth_desc),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            SetupGuideButton(onClick = onOpenGuide)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+            AuthProConLines(
+                pros = stringResource(R.string.email_sync_mode_oauth_pros),
+                cons = stringResource(R.string.email_sync_mode_oauth_cons)
+            )
+
+            // Collapsible package name & SHA-1 fingerprint helper for self-created OAuth Client IDs
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { showAppDetails = !showAppDetails }
+                    .padding(vertical = Spacing.xxs),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
+            ) {
+                Text(
+                    text = stringResource(R.string.email_sync_oauth_app_details_title),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f)
+                )
+                Icon(
+                    imageVector = if (showAppDetails) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+            AnimatedVisibility(visible = showAppDetails) {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                    CopyableDetailRow(
+                        label = stringResource(R.string.email_sync_oauth_package_label),
+                        value = signingDetails.packageName,
+                        canCopy = true,
+                        onCopy = {
+                            clipboard.setText(AnnotatedString(signingDetails.packageName))
+                            Toast.makeText(context, copiedToast, Toast.LENGTH_SHORT).show()
+                        }
+                    )
+                    val sha1Value = signingDetails.sha1Fingerprint
+                    CopyableDetailRow(
+                        label = stringResource(R.string.email_sync_oauth_sha1_label),
+                        value = sha1Value ?: stringResource(R.string.email_sync_oauth_sha1_unavailable),
+                        canCopy = sha1Value != null,
+                        onCopy = {
+                            if (sha1Value != null) {
+                                clipboard.setText(AnnotatedString(sha1Value))
+                                Toast.makeText(context, copiedToast, Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    )
+                }
+            }
 
             if (isOAuthActive) {
                 Text(
@@ -884,6 +1025,7 @@ private fun ImapCredentialsCard(
     onPortChange: (String) -> Unit,
     showAdvanced: Boolean,
     onToggleAdvanced: () -> Unit,
+    onOpenGuide: () -> Unit,
     onSave: () -> Unit,
     onDisconnect: () -> Unit
 ) {
@@ -891,8 +1033,43 @@ private fun ImapCredentialsCard(
         (state.imapConfig.hasPassword && state.imapConfig.email.isNotBlank())
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            Text(stringResource(R.string.email_sync_mode_imap_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            Text(stringResource(R.string.email_sync_mode_imap_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Email,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp)
+                )
+                Text(
+                    text = stringResource(R.string.email_sync_mode_imap_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f)
+                )
+                if (isImapActive) {
+                    Icon(
+                        imageVector = Icons.Default.CheckCircle,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
+            Text(
+                stringResource(R.string.email_sync_mode_imap_desc),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            SetupGuideButton(onClick = onOpenGuide)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+            AuthProConLines(
+                pros = stringResource(R.string.email_sync_mode_imap_pros),
+                cons = stringResource(R.string.email_sync_mode_imap_cons)
+            )
 
             if (state.imapConfig.hasPassword) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
@@ -994,6 +1171,126 @@ private fun ImapCredentialsCard(
 }
 
 @Composable
+private fun SetupGuideButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth(),
+        shapes = ButtonDefaults.shapes()
+    ) {
+        Text(stringResource(R.string.email_sync_learn_how_to_setup))
+        Spacer(Modifier.width(Spacing.xs))
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+            contentDescription = null,
+            modifier = Modifier.size(16.dp)
+        )
+    }
+}
+
+@Composable
+private fun AuthProConLines(
+    pros: String,
+    cons: String,
+    enabled: Boolean = true
+) {
+    val prosPrefix = stringResource(R.string.email_sync_pros_prefix).trimEnd() + " "
+    val consPrefix = stringResource(R.string.email_sync_cons_prefix).trimEnd() + " "
+    val proColor = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
+    val conColor = if (enabled) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.error.copy(alpha = 0.6f)
+    val bodyColor = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        Row(
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.AddCircleOutline,
+                contentDescription = null,
+                tint = proColor,
+                modifier = Modifier
+                    .padding(top = 2.dp)
+                    .size(18.dp)
+            )
+            Text(
+                text = buildAnnotatedString {
+                    withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = proColor)) { append(prosPrefix) }
+                    append(pros)
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = bodyColor,
+                modifier = Modifier.weight(1f)
+            )
+        }
+        Row(
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.RemoveCircleOutline,
+                contentDescription = null,
+                tint = conColor,
+                modifier = Modifier
+                    .padding(top = 2.dp)
+                    .size(18.dp)
+            )
+            Text(
+                text = buildAnnotatedString {
+                    withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = conColor)) { append(consPrefix) }
+                    append(cons)
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = bodyColor,
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun CopyableDetailRow(
+    label: String,
+    value: String,
+    canCopy: Boolean,
+    onCopy: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(enabled = canCopy, onClick = onCopy)
+            .padding(vertical = Spacing.xxs),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+        if (canCopy) {
+            IconButton(onClick = onCopy, modifier = Modifier.size(32.dp)) {
+                Icon(
+                    imageVector = Icons.Default.ContentCopy,
+                    contentDescription = stringResource(R.string.email_sync_oauth_copy_cd),
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun StrategyOptionCard(
     title: String,
     pros: String,
@@ -1023,37 +1320,21 @@ private fun StrategyOptionCard(
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f)
                 )
-                if (infoUrl != null) {
-                    IconButton(
-                        onClick = onOpenInfo,
-                        modifier = Modifier.size(32.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Info,
-                            contentDescription = stringResource(R.string.email_sync_info_cd),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
             }
-            Spacer(Modifier.height(Spacing.xs))
-            Text(
-                text = buildAnnotatedString {
-                    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("Pros: ") }
-                    append(pros)
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.primary
+            if (infoUrl != null) {
+                SetupGuideButton(
+                    onClick = onOpenInfo,
+                    modifier = Modifier.padding(top = Spacing.xs)
+                )
+            }
+            HorizontalDivider(
+                modifier = Modifier.padding(top = Spacing.xs, bottom = Spacing.smd),
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
             )
-            Spacer(Modifier.height(Spacing.xs))
-            Text(
-                text = buildAnnotatedString {
-                    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("Cons: ") }
-                    append(cons)
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+            AuthProConLines(
+                pros = pros,
+                cons = cons,
+                enabled = enabled
             )
             AnimatedVisibility(visible = selected) {
                 Column(modifier = Modifier.padding(top = Spacing.sm)) {

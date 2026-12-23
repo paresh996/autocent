@@ -60,6 +60,12 @@ dependencies {
     // Parser core
     implementation("com.pennywiseai:parser-core:0.1.0-SNAPSHOT")
 
+    // Markdown rendering for /docs/*
+    implementation("org.commonmark:commonmark:0.24.0")
+    implementation("org.commonmark:commonmark-ext-gfm-tables:0.24.0")
+    implementation("org.commonmark:commonmark-ext-autolink:0.24.0")
+    implementation("org.commonmark:commonmark-ext-heading-anchor:0.24.0")
+
     // Testing
     testImplementation("io.ktor:ktor-server-test-host")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit:$kotlin_version")

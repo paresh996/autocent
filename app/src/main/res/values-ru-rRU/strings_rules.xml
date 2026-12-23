@@ -30,7 +30,7 @@
     <string name="permission_title">Включить разрешение на SMS</string>
     <string name="permission_description">Autocent может автоматически определять и классифицировать Ваши банковские операции из SMS сообщений, что экономит Ваше время и усилия.</string>
     <string name="permission_privacy_title">Ваши личные вопросы</string>
-    <string name="permission_privacy_points">• Только транзакции обрабатываются\n• Все данные остаются на вашем устройстве\n• Личные сообщения не читаются\n• Вы можете отменить доступ в любое время в настройках</string>
+    <string name="permission_privacy_points">• Все данные остаются на вашем устройстве\n• Личные сообщения не читаются\n• Вы можете отменить доступ в любое время в настройках</string>
     <string name="permission_notification_title">Разрешить доступ к банковским уведомлениям</string>
     <string name="permission_notification_description">Разрешить Autocent читать уведомления о транзакциях из поддерживаемых банковских приложений. Это помогает захватывать покупки, когда SMS отложен или недоступен.</string>
     <string name="permission_notification_enabled">Доступ к уведомлениям включен</string>

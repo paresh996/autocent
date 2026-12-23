@@ -393,7 +393,7 @@
     <string name="recurring_day_of_week_any">Любы</string>
     <string name="recurring_field_note">Нататка (неабавязкова)</string>
     <string name="recurring_field_active">Актыўная</string>
-    <string name="share_card_caption_transactions">банкаўскіх SMS улічана. 0 уведзена ўручную.</string>
+    <string name="share_card_caption_transactions">банкаўскіх паведамленняў улічана.</string>
     <plurals name="share_card_caption_subscriptions">
         <item quantity="one">забытая падпіска</item>
         <item quantity="few">забытыя падпіскі</item>
@@ -401,7 +401,7 @@
         <item quantity="other">забытай падпіскі</item>
     </plurals>
     <string name="share_card_period_all_time">УВЕСЬ ЧАС</string>
-    <string name="share_card_tagline">З маіх банкаўскіх SMS. Нічога не выйшла за межы майго тэлефона.</string>
+    <string name="share_card_tagline">Цалкам бясплатны і прыватны трэкер асабістых фінансаў. Наведайце, каб даведацца больш:</string>
     <string name="share_sheet_no_amounts">Сумы не паказваюцца.</string>
     <string name="share_sheet_share">Абагуліць</string>
     <string name="share_sheet_done">Гатова</string>

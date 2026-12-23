@@ -413,7 +413,7 @@
     <string name="recurring_day_of_week_any">أي</string>
     <string name="recurring_field_note">ملاحظة (اختياري)</string>
     <string name="recurring_field_active">نشط</string>
-    <string name="share_card_caption_transactions">تعقب النصوص المصرفية. 0 كتابة.</string>
+    <string name="share_card_caption_transactions">رسائل بنكية متتبَّعة.</string>
     <plurals name="share_card_caption_subscriptions">
         <item quantity="zero">الاشتراكات التي نسيتها</item>
         <item quantity="one">لقد نسيت الاشتراك</item>
@@ -423,7 +423,7 @@
         <item quantity="other">الاشتراكات التي نسيتها</item>
     </plurals>
     <string name="share_card_period_all_time">كل شيء</string>
-    <string name="share_card_tagline">اقرأ من الرسائل القصيرة للبنك. لم يترك أي شيء هاتفي.</string>
+    <string name="share_card_tagline">متتبع الشؤون المالية الشخصية المجاني والخاص بالكامل. زُرنا لمعرفة المزيد:</string>
     <string name="share_sheet_no_amounts">ولم تُدرج أية مبالغ.</string>
     <string name="share_sheet_share">مشاركة</string>
     <string name="share_sheet_done">تم</string>

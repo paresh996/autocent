@@ -623,7 +623,12 @@
     <string name="faq_sms_not_detected_question">Why aren\'t my bank SMS being detected?</string>
     <string name="faq_sms_not_detected_answer">Check if your bank is supported, ensure SMS permission is granted, and enable Notification Access or Email Sync in Settings → SMS &amp; Email Tracking to catch alerts when SMS are delayed or unavailable.</string>
     <string name="faq_email_sync_how_question">How does Email Tracking work, and which accounts are supported?</string>
-    <string name="faq_email_sync_how_answer">In Settings → SMS &amp; Email Tracking → Email Sync, you can connect via Google OAuth 2.0 (for Google Drive backups and Gmail access) and/or IMAP + an App Password (defaulting to imap.gmail.com:993, with editable host/port under Advanced for any IMAP provider). Both can stay enabled at the same time (for example, one Google account for Drive backups and another mailbox via IMAP for emails).</string>
+    <string name="faq_email_sync_how_answer">In Settings → SMS &amp; Email Tracking → Email Sync, you can connect via IMAP + an App Password (faster setup, any IMAP provider, defaulting to imap.gmail.com:993) and/or Google OAuth 2.0 (for Google Drive backups and Gmail access using your own free Client ID). Both can stay enabled at the same time (for example, one Google account for Drive backups and another mailbox via IMAP for emails).</string>
+    <string name="faq_email_link_compare">Compare IMAP vs Google OAuth 2.0</string>
+    <string name="faq_email_link_imap_guide">IMAP + App Password setup guide</string>
+    <string name="faq_email_link_oauth_guide">Google OAuth 2.0 setup guide</string>
+    <string name="faq_email_link_bridge_guide">Self-hosted Email Bridge setup guide</string>
+    <string name="faq_email_link_ntfy_guide">Real-time wake-up via ntfy guide</string>
     <string name="faq_email_sync_modes_question">Which Email Sync delivery option should I choose?</string>
     <string name="faq_email_sync_modes_answer">Direct Polling checks on a schedule (15m–6h) and when opening the app with minimal battery use. Self-Hosted Email Bridge pulls from your own Email Bridge server. Real-Time Wake-up via ntfy triggers an instant pull when ntfy wakes Autocent without a 24x7 service. Direct IMAP IDLE keeps a real-time socket open on-device using a persistent notification (IMAP mode only).</string>
     <string name="faq_email_dedup_question">Will turning on both SMS and Email tracking create duplicate transactions?</string>

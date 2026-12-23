@@ -61,7 +61,7 @@
     <string name="email_sync_strategy_idle_title">IMAP IDLE ya Moja kwa Moja (Arifa Kwenye Kifaa)</string>
     <string name="email_sync_strategy_idle_pros">Arifa halisi ya papo hapo (sekunde 1-5) bila seva za nje au programu za arifa za wahusika wengine.</string>
     <string name="email_sync_strategy_idle_cons">Matumizi ya juu zaidi ya betri/RAM na inahitaji arifa ya kudumu ya Android; hali ya IMAP pekee.</string>
-    <string name="email_sync_info_cd">Jifunze zaidi</string>
+    <string name="email_sync_info_cd">Fungua mwongozo</string>
     <string name="email_sync_scan_period_title">Muda wa Kuchanganua Barua Pepe</string>
     <string name="email_sync_scan_period_dialog_body">Chagua umbali wa nyuma wa kuchanganua barua pepe unapoanza uchanganuzi upya</string>
     <string name="email_sync_scan_subtitle_all_time">Changanua barua pepe zote</string>
@@ -92,4 +92,20 @@
     <string name="email_sync_never_synced">Haijawahi kusawazishwa bado</string>
     <string name="email_sync_previews_empty">Bado hakuna hakikisho za barua pepe zilizochukuliwa. Gusa Sawazisha Sasa baada ya kuunganisha ili kuthibitisha ufikiaji wa kisanduku pokezi.</string>
     <string name="email_sync_drive_disabled_imap">Imezimwa wakati hali ya IMAP iko amilifu (inahitaji Google OAuth)</string>
+    <string name="email_sync_auth_compare_title">IMAP dhidi ya Google OAuth 2.0: nichague ipi?</string>
+    <string name="email_sync_auth_compare_subtitle">Soma ulinganisho mfupi (barua pepe pekee kwa urahisi au Gmail + hifadhi ya Drive)</string>
+    <string name="email_sync_mode_oauth_pros">Kuingia mara moja kwa Gmail kunashughulikia hifadhi ya Google Drive na kusoma Gmail.</string>
+    <string name="email_sync_mode_oauth_cons">Inachukua muda zaidi na Client ID yako ya bure, inaonyesha onyo jekundu mara moja, Gmail pekee.</string>
+    <string name="email_sync_mode_imap_pros">Rahisi na haraka, inafanya kazi na mtoa barua pepe yeyote, haina muda wa kuisha wala onyo jekundu.</string>
+    <string name="email_sync_mode_imap_cons">Barua pepe pekee. Haiwezi kuhifadhi kwenye Google Drive (ongeza OAuth hapa chini ukihitaji).</string>
+    <string name="email_sync_oauth_app_details_title">Maelezo ya programu kwa Google Cloud Console</string>
+    <string name="email_sync_oauth_package_label">Jina la kifurushi</string>
+    <string name="email_sync_oauth_sha1_label">Alama ya SHA-1</string>
+    <string name="email_sync_oauth_sha1_unavailable">Haipatikani kwenye toleo hili</string>
+    <string name="email_sync_oauth_copy_cd">Nakili</string>
+    <string name="email_sync_copied_toast">Imenakiliwa</string>
+    <string name="email_sync_checking_docs_toast">Inakagua kiungo cha mwongozo…</string>
+    <string name="email_sync_pros_prefix">Faida: </string>
+    <string name="email_sync_cons_prefix">Hasara: </string>
+    <string name="email_sync_learn_how_to_setup">Gusa hapa kujifunza jinsi ya kusanidi</string>
 </resources>

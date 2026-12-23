@@ -20,6 +20,8 @@ COPY pennywise-web/gradlew pennywise-web/gradlew.bat ./
 COPY pennywise-web/server/build.gradle.kts ./server/
 COPY pennywise-web/server/src ./server/src
 COPY docs/upstream_overlap.json ./server/src/main/resources/upstream-overlap.json
+COPY docs/imap-app-password-setup.md docs/google-oauth-setup.md docs/email-sync-oauth-vs-imap.md docs/email-bridge-setup.md docs/email-ntfy-setup.md ./server/src/main/resources/docs/
+COPY docs/images/email-guides ./server/src/main/resources/static/docs-images/email-guides/
 
 RUN gradle :server:shadowJar --no-daemon
 

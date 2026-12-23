@@ -170,10 +170,20 @@ object Constants {
         const val PRO_PAGE_URL = WEB_SITE_URL
         /** `?app=1` serves the guide without external links. */
         const val USER_GUIDE_URL = "$WEB_SITE_URL/?app=1"
-        const val SHARE_DISPLAY_DOMAIN = "autocent.paresh.is-cool.dev"
         const val DEFAULT_RELAY_URL = "https://ai-autocent.paresh.is-cool.dev"
         const val AUTOMATION_GUIDE_DOC_URL = "$GITHUB_URL/blob/main/docs/AUTOMATION_GUIDE.md"
         const val FINANCIAL_BRAIN_GUIDE_DOC_URL = "$GITHUB_URL/blob/main/docs/FINANCIAL_BRAIN_GUIDE.md"
+        const val DOCS_BASE_URL = "$WEB_SITE_URL/docs"
+        const val IMAP_SETUP_WEB_URL = "$DOCS_BASE_URL/imap-app-password-setup"
+        const val IMAP_SETUP_DOC_URL = "$GITHUB_URL/blob/main/docs/imap-app-password-setup.md"
+        const val OAUTH_SETUP_WEB_URL = "$DOCS_BASE_URL/google-oauth-setup"
+        const val OAUTH_SETUP_DOC_URL = "$GITHUB_URL/blob/main/docs/google-oauth-setup.md"
+        const val EMAIL_COMPARISON_WEB_URL = "$DOCS_BASE_URL/email-sync-oauth-vs-imap"
+        const val EMAIL_COMPARISON_DOC_URL = "$GITHUB_URL/blob/main/docs/email-sync-oauth-vs-imap.md"
+        const val EMAIL_BRIDGE_WEB_URL = "$DOCS_BASE_URL/email-bridge-setup"
+        const val EMAIL_BRIDGE_DOC_URL = "$GITHUB_URL/blob/main/docs/email-bridge-setup.md"
+        const val NTFY_SETUP_WEB_URL = "$DOCS_BASE_URL/email-ntfy-setup"
+        const val NTFY_SETUP_DOC_URL = "$GITHUB_URL/blob/main/docs/email-ntfy-setup.md"
         const val FDROID_URL = "https://f-droid.org/packages/dev.autocent/"
     }
 }

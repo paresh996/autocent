@@ -61,7 +61,7 @@
     <string name="email_sync_strategy_idle_title">IMAP IDLE directo (push en el dispositivo)</string>
     <string name="email_sync_strategy_idle_pros">Push real en tiempo real (1-5 s) sin servidores externos ni apps de terceros.</string>
     <string name="email_sync_strategy_idle_cons">Mayor uso de batería y RAM, y requiere una notificación persistente de Android; solo en modo IMAP.</string>
-    <string name="email_sync_info_cd">Más información</string>
+    <string name="email_sync_info_cd">Abrir guía</string>
     <string name="email_sync_scan_period_title">Período de escaneo de correo</string>
     <string name="email_sync_scan_period_dialog_body">Elige qué tan atrás buscar correos al volver a escanear</string>
     <string name="email_sync_scan_subtitle_all_time">Escanear todos los correos</string>
@@ -92,4 +92,20 @@
     <string name="email_sync_never_synced">Nunca sincronizado</string>
     <string name="email_sync_previews_empty">Aún no hay vistas previas de correos obtenidos. Toca Sincronizar ahora tras conectar para verificar el acceso a la bandeja.</string>
     <string name="email_sync_drive_disabled_imap">Desactivado mientras el modo IMAP esté activo (requiere Google OAuth)</string>
+    <string name="email_sync_auth_compare_title">IMAP vs Google OAuth 2.0: ¿cuál elegir?</string>
+    <string name="email_sync_auth_compare_subtitle">Lee la comparación breve (correo rápido vs Gmail + copias en Drive)</string>
+    <string name="email_sync_mode_oauth_pros">Un solo inicio de sesión de Gmail cubre copias en Google Drive y acceso de solo lectura a Gmail.</string>
+    <string name="email_sync_mode_oauth_cons">Configuración más larga con tu propio Client ID gratuito, muestra un aviso rojo una vez, solo Gmail.</string>
+    <string name="email_sync_mode_imap_pros">Configuración más rápida, cualquier proveedor de correo, sin caducidad de token y sin aviso rojo.</string>
+    <string name="email_sync_mode_imap_cons">Solo correo. No sirve para copias en Google Drive (añade OAuth abajo si necesitas Drive).</string>
+    <string name="email_sync_oauth_app_details_title">Datos de la app para Google Cloud Console</string>
+    <string name="email_sync_oauth_package_label">Nombre del paquete</string>
+    <string name="email_sync_oauth_sha1_label">Huella SHA-1</string>
+    <string name="email_sync_oauth_sha1_unavailable">No disponible en esta compilación</string>
+    <string name="email_sync_oauth_copy_cd">Copiar</string>
+    <string name="email_sync_copied_toast">Copiado al portapapeles</string>
+    <string name="email_sync_checking_docs_toast">Comprobando el enlace de la guía…</string>
+    <string name="email_sync_pros_prefix">Ventajas: </string>
+    <string name="email_sync_cons_prefix">Desventajas: </string>
+    <string name="email_sync_learn_how_to_setup">Toca aquí para ver cómo configurarlo</string>
 </resources>

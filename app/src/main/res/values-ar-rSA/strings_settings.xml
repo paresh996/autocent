@@ -680,7 +680,7 @@
     <string name="faq_credit_meaning_question">ماذا يعني نوع المعاملة “Credit” (ائتمان/رصيد)؟</string>
     <string name="faq_credit_meaning_answer">يمثّل نوع Credit الإنفاق الذي يتم عبر حد ائتماني أو محفظة رقمية (مثل بطاقات الائتمان أو Amazon Pay أو Paytm Wallet) بدلًا من الخصم المباشر من الحساب البنكي. ومثل المصروفات، تستخدم إدخالات Credit فئات الإنفاق العادية وتُحتسب ضمن ميزانية الاحتياجات (NEEDS) أو الرغبات (WANTS).</string>
     <string name="faq_email_sync_how_question">كيف يعمل تتبع البريد الإلكتروني، وما الحسابات المدعومة؟</string>
-    <string name="faq_email_sync_how_answer">في الإعدادات ← تتبع SMS والبريد الإلكتروني ← مزامنة البريد الإلكتروني، يمكنك الاتصال عبر Google OAuth 2.0 (لنسخ Google Drive الاحتياطية والوصول إلى Gmail) و/أو عبر IMAP + كلمة مرور التطبيق (الافتراضي imap.gmail.com:993، مع إمكانية تعديل المضيف/المنفذ ضمن «متقدم» لأي مزوّد IMAP). يمكن إبقاء كلاهما مفعّلًا في الوقت نفسه (مثل حساب Google للنسخ الاحتياطي على Google Drive وصندوق بريد آخر عبر IMAP للرسائل).</string>
+    <string name="faq_email_sync_how_answer">في الإعدادات ← تتبع الرسائل والبريد ← مزامنة البريد، يمكنك الاتصال عبر IMAP + كلمة مرور التطبيق (إعداد أسرع، أي مزود IMAP، افتراضياً imap.gmail.com:993) و/أو Google OAuth 2.0 (لنسخ Google Drive الاحتياطي والوصول إلى Gmail باستخدام معرف عميل مجاني خاص بك). يمكن إبقاء الاثنين مفعّلين معاً.</string>
     <string name="faq_email_sync_modes_question">ما خيار تسليم مزامنة البريد الإلكتروني الذي ينبغي أن أختاره؟</string>
     <string name="faq_email_sync_modes_answer">يفحص «الاستعلام المباشر» وفق جدول زمني (15 دقيقة–6 ساعات) وعند فتح التطبيق بأقل استهلاك للبطارية. يسحب «جسر البريد الإلكتروني المستضاف ذاتيًا» من خادم Email Bridge الخاص بك. يُطلق «التنبيه الفوري عبر ntfy» سحبًا فوريًا عند إيقاظ ntfy لتطبيق Autocent دون خدمة تعمل على مدار الساعة. يُبقي «IMAP IDLE المباشر» اتصالًا فوريًا مفتوحًا على الجهاز باستخدام إشعار دائم (لوضع IMAP فقط).</string>
     <string name="faq_email_dedup_question">هل سيؤدي تفعيل تتبع SMS والبريد الإلكتروني معًا إلى إنشاء معاملات مكررة؟</string>
@@ -784,4 +784,9 @@
     <string name="app_journey_ai_body">أنا مهندس حاسوب كتبت تطبيقات أندرويد قبل وجود Kotlin. ما زلت أتعلم Kotlin، لذا بنيت %1$s بمساعدة كبيرة من الذكاء الاصطناعي. التطبيق مجاني، ولأندرويد فقط، وبدون نسخة Pro. لأن هذا الفرع ابتعد كثيراً عن المشروع الأصلي، فإن الإصلاحات وعمليات الدمج تتم ببطء عندما يتوفر لي الوقت. رموز الذكاء الاصطناعي تكلف مالاً، فإذا وفر عليك التطبيق الوقت فإن مساهمة بسيطة تساعد في تغطيتها.</string>
     <string name="faq_web_guide_title">الدليل عبر الإنترنت</string>
     <string name="faq_web_guide_subtitle">لقطات شاشة وشروحات خطوة بخطوة</string>
+    <string name="faq_email_link_compare">مقارنة IMAP مقابل Google OAuth 2.0</string>
+    <string name="faq_email_link_imap_guide">دليل إعداد IMAP + كلمة مرور التطبيق</string>
+    <string name="faq_email_link_oauth_guide">دليل إعداد Google OAuth 2.0</string>
+    <string name="faq_email_link_bridge_guide">دليل إعداد جسر البريد المستضاف ذاتياً</string>
+    <string name="faq_email_link_ntfy_guide">دليل التنبيه الفوري عبر ntfy</string>
 </resources>

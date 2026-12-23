@@ -28,7 +28,7 @@
     <string name="permission_title">SMS अनुमति सक्षम गर्नुहोस्</string>
     <string name="permission_description">Autocent ले SMS सन्देशबाट तपाईंका बैंक लेनदेन आफैं पत्ता लगाएर वर्गीकरण गर्न सक्छ, जसले तपाईंको समय र मेहनत बचाउँछ।</string>
     <string name="permission_privacy_title">तपाईंको गोपनीयता महत्त्वपूर्ण छ</string>
-    <string name="permission_privacy_points">• लेनदेनका सन्देश मात्र प्रक्रिया गरिन्छ\n• सबै डेटा तपाईंकै डिभाइसमा रहन्छ\n• कुनै व्यक्तिगत सन्देश पढिँदैन\n• सेटिङ्समा जुनसुकै बेला पहुँच फिर्ता लिन सक्नुहुन्छ</string>
+    <string name="permission_privacy_points">• सबै डेटा तपाईंकै डिभाइसमा रहन्छ\n• कुनै व्यक्तिगत सन्देश पढिँदैन\n• सेटिङ्समा जुनसुकै बेला पहुँच फिर्ता लिन सक्नुहुन्छ</string>
     <string name="permission_notification_title">बैंक सूचना पहुँच सक्षम गर्नुहोस्</string>
     <string name="permission_notification_description">समर्थित बैंकिङ app का लेनदेन सूचनाहरू पढ्न Autocent लाई अनुमति दिनुहोस्। SMS ढिलो आउँदा वा नआउँदा पनि खरिदहरू समेट्न यसले मद्दत गर्छ।</string>
     <string name="permission_notification_enabled">सूचना पहुँच सक्षम छ</string>

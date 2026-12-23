@@ -1,0 +1,1 @@
+# Keep this directory tracked so pennywise-web's Dockerfile COPY succeeds even before screenshots are added.

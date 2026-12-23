@@ -26,10 +26,25 @@
     <string name="email_sync_supported_banks_title">Supported Email Banks</string>
 
     <string name="email_sync_section_account">Account &amp; Authentication</string>
+    <string name="email_sync_auth_compare_title">IMAP vs Google OAuth 2.0: which should I pick?</string>
+    <string name="email_sync_auth_compare_subtitle">Read the short comparison (easy mail-only setup vs Gmail + Drive backups)</string>
     <string name="email_sync_mode_oauth_title">Google OAuth 2.0 (Drive &amp; Gmail)</string>
     <string name="email_sync_mode_oauth_desc">Powers Google Drive backups and Gmail API email access. Can be used alongside a separate IMAP account.</string>
+    <string name="email_sync_mode_oauth_pros">One Gmail sign-in covers both Google Drive backups and read-only Gmail access.</string>
+    <string name="email_sync_mode_oauth_cons">Longer setup with your own free Client ID, shows a red unverified-app banner once, Gmail only.</string>
     <string name="email_sync_mode_imap_title">IMAP + App Password (Mail Only)</string>
     <string name="email_sync_mode_imap_desc">Works for any IMAP provider or secondary Gmail account alongside your Google OAuth Drive account. Password is encrypted in Android Keystore and can never be viewed again.</string>
+    <string name="email_sync_mode_imap_pros">Faster setup, works with any email provider, no token expiry, and no red warning banner.</string>
+    <string name="email_sync_mode_imap_cons">Mail only. Cannot be used for Google Drive backups (add OAuth below if you need Drive).</string>
+    <string name="email_sync_oauth_app_details_title">App details for Google Cloud Console</string>
+    <string name="email_sync_oauth_package_label">Package name</string>
+    <string name="email_sync_oauth_sha1_label">SHA-1 fingerprint</string>
+    <string name="email_sync_oauth_sha1_unavailable">Unavailable on this build</string>
+    <string name="email_sync_oauth_copy_cd">Copy</string>
+    <string name="email_sync_copied_toast">Copied to clipboard</string>
+    <string name="email_sync_checking_docs_toast">Checking docs link…</string>
+    <string name="email_sync_pros_prefix">Pros: </string>
+    <string name="email_sync_cons_prefix">Cons: </string>
 
     <string name="email_sync_oauth_connected_as">Connected as %s</string>
     <string name="email_sync_oauth_missing_gmail_scope">Connected for Drive only. Tap Reconnect below to also grant read-only Gmail access.</string>
@@ -73,7 +88,8 @@
     <string name="email_sync_strategy_idle_pros">True real-time push (1-5s) with zero external servers or third-party push apps.</string>
     <string name="email_sync_strategy_idle_cons">Highest battery/RAM usage and requires a persistent Android notification; IMAP mode only.</string>
 
-    <string name="email_sync_info_cd">Learn more</string>
+    <string name="email_sync_info_cd">Open setup guide</string>
+    <string name="email_sync_learn_how_to_setup">Tap here to learn how to set this up</string>
     <string name="email_sync_scan_period_title">Email Scan Period</string>
     <string name="email_sync_scan_period_dialog_body">Choose how far back to scan emails when re-scanning</string>
     <string name="email_sync_scan_subtitle_all_time">Scan all emails</string>

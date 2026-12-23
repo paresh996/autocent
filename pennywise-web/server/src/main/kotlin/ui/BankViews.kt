@@ -623,6 +623,8 @@ object BankViews {
             // "/" serves the Landing page; "/guide" serves the Guide hub.
             add("/" to "1.0")
             add("/guide" to "0.9")
+            add("/docs" to "0.8")
+            DocsViews.paths.filter { it != "/docs" }.forEach { add(it to "0.7") }
             add("/tools/parse" to "0.9")
             add("/why-autocent" to "0.8")
             add("/terms" to "0.3")

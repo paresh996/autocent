@@ -68,10 +68,6 @@ object WhyViews {
                             +"An honest look at why this fork exists, what ${BrandConfig.UPSTREAM_NAME} already gave it, and how it was built."
                         }
                         div(classes = "why-hero-actions") {
-                            a(href = "${BrandConfig.REPO_URL}/releases", target = "_blank", classes = "btn btn-primary") {
-                                attributes["rel"] = "noopener noreferrer"
-                                +"Download ${BrandConfig.APP_NAME}"
-                            }
                             a(href = "/", classes = "btn btn-secondary") {
                                 +"Explore the guide"
                             }
@@ -106,11 +102,7 @@ object WhyViews {
                         div(classes = "why-bottom-actions") {
                             a(href = BrandConfig.REPO_URL, target = "_blank", classes = "btn btn-secondary") {
                                 attributes["rel"] = "noopener noreferrer"
-                                +"View source on GitHub"
-                            }
-                            a(href = "${BrandConfig.REPO_URL}/releases", target = "_blank", classes = "btn btn-primary") {
-                                attributes["rel"] = "noopener noreferrer"
-                                +"GitHub Releases"
+                                +"Autocent on GitHub"
                             }
                         }
                     }

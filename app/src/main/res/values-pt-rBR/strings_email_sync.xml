@@ -61,7 +61,7 @@
     <string name="email_sync_strategy_idle_title">IMAP IDLE direto (Push no dispositivo)</string>
     <string name="email_sync_strategy_idle_pros">Push em tempo real verdadeiro (1-5 s) com zero servidores externos ou apps de push de terceiros.</string>
     <string name="email_sync_strategy_idle_cons">Maior consumo de bateria/RAM e exige uma notificação persistente do Android; somente no modo IMAP.</string>
-    <string name="email_sync_info_cd">Saiba mais</string>
+    <string name="email_sync_info_cd">Abrir guia</string>
     <string name="email_sync_scan_period_title">Período de leitura de e-mails</string>
     <string name="email_sync_scan_period_dialog_body">Escolha até quando voltar ao ler e-mails novamente</string>
     <string name="email_sync_scan_subtitle_all_time">Ler todos os e-mails</string>
@@ -92,4 +92,20 @@
     <string name="email_sync_never_synced">Ainda nunca sincronizado</string>
     <string name="email_sync_previews_empty">Nenhuma prévia de e-mail buscada ainda. Toque em Sincronizar agora após conectar para verificar o acesso à caixa de entrada.</string>
     <string name="email_sync_drive_disabled_imap">Desativado enquanto o modo IMAP está ativo (exige Google OAuth)</string>
+    <string name="email_sync_auth_compare_title">IMAP vs Google OAuth 2.0: qual escolher?</string>
+    <string name="email_sync_auth_compare_subtitle">Veja a comparação rápida (e-mail simples vs Gmail + backups no Drive)</string>
+    <string name="email_sync_mode_oauth_pros">Um login do Gmail cobre backups no Google Drive e acesso somente leitura ao Gmail.</string>
+    <string name="email_sync_mode_oauth_cons">Configuração mais longa com seu Client ID gratuito, exibe aviso vermelho uma vez, apenas Gmail.</string>
+    <string name="email_sync_mode_imap_pros">Configuração mais rápida, qualquer provedor de e-mail, sem expiração de token e sem aviso vermelho.</string>
+    <string name="email_sync_mode_imap_cons">Apenas e-mail. Não funciona para backups no Google Drive (adicione OAuth abaixo se precisar).</string>
+    <string name="email_sync_oauth_app_details_title">Detalhes do app para o Google Cloud Console</string>
+    <string name="email_sync_oauth_package_label">Nome do pacote</string>
+    <string name="email_sync_oauth_sha1_label">Impressão digital SHA-1</string>
+    <string name="email_sync_oauth_sha1_unavailable">Indisponível nesta compilação</string>
+    <string name="email_sync_oauth_copy_cd">Copiar</string>
+    <string name="email_sync_copied_toast">Copiado para a área de transferência</string>
+    <string name="email_sync_checking_docs_toast">Verificando link da documentação…</string>
+    <string name="email_sync_pros_prefix">Prós: </string>
+    <string name="email_sync_cons_prefix">Contras: </string>
+    <string name="email_sync_learn_how_to_setup">Toque aqui para saber como configurar</string>
 </resources>

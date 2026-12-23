@@ -61,7 +61,7 @@
     <string name="email_sync_strategy_idle_title">Přímý IMAP IDLE (Push v zařízení)</string>
     <string name="email_sync_strategy_idle_pros">Skutečný push v reálném čase (1–5 s) bez externích serverů nebo aplikací třetích stran.</string>
     <string name="email_sync_strategy_idle_cons">Nejvyšší spotřeba baterie/RAM a vyžaduje trvalé oznámení Androidu; pouze v režimu IMAP.</string>
-    <string name="email_sync_info_cd">Zjistit více</string>
+    <string name="email_sync_info_cd">Otevřít návod</string>
     <string name="email_sync_scan_period_title">Období prohledávání e-mailů</string>
     <string name="email_sync_scan_period_dialog_body">Vyberte, jak daleko do minulosti prohledávat e-maily při opětovném skenování</string>
     <string name="email_sync_scan_subtitle_all_time">Prohledat všechny e-maily</string>
@@ -94,4 +94,20 @@
     <string name="email_sync_never_synced">Zatím nesynchronizováno</string>
     <string name="email_sync_previews_empty">Zatím žádné stažené náhledy e-mailů. Po připojení klepněte na „Synchronizovat nyní“ pro ověření přístupu ke schránce.</string>
     <string name="email_sync_drive_disabled_imap">Zakázáno, dokud je aktivní režim IMAP (vyžaduje Google OAuth)</string>
+    <string name="email_sync_auth_compare_title">IMAP vs Google OAuth 2.0: co zvolit?</string>
+    <string name="email_sync_auth_compare_subtitle">Krátké srovnání (snadné nastavení jen pro e-mail vs Gmail + zálohy Drive)</string>
+    <string name="email_sync_mode_oauth_pros">Jedno přihlášení do Gmailu pokryje zálohy Google Drive i přístup ke Gmailu jen pro čtení.</string>
+    <string name="email_sync_mode_oauth_cons">Delší nastavení s vlastním bezplatným Client ID, jednou zobrazí červené varování, jen Gmail.</string>
+    <string name="email_sync_mode_imap_pros">Rychlejší nastavení, libovolný poskytovatel, bez expirace tokenu a bez červeného varování.</string>
+    <string name="email_sync_mode_imap_cons">Jen e-mail. Nelze použít pro zálohy Google Drive (pro Drive přidejte OAuth níže).</string>
+    <string name="email_sync_oauth_app_details_title">Údaje aplikace pro Google Cloud Console</string>
+    <string name="email_sync_oauth_package_label">Název balíčku</string>
+    <string name="email_sync_oauth_sha1_label">Otisk SHA-1</string>
+    <string name="email_sync_oauth_sha1_unavailable">V tomto sestavení nedostupné</string>
+    <string name="email_sync_oauth_copy_cd">Kopírovat</string>
+    <string name="email_sync_copied_toast">Zkopírováno do schránky</string>
+    <string name="email_sync_checking_docs_toast">Ověřování odkazu na dokumentaci…</string>
+    <string name="email_sync_pros_prefix">Výhody: </string>
+    <string name="email_sync_cons_prefix">Nevýhody: </string>
+    <string name="email_sync_learn_how_to_setup">Klepnutím sem zjistíte, jak to nastavit</string>
 </resources>

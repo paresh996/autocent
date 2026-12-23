@@ -22,6 +22,7 @@ import androidx.compose.material.icons.automirrored.filled.Help
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.filled.Message
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.outlined.HelpOutline
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -52,15 +53,23 @@ import com.pennywiseai.tracker.ui.effects.springClick
 import com.pennywiseai.tracker.ui.effects.tonal
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.utils.DocsLinkOpener
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.launch
+
+data class FAQLink(
+    @StringRes val labelRes: Int,
+    val url: String,
+    val webUrl: String? = null
+)
 
 data class FAQItem(
     @StringRes val question: Int,
     @StringRes val answer: Int,
     val linkLabel: String? = null,
-    val linkUrl: String? = null
+    val linkUrl: String? = null,
+    val links: List<FAQLink> = emptyList()
 )
 
 private data class GuideChapter(
@@ -112,10 +121,60 @@ fun FAQScreen(
                 shape = androidx.compose.material3.MaterialShapes.Sunny,
                 items = listOf(
                     FAQItem(R.string.faq_sms_not_detected_question, R.string.faq_sms_not_detected_answer),
-                    FAQItem(R.string.faq_email_sync_how_question, R.string.faq_email_sync_how_answer),
-                    FAQItem(R.string.faq_email_sync_modes_question, R.string.faq_email_sync_modes_answer),
+                    FAQItem(
+                        R.string.faq_email_sync_how_question,
+                        R.string.faq_email_sync_how_answer,
+                        links = listOf(
+                            FAQLink(
+                                labelRes = R.string.faq_email_link_compare,
+                                url = Constants.Links.EMAIL_COMPARISON_DOC_URL,
+                                webUrl = Constants.Links.EMAIL_COMPARISON_WEB_URL
+                            ),
+                            FAQLink(
+                                labelRes = R.string.faq_email_link_imap_guide,
+                                url = Constants.Links.IMAP_SETUP_DOC_URL,
+                                webUrl = Constants.Links.IMAP_SETUP_WEB_URL
+                            ),
+                            FAQLink(
+                                labelRes = R.string.faq_email_link_oauth_guide,
+                                url = Constants.Links.OAUTH_SETUP_DOC_URL,
+                                webUrl = Constants.Links.OAUTH_SETUP_WEB_URL
+                            )
+                        )
+                    ),
+                    FAQItem(
+                        R.string.faq_email_sync_modes_question,
+                        R.string.faq_email_sync_modes_answer,
+                        links = listOf(
+                            FAQLink(
+                                labelRes = R.string.faq_email_link_bridge_guide,
+                                url = Constants.Links.EMAIL_BRIDGE_DOC_URL,
+                                webUrl = Constants.Links.EMAIL_BRIDGE_WEB_URL
+                            ),
+                            FAQLink(
+                                labelRes = R.string.faq_email_link_ntfy_guide,
+                                url = Constants.Links.NTFY_SETUP_DOC_URL,
+                                webUrl = Constants.Links.NTFY_SETUP_WEB_URL
+                            )
+                        )
+                    ),
                     FAQItem(R.string.faq_email_dedup_question, R.string.faq_email_dedup_answer),
-                    FAQItem(R.string.faq_email_security_question, R.string.faq_email_security_answer),
+                    FAQItem(
+                        R.string.faq_email_security_question,
+                        R.string.faq_email_security_answer,
+                        links = listOf(
+                            FAQLink(
+                                labelRes = R.string.faq_email_link_imap_guide,
+                                url = Constants.Links.IMAP_SETUP_DOC_URL,
+                                webUrl = Constants.Links.IMAP_SETUP_WEB_URL
+                            ),
+                            FAQLink(
+                                labelRes = R.string.faq_email_link_oauth_guide,
+                                url = Constants.Links.OAUTH_SETUP_DOC_URL,
+                                webUrl = Constants.Links.OAUTH_SETUP_WEB_URL
+                            )
+                        )
+                    ),
                     FAQItem(R.string.faq_duplicates_question, R.string.faq_duplicates_answer),
                     FAQItem(
                         com.pennywiseai.tracker.utils.LocationFlavorBehavior.faqLocationQuestionRes(),
@@ -627,13 +686,54 @@ private fun QuestionExpandableCard(
                             color = cs.primary,
                             modifier = Modifier.clickable {
                                 linkContext.startActivity(
-                                    android.content.Intent(
-                                        android.content.Intent.ACTION_VIEW,
-                                        android.net.Uri.parse(item.linkUrl)
-                                    )
+                                    Intent(Intent.ACTION_VIEW, Uri.parse(item.linkUrl))
                                 )
                             }
                         )
+                    }
+                    if (item.links.isNotEmpty()) {
+                        val linkContext = LocalContext.current
+                        val linkScope = rememberCoroutineScope()
+                        Spacer(modifier = Modifier.height(Spacing.smd))
+                        Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                            item.links.forEach { link ->
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                                    modifier = Modifier
+                                        .clickable {
+                                            if (link.webUrl != null) {
+                                                DocsLinkOpener.openWithFallback(
+                                                    context = linkContext,
+                                                    scope = linkScope,
+                                                    webUrl = link.webUrl,
+                                                    githubUrl = link.url
+                                                )
+                                            } else {
+                                                linkContext.startActivity(
+                                                    Intent(Intent.ACTION_VIEW, Uri.parse(link.url))
+                                                )
+                                            }
+                                        }
+                                        .padding(vertical = 2.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.HelpOutline,
+                                        contentDescription = null,
+                                        tint = cs.primary,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Text(
+                                        text = stringResource(link.labelRes),
+                                        style = MaterialTheme.typography.bodyMedium.copy(
+                                            fontWeight = FontWeight.Bold,
+                                            textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline
+                                        ),
+                                        color = cs.primary
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }

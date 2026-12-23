@@ -61,7 +61,7 @@ object ShareCardColors {
 val ShareCardWidth = 360.dp
 val ShareCardHeight = 450.dp
 
-const val SHARE_CARD_URL = com.pennywiseai.tracker.core.Constants.Links.SHARE_DISPLAY_DOMAIN
+const val SHARE_CARD_URL = com.pennywiseai.tracker.core.Constants.Links.WEB_SITE_URL
 
 @Composable
 fun ShareCard(

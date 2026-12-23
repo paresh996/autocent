@@ -61,7 +61,7 @@
     <string name="email_sync_strategy_idle_title">IMAP IDLE โดยตรง (พุชบนอุปกรณ์)</string>
     <string name="email_sync_strategy_idle_pros">พุชแบบเรียลไทม์แท้จริง (1-5 วินาที) โดยไม่ต้องมีเซิร์ฟเวอร์ภายนอกหรือแอปพุชจากบุคคลที่สาม</string>
     <string name="email_sync_strategy_idle_cons">ใช้แบตเตอรี่/RAM สูงที่สุดและต้องมีการแจ้งเตือน Android แบบต่อเนื่อง ใช้ได้เฉพาะโหมด IMAP</string>
-    <string name="email_sync_info_cd">เรียนรู้เพิ่มเติม</string>
+    <string name="email_sync_info_cd">เปิดคู่มือการตั้งค่า</string>
     <string name="email_sync_scan_period_title">ช่วงเวลาสแกนอีเมล</string>
     <string name="email_sync_scan_period_dialog_body">เลือกช่วงเวลาย้อนหลังในการสแกนอีเมลเมื่อสแกนซ้ำ</string>
     <string name="email_sync_scan_subtitle_all_time">สแกนอีเมลทั้งหมด</string>
@@ -91,4 +91,20 @@
     <string name="email_sync_never_synced">ยังไม่เคยซิงค์</string>
     <string name="email_sync_previews_empty">ยังไม่มีตัวอย่างอีเมลที่ดึงมา แตะ ซิงค์ทันที หลังเชื่อมต่อเพื่อตรวจสอบการเข้าถึงกล่องจดหมาย</string>
     <string name="email_sync_drive_disabled_imap">ปิดใช้งานขณะโหมด IMAP ทำงานอยู่ (ต้องใช้ Google OAuth)</string>
+    <string name="email_sync_auth_compare_title">IMAP หรือ Google OAuth 2.0: ควรเลือกแบบไหน?</string>
+    <string name="email_sync_auth_compare_subtitle">อ่านการเปรียบเทียบสั้นๆ (ตั้งค่าอีเมลง่ายๆ หรือ Gmail + สำรองข้อมูล Drive)</string>
+    <string name="email_sync_mode_oauth_pros">ลงชื่อเข้าใช้ Gmail ครั้งเดียวใช้ได้ทั้งสำรองข้อมูล Google Drive และอ่านอีเมล Gmail</string>
+    <string name="email_sync_mode_oauth_cons">ตั้งค่านานกว่าด้วย Client ID ฟรีของคุณเอง มีแบนเนอร์เตือนสีแดงครั้งเดียว ใช้ได้เฉพาะ Gmail</string>
+    <string name="email_sync_mode_imap_pros">ตั้งค่าเร็วกว่า ใช้ได้กับผู้ให้บริการอีเมลทุกแห่ง ไม่มีโทเค็นหมดอายุ ไม่มีแบนเนอร์สีแดง</string>
+    <string name="email_sync_mode_imap_cons">อีเมลเท่านั้น ใช้สำรองข้อมูล Google Drive ไม่ได้ (เพิ่ม OAuth ด้านล่างหากต้องการ Drive)</string>
+    <string name="email_sync_oauth_app_details_title">รายละเอียดแอปสำหรับ Google Cloud Console</string>
+    <string name="email_sync_oauth_package_label">ชื่อแพ็กเกจ</string>
+    <string name="email_sync_oauth_sha1_label">ลายนิ้วมือ SHA-1</string>
+    <string name="email_sync_oauth_sha1_unavailable">ไม่พร้อมใช้งานในบิลด์นี้</string>
+    <string name="email_sync_oauth_copy_cd">คัดลอก</string>
+    <string name="email_sync_copied_toast">คัดลอกไปยังคลิปบอร์ดแล้ว</string>
+    <string name="email_sync_checking_docs_toast">กำลังตรวจสอบลิงก์คู่มือ…</string>
+    <string name="email_sync_pros_prefix">ข้อดี: </string>
+    <string name="email_sync_cons_prefix">ข้อเสีย: </string>
+    <string name="email_sync_learn_how_to_setup">แตะที่นี่เพื่อดูวิธีตั้งค่า</string>
 </resources>

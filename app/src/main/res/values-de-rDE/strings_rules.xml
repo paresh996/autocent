@@ -28,7 +28,7 @@
     <string name="permission_title">SMS-Berechtigung aktivieren</string>
     <string name="permission_description">Autocent erkennt und kategorisiert Ihre Banktransaktionen automatisch aus SMS und spart Ihnen Zeit und Aufwand.</string>
     <string name="permission_privacy_title">Ihre Privatsphäre ist wichtig</string>
-    <string name="permission_privacy_points">• Nur Transaktionsnachrichten werden verarbeitet\n• Alle Daten bleiben auf Ihrem Gerät\n• Keine persönlichen Nachrichten werden\ngelesen • Sie können den Zugriff jederzeit in den Einstellungen widerrufen</string>
+    <string name="permission_privacy_points">• Alle Daten bleiben auf Ihrem Gerät\n• Keine persönlichen Nachrichten werden\ngelesen • Sie können den Zugriff jederzeit in den Einstellungen widerrufen</string>
     <string name="permission_notification_title">Zugriff auf Bankbenachrichtigung aktivieren</string>
     <string name="permission_notification_description">Erlaube Autocent Transaktionsbenachrichtigungen von unterstützten Banking-Apps zu lesen. Dies hilft, Einkäufe zu erfassen, wenn SMS verzögert oder nicht verfügbar ist.</string>
     <string name="permission_notification_enabled">Benachrichtigungszugriff aktiviert</string>

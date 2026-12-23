@@ -620,7 +620,7 @@
     <string name="faq_credit_meaning_question">ประเภทธุรกรรม “Credit” (เครดิต) หมายความว่าอย่างไร?</string>
     <string name="faq_credit_meaning_answer">Credit (เครดิต) หมายถึงการใช้จ่ายผ่านวงเงินสินเชื่อหรือกระเป๋าเงินดิจิทัล (เช่น บัตรเครดิต, Amazon Pay หรือ Paytm Wallet) แทนการหักเงินจากบัญชีธนาคารโดยตรง เช่นเดียวกับรายจ่าย รายการ Credit จะใช้หมวดหมู่การใช้จ่ายปกติและนับรวมในงบประมาณ NEEDS (จำเป็น) หรือ WANTS (ความอยาก) ของคุณ</string>
     <string name="faq_email_sync_how_question">การติดตามอีเมลทำงานอย่างไร และรองรับบัญชีใดบ้าง?</string>
-    <string name="faq_email_sync_how_answer">ในการตั้งค่า → การติดตาม SMS และอีเมล → การซิงค์อีเมล คุณสามารถเชื่อมต่อผ่าน Google OAuth 2.0 (สำหรับการสำรองข้อมูล Google Drive และสิทธิ์เข้าถึง Gmail) และ/หรือ IMAP + รหัสผ่านสำหรับแอป (ค่าเริ่มต้นคือ imap.gmail.com:993 โดยแก้ไขโฮสต์/พอร์ตได้ในขั้นสูงสำหรับผู้ให้บริการ IMAP ทุกราย) ทั้งสองแบบสามารถเปิดใช้งานพร้อมกันได้ (เช่น ใช้บัญชี Google หนึ่งบัญชีสำหรับสำรองข้อมูล Google Drive และใช้กล่องจดหมายอีกแห่งผ่าน IMAP สำหรับอีเมล)</string>
+    <string name="faq_email_sync_how_answer">ใน การตั้งค่า → ติดตาม SMS และอีเมล → ซิงค์อีเมล คุณสามารถเชื่อมต่อผ่าน IMAP + รหัสผ่านแอป (ตั้งค่าเร็วกว่า ผู้ให้บริการ IMAP ใดก็ได้ ค่าเริ่มต้น imap.gmail.com:993) และ/หรือ Google OAuth 2.0 (สำหรับสำรองข้อมูล Google Drive และเข้าถึง Gmail ด้วย Client ID ฟรีของคุณเอง) ทั้งสองแบบเปิดใช้งานพร้อมกันได้</string>
     <string name="faq_email_sync_modes_question">ฉันควรเลือกตัวเลือกการจัดส่งการซิงค์อีเมลแบบใด?</string>
     <string name="faq_email_sync_modes_answer">การตรวจสอบโดยตรงจะเช็กตามกำหนดเวลา (15 นาที–6 ชั่วโมง) และเมื่อเปิดแอปโดยใช้แบตเตอรี่น้อยที่สุด Email Bridge ที่โฮสต์เองจะดึงข้อมูลจากเซิร์ฟเวอร์ Email Bridge ของคุณเอง การปลุกแบบเรียลไทม์ผ่าน ntfy จะสั่งดึงข้อมูลทันทีเมื่อ ntfy ปลุก Autocent โดยไม่ต้องมีบริการ 24x7 ส่วน IMAP IDLE โดยตรงจะเปิดซ็อกเก็ตแบบเรียลไทม์ค้างไว้บนอุปกรณ์โดยใช้การแจ้งเตือนแบบต่อเนื่อง (เฉพาะโหมด IMAP)</string>
     <string name="faq_email_dedup_question">การเปิดใช้ทั้งการติดตาม SMS และอีเมลจะสร้างธุรกรรมซ้ำซ้อนหรือไม่?</string>
@@ -715,4 +715,9 @@
     <string name="app_journey_ai_body">ผมเป็นวิศวกรคอมพิวเตอร์ที่เคยเขียนแอป Android มาก่อนจะมี Kotlin ตอนนี้ยังเรียนรู้ Kotlin อยู่ เลยสร้าง %1$s ด้วยความช่วยเหลือจาก AI เยอะมาก แอปนี้ฟรี ใช้ได้เฉพาะ Android และไม่มีเวอร์ชัน Pro เพราะฟอร์กนี้ห่างจากต้นฉบับมากแล้ว การแก้บั๊กและการรวมโค้ดจาก upstream จึงทำช้าหน่อยเมื่อมีเวลา ค่าโทเคน AI มีค่าใช้จ่าย ถ้าแอปนี้ช่วยประหยัดเวลาให้คุณ การสนับสนุนเล็กน้อยก็ช่วยแบ่งเบาได้ครับ</string>
     <string name="faq_web_guide_title">คู่มือออนไลน์</string>
     <string name="faq_web_guide_subtitle">ภาพหน้าจอและคู่มือทีละขั้นตอน</string>
+    <string name="faq_email_link_compare">เปรียบเทียบ IMAP กับ Google OAuth 2.0</string>
+    <string name="faq_email_link_imap_guide">คู่มือตั้งค่า IMAP + รหัสผ่านแอป</string>
+    <string name="faq_email_link_oauth_guide">คู่มือตั้งค่า Google OAuth 2.0</string>
+    <string name="faq_email_link_bridge_guide">คู่มือตั้งค่า Email Bridge</string>
+    <string name="faq_email_link_ntfy_guide">คู่มือแจ้งเตือนแบบเรียลไทม์ผ่าน ntfy</string>
 </resources>

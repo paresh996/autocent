@@ -20,6 +20,6 @@ object BrandConfig {
     const val UPSTREAM_URL: String = "https://pennywise.zynth.dev"
     const val UPSTREAM_REPO_URL: String = "https://github.com/sarim2000/pennywiseai-tracker"
     const val UPSTREAM_ISSUES_URL: String = "$UPSTREAM_REPO_URL/issues"
-    val ATTRIBUTION_NOTE: String = "$APP_NAME cannot be possible without its base, $UPSTREAM_NAME."
+    val ATTRIBUTION_NOTE: String = "$APP_NAME would not be possible without its base, $UPSTREAM_NAME."
     const val ATTRIBUTION_CTA: String = "Visit PennyWise"
 }

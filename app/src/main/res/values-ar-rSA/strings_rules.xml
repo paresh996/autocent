@@ -32,7 +32,7 @@
     <string name="permission_title">تمكين إذن الرسائل القصيرة (SMS)</string>
     <string name="permission_description">يمكن لـ Autocent الكشف عن المعاملات المصرفية الخاصة بك وتصنيفها تلقائيا من رسائل الرسائل القصيرة، وتوفير الوقت والجهد.</string>
     <string name="permission_privacy_title">مسائل الخصوصية الخاصة بك</string>
-    <string name="permission_privacy_points">• تتم معالجة رسائل المعاملات فقط\n• تبقى جميع البيانات على جهازك\n• لا توجد رسائل شخصية مقروءة\n• يمكنك إلغاء الوصول في أي وقت من الإعدادات</string>
+    <string name="permission_privacy_points">• تبقى جميع البيانات على جهازك\n• لا توجد رسائل شخصية مقروءة\n• يمكنك إلغاء الوصول في أي وقت من الإعدادات</string>
     <string name="permission_notification_title">تمكين الوصول إلى إشعار البنك</string>
     <string name="permission_notification_description">السماح لـ Autocent بقراءة إشعارات المعاملات من التطبيقات المصرفية المعتمدة. هذا يساعد على التقاط المشتريات عندما يتم تأخير الرسائل القصيرة أو غير متوفرة.</string>
     <string name="permission_notification_enabled">تمكين الوصول إلى الإشعارات</string>

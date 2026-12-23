@@ -373,13 +373,13 @@
     <string name="recurring_day_of_week_any">N\'importe quel</string>
     <string name="recurring_field_note">Note (facultatif)</string>
     <string name="recurring_field_active">Actif</string>
-    <string name="share_card_caption_transactions">textes bancaires traqués. 0 saisi.</string>
+    <string name="share_card_caption_transactions">SMS bancaires suivis.</string>
     <plurals name="share_card_caption_subscriptions">
         <item quantity="one">souscription oubliée</item>
         <item quantity="other">souscriptions oubliées</item>
     </plurals>
     <string name="share_card_period_all_time">TOUT LE TEMPS</string>
-    <string name="share_card_tagline">Lisez les SMS de ma banque. Rien n\'a quitté mon téléphone.</string>
+    <string name="share_card_tagline">Le suivi de finances personnelles entièrement gratuit et privé. Visitez pour en savoir plus :</string>
     <string name="share_sheet_no_amounts">Aucun montant n\'est inclus.</string>
     <string name="share_sheet_share">Partager</string>
     <string name="share_sheet_done">Fait</string>

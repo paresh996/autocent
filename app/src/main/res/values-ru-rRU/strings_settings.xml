@@ -656,7 +656,7 @@
     <string name="faq_credit_meaning_question">Что означает тип транзакции «Credit» (Кредит)?</string>
     <string name="faq_credit_meaning_answer">Credit (Кредит) означает траты через кредитную линию или цифровой кошелек (например, кредитные карты, Amazon Pay или Paytm Wallet), а не прямое списание с банковского счета. Как и Расходы, записи Credit используют обычные категории трат и учитываются в вашем бюджете Потребностей (Needs) или Желаний (Wants).</string>
     <string name="faq_email_sync_how_question">Как работает отслеживание почты и какие аккаунты поддерживаются?</string>
-    <string name="faq_email_sync_how_answer">В Настройках → Отслеживание SMS и почты → Синхронизация почты вы можете подключиться через Google OAuth 2.0 (для резервных копий Google Drive и доступа к Gmail) и/или через IMAP + пароль приложения (по умолчанию imap.gmail.com:993, с редактируемым хостом и портом в разделе «Дополнительно» для любого провайдера IMAP). Оба варианта могут быть включены одновременно (например, один аккаунт Google для резервных копий Google Drive и другой почтовый ящик через IMAP для писем).</string>
+    <string name="faq_email_sync_how_answer">В Настройках → Отслеживание SMS и почты → Синхронизация почты можно подключить IMAP + пароль приложения (быстрая настройка, любой IMAP-сервер, по умолчанию imap.gmail.com:993) и/или Google OAuth 2.0 (копии Google Drive и Gmail со своим бесплатным Client ID). Оба варианта могут работать одновременно.</string>
     <string name="faq_email_sync_modes_question">Какой режим доставки синхронизации почты выбрать?</string>
     <string name="faq_email_sync_modes_answer">Прямой опрос проверяет почту по расписанию (15 мин – 6 ч) и при открытии приложения с минимальным расходом батареи. Собственный Email Bridge забирает письма с вашего собственного сервера Email Bridge. Пробуждение в реальном времени через ntfy запускает мгновенную загрузку, когда ntfy будит Autocent без круглосуточного сервиса 24x7. Прямой IMAP IDLE держит открытый сокет в реальном времени на устройстве с постоянным уведомлением (только в режиме IMAP).</string>
     <string name="faq_email_dedup_question">Создаст ли одновременное включение отслеживания SMS и почты дубликаты транзакций?</string>
@@ -756,4 +756,9 @@
     <string name="app_journey_ai_body">Я инженер-программист и делал приложения для Android задолго до появления Kotlin. Я всё ещё учу Kotlin, поэтому собрал %1$s с большой помощью ИИ. Он бесплатный, только для Android и без версии Pro. Поскольку форк сильно отошёл от оригинала, исправления и слияния из upstream идут медленно, когда у меня есть время. Токены ИИ стоят денег, так что если приложение экономит вам время, небольшая поддержка поможет их покрыть.</string>
     <string name="faq_web_guide_title">Онлайн-руководство</string>
     <string name="faq_web_guide_subtitle">Скриншоты и пошаговые инструкции</string>
+    <string name="faq_email_link_compare">Сравнить IMAP и Google OAuth 2.0</string>
+    <string name="faq_email_link_imap_guide">Инструкция IMAP + пароль приложения</string>
+    <string name="faq_email_link_oauth_guide">Инструкция Google OAuth 2.0</string>
+    <string name="faq_email_link_bridge_guide">Инструкция Email Bridge</string>
+    <string name="faq_email_link_ntfy_guide">Инструкция уведомлений через ntfy</string>
 </resources>

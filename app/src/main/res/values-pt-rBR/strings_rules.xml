@@ -28,7 +28,7 @@
     <string name="permission_title">Ativar permissão de SMS</string>
     <string name="permission_description">Autocent pode detectar automaticamente e classificar suas transações bancárias a partir de mensagens SMS, poupando tempo e esforço.</string>
     <string name="permission_privacy_title">Sua privacidade é importante</string>
-    <string name="permission_privacy_points">• Apenas mensagens de transação são processadas\n• Todos os dados permanecem no seu dispositivo\n• Nenhuma mensagem pessoal é lida\n• Você pode revogar o acesso a qualquer momento nas Configurações</string>
+    <string name="permission_privacy_points">• Todos os dados permanecem no seu dispositivo\n• Nenhuma mensagem pessoal é lida\n• Você pode revogar o acesso a qualquer momento nas Configurações</string>
     <string name="permission_notification_title">Ativar Acesso a Notificações do Banco</string>
     <string name="permission_notification_description">Permitir que o Autocent leia notificações de transações de aplicativos bancários suportados. Isso ajuda a capturar compras quando o SMS estiver atrasado ou indisponível.</string>
     <string name="permission_notification_enabled">Acesso às notificações ativado</string>

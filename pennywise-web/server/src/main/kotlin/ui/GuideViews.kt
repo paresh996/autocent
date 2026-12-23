@@ -377,8 +377,23 @@ object GuideViews {
             ),
             "email gmail oauth imap app password bridge ntfy idle push sync hdfc",
             cover = "email-sync",
-        ) {
+        ) { app ->
             p { +"Email parsing runs concurrently and uses arrival time first (falling back to body dates only when needed). You can connect Google OAuth 2.0 for Drive/Gmail and a separate IMAP account simultaneously." }
+            if (!app) {
+                p {
+                    +"Detailed setup docs: "
+                    a(href = "/docs/email-sync-oauth-vs-imap") { +"IMAP vs Google OAuth 2.0" }
+                    +" · "
+                    a(href = "/docs/imap-app-password-setup") { +"IMAP + App Password setup" }
+                    +" · "
+                    a(href = "/docs/google-oauth-setup") { +"Google OAuth 2.0 setup" }
+                    +" · "
+                    a(href = "/docs/email-bridge-setup") { +"Email Bridge" }
+                    +" · "
+                    a(href = "/docs/email-ntfy-setup") { +"ntfy wake-up" }
+                    +"."
+                }
+            }
         },
         Guide(
             "check-up-unrecognized", "Email & tracking", "Tracking Check-up & Help",
@@ -605,7 +620,13 @@ object GuideViews {
             +" with the error if it persists."
         },
         Faq("Why are Email Sync transactions delayed or missing my bank?", "email sync hdfc imap oauth bridge ntfy idle delay") {
-            +"Email Sync currently supports HDFC Bank out of the box. In Direct Polling mode, background emails wait for your polling interval unless you open the app, enable Direct IMAP IDLE, or pair the self-hosted Email Bridge with ntfy."
+            +"Email Sync currently supports HDFC Bank out of the box. In Direct Polling mode, background emails wait for your polling interval unless you open the app, enable Direct IMAP IDLE, or pair the self-hosted Email Bridge with ntfy. Compare "
+            a(href = "/docs/email-sync-oauth-vs-imap") { +"IMAP vs Google OAuth 2.0" }
+            +", or follow the "
+            a(href = "/docs/imap-app-password-setup") { +"IMAP App Password" }
+            +" and "
+            a(href = "/docs/google-oauth-setup") { +"Google OAuth 2.0" }
+            +" setup docs."
         },
         Faq("Why is a Tracking-Only account missing from Home balances and Analytics?", "tracking only ignored account missing balance") {
             +"Tracking-Only accounts record incoming SMS for auditing while staying excluded from Home balances, Analytics, manual entry pickers, and AI totals. Change the account status from "

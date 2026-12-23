@@ -61,7 +61,7 @@
     <string name="email_sync_strategy_idle_title">IMAP IDLE مباشر (دفع على الجهاز)</string>
     <string name="email_sync_strategy_idle_pros">دفع فوري حقيقي (1-5 ثوانٍ) دون أي خوادم خارجية أو تطبيقات دفع تابعة لجهات خارجية.</string>
     <string name="email_sync_strategy_idle_cons">أعلى استهلاك للبطارية/الذاكرة ويتطلب إشعار Android دائمًا؛ لوضع IMAP فقط.</string>
-    <string name="email_sync_info_cd">اعرف المزيد</string>
+    <string name="email_sync_info_cd">فتح دليل الإعداد</string>
     <string name="email_sync_scan_period_title">فترة فحص البريد الإلكتروني</string>
     <string name="email_sync_scan_period_dialog_body">اختر مدى الرجوع للخلف عند إعادة فحص رسائل البريد الإلكتروني</string>
     <string name="email_sync_scan_subtitle_all_time">فحص جميع رسائل البريد الإلكتروني</string>
@@ -96,4 +96,20 @@
     <string name="email_sync_never_synced">لم تتم المزامنة بعد</string>
     <string name="email_sync_previews_empty">لا توجد معاينات بريد إلكتروني مجلوبة بعد. اضغط على «مزامنة الآن» بعد الاتصال للتحقق من الوصول إلى صندوق الوارد.</string>
     <string name="email_sync_drive_disabled_imap">معطّل أثناء تفعيل وضع IMAP (يتطلب Google OAuth)</string>
+    <string name="email_sync_auth_compare_title">IMAP مقابل Google OAuth 2.0: أيهما أختار؟</string>
+    <string name="email_sync_auth_compare_subtitle">اقرأ المقارنة السريعة (إعداد سهل للبريد فقط مقابل Gmail + نسخ Drive الاحتياطي)</string>
+    <string name="email_sync_mode_oauth_pros">تسجيل دخول واحد لـ Gmail يغطي نسخ Google Drive الاحتياطي وقراءة Gmail فقط.</string>
+    <string name="email_sync_mode_oauth_cons">إعداد أطول بمعرف عميل مجاني خاص بك، يعرض تحذيراً أحمر مرة واحدة، لـ Gmail فقط.</string>
+    <string name="email_sync_mode_imap_pros">إعداد أسرع، يعمل مع أي مزود بريد، بلا انتهاء للرمز، وبدون تحذير أحمر.</string>
+    <string name="email_sync_mode_imap_cons">للبريد فقط. لا يمكن استخدامه لنسخ Google Drive الاحتياطي (أضف OAuth أدناه إن احتجت Drive).</string>
+    <string name="email_sync_oauth_app_details_title">تفاصيل التطبيق لوحدة تحكم Google Cloud</string>
+    <string name="email_sync_oauth_package_label">اسم الحزمة</string>
+    <string name="email_sync_oauth_sha1_label">بصمة SHA-1</string>
+    <string name="email_sync_oauth_sha1_unavailable">غير متاح في هذا الإصدار</string>
+    <string name="email_sync_oauth_copy_cd">نسخ</string>
+    <string name="email_sync_copied_toast">تم النسخ إلى الحافظة</string>
+    <string name="email_sync_checking_docs_toast">جارٍ التحقق من رابط الدليل…</string>
+    <string name="email_sync_pros_prefix">المزايا: </string>
+    <string name="email_sync_cons_prefix">العيوب: </string>
+    <string name="email_sync_learn_how_to_setup">اضغط هنا لمعرفة كيفية الإعداد</string>
 </resources>

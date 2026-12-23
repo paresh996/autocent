@@ -2493,6 +2493,7 @@ private fun DataPage(
     }
 
     if (showGoogleDriveDialog) {
+        val docsScope = rememberCoroutineScope()
         var inputClientId by rememberSaveable(googleDriveCustomClientId, googleDriveDefaultClientId) {
             mutableStateOf(googleDriveCustomClientId ?: googleDriveDefaultClientId)
         }
@@ -2534,9 +2535,6 @@ private fun DataPage(
                                 onValueChange = { inputClientId = it },
                                 label = { Text("Google OAuth Client ID") },
                                 placeholder = { Text("12345...apps.googleusercontent.com") },
-                                supportingText = {
-                                    Text("Required when building without GOOGLE_DRIVE_CLIENT_ID")
-                                },
                                 modifier = Modifier.fillMaxWidth()
                             )
                         } else {
@@ -2551,6 +2549,26 @@ private fun DataPage(
                                     modifier = Modifier.fillMaxWidth()
                                 )
                             }
+                        }
+
+                        OutlinedButton(
+                            onClick = {
+                                com.pennywiseai.tracker.utils.DocsLinkOpener.openWithFallback(
+                                    context = context,
+                                    scope = docsScope,
+                                    webUrl = com.pennywiseai.tracker.core.Constants.Links.OAUTH_SETUP_WEB_URL,
+                                    githubUrl = com.pennywiseai.tracker.core.Constants.Links.OAUTH_SETUP_DOC_URL
+                                )
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(stringResource(R.string.email_sync_learn_how_to_setup))
+                            Spacer(Modifier.width(Spacing.xs))
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
                         }
                     }
                 }

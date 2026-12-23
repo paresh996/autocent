@@ -469,13 +469,14 @@ private fun PermissionsStep(
             Column(modifier = Modifier.padding(Spacing.md)) {
                 Text(
                     text = stringResource(R.string.permission_privacy_title),
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
-                Spacer(modifier = Modifier.height(Spacing.xs))
+                Spacer(modifier = Modifier.height(Spacing.sm))
                 Text(
                     text = stringResource(R.string.permission_privacy_points),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }

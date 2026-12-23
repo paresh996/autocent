@@ -452,8 +452,8 @@ private fun CodeSnippetBox(
             text = snippet,
             style = MaterialTheme.typography.bodySmall.copy(
                 fontFamily = FontFamily.Monospace,
-                fontSize = 11.sp,
-                lineHeight = 16.sp
+                fontSize = 13.sp,
+                lineHeight = 18.sp
             ),
             color = MaterialTheme.colorScheme.onSurface
         )

@@ -656,7 +656,7 @@
     <string name="faq_credit_meaning_question">Co znamená typ transakce „Credit“ (Kredit)?</string>
     <string name="faq_credit_meaning_answer">Credit (Kredit) představuje výdaje provedené přes úvěrový rámec nebo digitální peněženku (například kreditní karty, Amazon Pay nebo Paytm Wallet) namísto přímého stržení z bankovního účtu. Stejně jako Výdaje používají záznamy Credit běžné kategorie výdajů a započítávají se do vašeho rozpočtu Potřeb (Needs) nebo Přání (Wants).</string>
     <string name="faq_email_sync_how_question">Jak funguje sledování e-mailů a které účty jsou podporovány?</string>
-    <string name="faq_email_sync_how_answer">V Nastavení → Sledování SMS a e-mailů → Synchronizace e-mailů se můžete připojit přes Google OAuth 2.0 (pro zálohy na Google Drive a přístup ke Gmailu) a/nebo přes IMAP + heslo aplikace (výchozí imap.gmail.com:993, s možností úpravy hostitele/portu v Pokročilém nastavení pro jakéhokoli poskytovatele IMAP). Oba způsoby mohou zůstat zapnuté současně (například jeden účet Google pro zálohy na Google Drive a jiná schránka přes IMAP pro e-maily).</string>
+    <string name="faq_email_sync_how_answer">V Nastavení → Sledování SMS a e-mailů → Synchronizace e-mailů se můžete připojit přes IMAP + heslo aplikace (rychlejší nastavení, jakýkoli IMAP server, výchozí imap.gmail.com:993) a/nebo Google OAuth 2.0 (pro zálohy Google Drive a Gmail s vlastním bezplatným Client ID). Oba způsoby mohou být aktivní současně.</string>
     <string name="faq_email_sync_modes_question">Kterou možnost doručování synchronizace e-mailů mám zvolit?</string>
     <string name="faq_email_sync_modes_answer">Přímé dotazování kontroluje poštu podle plánu (15 min – 6 h) a při otevření aplikace s minimální spotřebou baterie. Vlastní hostovaný Email Bridge stahuje zprávy z vašeho vlastního serveru Email Bridge. Probuzení v reálném čase přes ntfy spustí okamžité stažení, když ntfy probudí Autocent bez služby běžící 24x7. Přímý IMAP IDLE udržuje na zařízení otevřený socket v reálném čase s trvalým oznámením (pouze v režimu IMAP).</string>
     <string name="faq_email_dedup_question">Vytvoří zapnutí sledování SMS i e-mailů duplicitní transakce?</string>
@@ -756,4 +756,9 @@
     <string name="app_journey_ai_body">Jsem počítačový inženýr, který psal aplikace pro Android dávno před vznikem Kotlinu. Kotlin se stále učím, takže jsem %1$s postavil s velkou pomocí AI. Je zdarma, jen pro Android a bez verze Pro. Protože se tento fork hodně vzdálil od originálu, opravy a sloučení změn z upstreamu probíhají pomalu, když mám čas. AI tokeny stojí peníze, takže pokud vám aplikace šetří čas, malý příspěvek je pomůže pokrýt.</string>
     <string name="faq_web_guide_title">Online průvodce</string>
     <string name="faq_web_guide_subtitle">Snímky obrazovky a návody krok za krokem</string>
+    <string name="faq_email_link_compare">Porovnat IMAP a Google OAuth 2.0</string>
+    <string name="faq_email_link_imap_guide">Návod IMAP + heslo aplikace</string>
+    <string name="faq_email_link_oauth_guide">Návod Google OAuth 2.0</string>
+    <string name="faq_email_link_bridge_guide">Návod pro vlastní Email Bridge</string>
+    <string name="faq_email_link_ntfy_guide">Návod pro probuzení přes ntfy</string>
 </resources>

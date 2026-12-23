@@ -61,7 +61,7 @@
     <string name="email_sync_strategy_idle_title">Direktes IMAP IDLE (Push auf dem Gerät)</string>
     <string name="email_sync_strategy_idle_pros">Echter Echtzeit-Push (1–5 s) ganz ohne externe Server oder Push-Apps von Drittanbietern.</string>
     <string name="email_sync_strategy_idle_cons">Höchster Akku-/RAM-Verbrauch und erfordert eine dauerhafte Android-Benachrichtigung; nur im IMAP-Modus.</string>
-    <string name="email_sync_info_cd">Mehr erfahren</string>
+    <string name="email_sync_info_cd">Anleitung öffnen</string>
     <string name="email_sync_scan_period_title">E-Mail-Scan-Zeitraum</string>
     <string name="email_sync_scan_period_dialog_body">Wählen Sie, wie weit zurück E-Mails bei einem erneuten Scan durchsucht werden sollen</string>
     <string name="email_sync_scan_subtitle_all_time">Alle E-Mails scannen</string>
@@ -92,4 +92,20 @@
     <string name="email_sync_never_synced">Noch nie synchronisiert</string>
     <string name="email_sync_previews_empty">Noch keine abgerufenen E-Mail-Vorschauen. Tippen Sie nach dem Verbinden auf Jetzt synchronisieren, um den Postfachzugriff zu prüfen.</string>
     <string name="email_sync_drive_disabled_imap">Im IMAP-Modus deaktiviert (erfordert Google OAuth)</string>
+    <string name="email_sync_auth_compare_title">IMAP vs. Google OAuth 2.0: Was soll ich wählen?</string>
+    <string name="email_sync_auth_compare_subtitle">Kurzer Vergleich (schnelles Mail-Setup vs. Gmail + Drive-Backups)</string>
+    <string name="email_sync_mode_oauth_pros">Eine Gmail-Anmeldung deckt Google-Drive-Backups und schreibgeschützten Gmail-Zugriff ab.</string>
+    <string name="email_sync_mode_oauth_cons">Längeres Setup mit eigener kostenloser Client-ID, zeigt einmalig rotes Warnbanner, nur Gmail.</string>
+    <string name="email_sync_mode_imap_pros">Schnelleres Setup, jeder E-Mail-Anbieter, kein Token-Ablauf und kein rotes Warnbanner.</string>
+    <string name="email_sync_mode_imap_cons">Nur E-Mail. Nicht für Google-Drive-Backups nutzbar (bei Bedarf unten OAuth hinzufügen).</string>
+    <string name="email_sync_oauth_app_details_title">App-Details für die Google Cloud Console</string>
+    <string name="email_sync_oauth_package_label">Paketname</string>
+    <string name="email_sync_oauth_sha1_label">SHA-1-Fingerabdruck</string>
+    <string name="email_sync_oauth_sha1_unavailable">In diesem Build nicht verfügbar</string>
+    <string name="email_sync_oauth_copy_cd">Kopieren</string>
+    <string name="email_sync_copied_toast">In die Zwischenablage kopiert</string>
+    <string name="email_sync_checking_docs_toast">Dokumentationslink wird geprüft…</string>
+    <string name="email_sync_pros_prefix">Vorteile: </string>
+    <string name="email_sync_cons_prefix">Nachteile: </string>
+    <string name="email_sync_learn_how_to_setup">Hier tippen für die Einrichtungsanleitung</string>
 </resources>

@@ -632,7 +632,7 @@
     <string name="faq_credit_meaning_question">Aina ya muamala “Credit” (Mkopo) ina maana gani?</string>
     <string name="faq_credit_meaning_answer">Credit (Mkopo) huwakilisha matumizi yaliyofanywa kupitia mstari wa mkopo au pochi ya kidijitali (kama kadi za mkopo, Amazon Pay, au Paytm Wallet) badala ya kutozwa moja kwa moja kutoka akaunti ya benki. Kama Matumizi, rekodi za Credit hutumia kategoria za kawaida za matumizi na huhesabiwa katika bajeti yako ya Mahitaji (NEEDS) au Matamanio (WANTS).</string>
     <string name="faq_email_sync_how_question">Ufuatiliaji wa Barua Pepe hufanyaje kazi, na ni akaunti zipi zinazotumika?</string>
-    <string name="faq_email_sync_how_answer">Katika Mipangilio → Ufuatiliaji wa SMS na Barua Pepe → Usawazishaji wa Barua Pepe, unaweza kuunganisha kupitia Google OAuth 2.0 (kwa nakala rudufu za Google Drive na ufikiaji wa Gmail) na/au IMAP + Nenosiri la Programu (chaguo-msingi ni imap.gmail.com:993, ukiwa na seva mwenyeji/mlango unaoweza kuhaririwa chini ya Kina kwa mtoa huduma yeyote wa IMAP). Zote mbili zinaweza kubaki zimewashwa kwa wakati mmoja (kwa mfano, akaunti moja ya Google kwa nakala rudufu za Google Drive na kisanduku kingine kupitia IMAP kwa barua pepe).</string>
+    <string name="faq_email_sync_how_answer">Kwenye Mipangilio → Ufuatiliaji wa SMS na Barua pepe → Usawazishaji wa Barua pepe, unaweza kuunganisha kupitia IMAP + nenosiri la programu (haraka zaidi, mtoa IMAP yeyote, chaguo-msingi imap.gmail.com:993) na/au Google OAuth 2.0 (kwa hifadhi ya Google Drive na Gmail kwa Client ID yako ya bure). Zote mbili zinaweza kufanya kazi pamoja.</string>
     <string name="faq_email_sync_modes_question">Nichague chaguo gani la uwasilishaji wa Usawazishaji wa Barua Pepe?</string>
     <string name="faq_email_sync_modes_answer">Uchunguzi wa Moja kwa Moja hukagua kwa ratiba (dakika 15–saa 6) na unapoifungua programu ukitumia betri kidogo sana. Email Bridge Inayojiendesha huchukua kutoka kwa seva yako mwenyewe ya Email Bridge. Kuamsha Papo Hapo kupitia ntfy huanzisha uchukuaji wa papo hapo ntfy inapoiamsha Autocent bila huduma ya 24x7. IMAP IDLE ya Moja kwa Moja huweka soketi ya papo hapo wazi kwenye kifaa kwa kutumia arifa ya kudumu (hali ya IMAP pekee).</string>
     <string name="faq_email_dedup_question">Je, kuwasha ufuatiliaji wa SMS na Barua Pepe kutaunda miamala nakala?</string>
@@ -728,4 +728,9 @@
     <string name="app_journey_ai_body">Mimi ni mhandisi wa kompyuta niliyetengeneza programu za Android muda mrefu kabla ya Kotlin kuwepo. Bado najifunza Kotlin, kwa hiyo nilijenga %1$s kwa msaada mkubwa wa AI. Ni bure, kwa Android pekee, na haina toleo la Pro. Kwa sababu fork hii imetoka mbali na asili, marekebisho na uunganishaji kutoka upstream hufanyika taratibu ninapopata muda. Tokeni za AI zinagharimu pesa, kwa hiyo ikiwa programu inakuokolea muda, mchango mdogo husaidia kuzifidia.</string>
     <string name="faq_web_guide_title">Mwongozo wa Mtandaoni</string>
     <string name="faq_web_guide_subtitle">Picha za skrini na maelekezo hatua kwa hatua</string>
+    <string name="faq_email_link_compare">Linganisha IMAP na Google OAuth 2.0</string>
+    <string name="faq_email_link_imap_guide">Mwongozo wa IMAP + nenosiri la programu</string>
+    <string name="faq_email_link_oauth_guide">Mwongozo wa Google OAuth 2.0</string>
+    <string name="faq_email_link_bridge_guide">Mwongozo wa Email Bridge</string>
+    <string name="faq_email_link_ntfy_guide">Mwongozo wa arifa za haraka kupitia ntfy</string>
 </resources>

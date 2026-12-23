@@ -76,6 +76,9 @@ object SharedComponents {
                     a(href = "/guide", classes = if (currentPage == "guide") "active" else "") {
                         +"Guide"
                     }
+                    a(href = "/docs", classes = if (currentPage == "docs") "active" else "") {
+                        +"Docs"
+                    }
                     a(href = "/tools/parse", classes = if (currentPage == "parse") "active" else "") {
                         +"Parser"
                     }
