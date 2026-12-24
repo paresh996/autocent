@@ -62,6 +62,11 @@ object SharedComponents {
         }
         if (htmx) script { src = "https://unpkg.com/htmx.org@1.9.12" }
         script {
+            src = "https://umami.paresh.is-cool.dev/script.js"
+            attributes["defer"] = "defer"
+            attributes["data-website-id"] = "c3542d12-71d0-47a0-a9a4-7dbe1428f318"
+        }
+        script {
             unsafe {
                 +"""
                 (function() {
