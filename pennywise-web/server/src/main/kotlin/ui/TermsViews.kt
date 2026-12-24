@@ -26,7 +26,7 @@ object TermsViews {
             }
             body {
                 siteHeader()
-                div(classes = "container prose") {
+                div(classes = "container prose prose-narrow") {
                     h1 { +"Terms of Service" }
                     p { +"Last updated: 22 December 2026" }
                     p {

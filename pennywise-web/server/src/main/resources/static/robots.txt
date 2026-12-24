@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://autocent.paresh.is-cool.dev/sitemap.xml

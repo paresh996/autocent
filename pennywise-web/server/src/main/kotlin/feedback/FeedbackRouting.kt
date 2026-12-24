@@ -13,18 +13,14 @@ import kotlinx.html.*
 
 fun Application.configureFeedback(feedbackService: FeedbackService) {
     routing {
-        // Feedback page
+        // Feedback page (disabled)
         get("/feedback") {
-            setFingerprintCookie(call)
-            call.respondFeedbackPage()
+            call.respond(HttpStatusCode.NotFound)
         }
 
-        // Roadmap page
+        // Roadmap page (disabled)
         get("/roadmap") {
-            setFingerprintCookie(call)
-            val fingerprint = FingerprintService.getFingerprint(call)
-            val items = feedbackService.getFeedbackItems(fingerprint, forRoadmap = true)
-            call.respondRoadmapPage(items)
+            call.respond(HttpStatusCode.NotFound)
         }
 
         // HTMX: Submit feedback

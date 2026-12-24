@@ -166,8 +166,6 @@ object SharedComponents {
                 a(href = "/terms") { +"Terms" }
                 +" · "
                 a(href = "/privacy") { +"Privacy Policy" }
-                +" · "
-                a(href = "/sponsor") { +"Sponsor" }
             }
             p(classes = "site-legal-copy") {
                 +"Copyright © 2026 "
@@ -479,7 +477,8 @@ object SharedComponents {
         .breadcrumb { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-bottom: 22px; letter-spacing: .01em; }
         .breadcrumb a { color: var(--muted); text-decoration: none; }
         .breadcrumb a:hover { color: var(--blue); }
-        .prose { max-width: 720px; margin: 0 auto; }
+        .prose { max-width: 1240px; margin: 0 auto; }
+        .prose-narrow { max-width: 760px; margin: 0 auto; }
         .prose h1 { font-size: clamp(32px, 5vw, 46px); font-weight: 800; line-height: 1.06; margin: 0 0 16px; background: linear-gradient(135deg, #ECFDF5 30%, #6EE7B7 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
         .prose h2 { font-size: 21px; font-weight: 700; margin: 52px 0 12px; }
         .prose h3 { font-size: 16px; margin: 22px 0 6px; }

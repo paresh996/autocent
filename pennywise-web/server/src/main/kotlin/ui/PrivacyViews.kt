@@ -26,7 +26,7 @@ object PrivacyViews {
             }
             body {
                 siteHeader()
-                div(classes = "container prose") {
+                div(classes = "container prose prose-narrow") {
                     h1 { +"Privacy Policy" }
                     p { +"Last updated: 22 December 2026" }
                     p {

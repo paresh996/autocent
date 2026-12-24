@@ -345,8 +345,6 @@ object BankViews {
                         val sample = SupportedBanks.sample(name)
                         if (sample != null) parseStrip(bank, sample)
 
-                        downloadCta()
-
                         h2 { +"How it works" }
                         ol {
                             li {
@@ -472,8 +470,6 @@ object BankViews {
                             +"in ${country.currency} (${country.symbol}) without you entering a single "
                             +"amount by hand."
                         }
-
-                        downloadCta()
 
                         h2 { +"Supported in ${country.country} (${country.bankCount})" }
                         div(classes = "grid") {
@@ -619,6 +615,7 @@ object BankViews {
     // ------------------------------------------------------------ sitemap/robots
 
     fun buildSitemap(): String {
+        val today = java.time.LocalDate.now().toString()
         val urls = buildList {
             // "/" serves the Landing page; "/guide" serves the Guide hub.
             add("/" to "1.0")
@@ -636,7 +633,7 @@ object BankViews {
             SupportedBanks.banks.forEach { add("/banks/${it.slug}" to "0.6") }
         }
         val body = urls.joinToString("\n") { (path, priority) ->
-            "  <url><loc>$SITE_ORIGIN$path</loc><priority>$priority</priority></url>"
+            "  <url><loc>$SITE_ORIGIN$path</loc><lastmod>$today</lastmod><priority>$priority</priority></url>"
         }
         return """
             <?xml version="1.0" encoding="UTF-8"?>
