@@ -14,9 +14,13 @@ import org.commonmark.ext.autolink.AutolinkExtension
 import org.commonmark.ext.gfm.tables.TablesExtension
 import org.commonmark.ext.heading.anchor.HeadingAnchorExtension
 import org.commonmark.node.AbstractVisitor
+import org.commonmark.node.BlockQuote
 import org.commonmark.node.Image
 import org.commonmark.node.Link
 import org.commonmark.node.Node
+import org.commonmark.node.Paragraph
+import org.commonmark.node.SoftLineBreak
+import org.commonmark.node.Text
 import org.commonmark.parser.Parser
 import org.commonmark.renderer.html.AttributeProvider
 import org.commonmark.renderer.html.HtmlRenderer
@@ -228,9 +232,65 @@ object DocsViews {
         return true
     }
 
+    private val alertRegex = Regex("""^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\](?:\s*|\n|$)""", RegexOption.IGNORE_CASE)
+
+    private fun alertDisplayTitle(type: String): String = when (type.uppercase()) {
+        "NOTE" -> "Note"
+        "TIP" -> "Tip"
+        "IMPORTANT" -> "Important"
+        "WARNING" -> "Warning"
+        "CAUTION" -> "Caution"
+        else -> type.lowercase().replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
+    }
+
     internal fun renderMarkdown(markdown: String): String {
         val document = parser.parse(markdown)
+        val alertTypes = mutableMapOf<Node, String>()
+        val alertTitleParagraphs = mutableSetOf<Node>()
+
         document.accept(object : AbstractVisitor() {
+            override fun visit(blockQuote: BlockQuote) {
+                val firstPara = blockQuote.firstChild as? Paragraph
+                val firstChild = firstPara?.firstChild
+                if (firstChild is Text) {
+                    val match = alertRegex.find(firstChild.literal)
+                    if (match != null) {
+                        val type = match.groupValues[1].uppercase()
+                        alertTypes[blockQuote] = type
+
+                        val remaining = firstChild.literal.substring(match.value.length)
+                        if (remaining.isNotEmpty()) {
+                            firstChild.literal = remaining
+                        } else {
+                            val next = firstChild.next
+                            firstChild.unlink()
+                            if (next is SoftLineBreak) {
+                                next.unlink()
+                            }
+                            (firstPara.firstChild as? Text)?.let { newFirst ->
+                                newFirst.literal = newFirst.literal.trimStart()
+                            }
+                            if (firstPara.firstChild == null) {
+                                firstPara.unlink()
+                            }
+                        }
+
+                        val titlePara = Paragraph()
+                        val titleText = Text(alertDisplayTitle(type))
+                        titlePara.appendChild(titleText)
+                        alertTitleParagraphs.add(titlePara)
+
+                        val insertBeforeTarget = blockQuote.firstChild
+                        if (insertBeforeTarget != null) {
+                            insertBeforeTarget.insertBefore(titlePara)
+                        } else {
+                            blockQuote.appendChild(titlePara)
+                        }
+                    }
+                }
+                super.visit(blockQuote)
+            }
+
             override fun visit(link: Link) {
                 link.destination = rewriteDocLink(link.destination)
                 super.visit(link)
@@ -247,7 +307,7 @@ object DocsViews {
                         // Drop missing screenshot placeholders cleanly so no broken image icon renders.
                         val parent = image.parent
                         image.unlink()
-                        if (parent is org.commonmark.node.Paragraph && parent.firstChild == null) {
+                        if (parent is Paragraph && parent.firstChild == null) {
                             parent.unlink()
                         }
                     }
@@ -262,7 +322,7 @@ object DocsViews {
             .escapeHtml(true)
             .attributeProviderFactory {
                 AttributeProvider { node, tagName, attributes ->
-                    if (tagName == "a") {
+                    if (node is Link && tagName == "a") {
                         val href = attributes["href"].orEmpty()
                         if (href.startsWith("http://") || href.startsWith("https://")) {
                             attributes["target"] = "_blank"
@@ -272,12 +332,20 @@ object DocsViews {
                     if (tagName == "table") {
                         attributes["class"] = "docs-table"
                     }
-                    if (tagName == "img") {
+                    if (node is Image && tagName == "img") {
                         attributes["loading"] = "lazy"
                         attributes["class"] = "docs-img"
                     }
-                    if (node is org.commonmark.node.BlockQuote && tagName == "blockquote") {
-                        attributes["class"] = "docs-quote"
+                    if (node is BlockQuote && tagName == "blockquote") {
+                        val alertType = alertTypes[node]
+                        if (alertType != null) {
+                            attributes["class"] = "docs-alert docs-alert-${alertType.lowercase()}"
+                        } else {
+                            attributes["class"] = "docs-quote"
+                        }
+                    }
+                    if (node is Paragraph && tagName == "p" && alertTitleParagraphs.contains(node)) {
+                        attributes["class"] = "docs-alert-title"
                     }
                 }
             }
@@ -389,6 +457,17 @@ object DocsViews {
         .docs-article pre code { background: none; border: 0; padding: 0; color: #D1FAE5; font-size: 13.5px; line-height: 1.55; }
         .docs-article blockquote, .docs-quote { margin: 18px 0; padding: 12px 18px; border-left: 3px solid var(--blue); background: rgba(52,211,153,.06); border-radius: 0 12px 12px 0; color: #D1E3DD; }
         .docs-article blockquote p { margin: 6px 0; }
+
+        .docs-alert { margin: 20px 0; padding: 16px 20px; border-left: 4px solid var(--alert-color); background: var(--alert-bg); border-radius: 0 14px 14px 0; color: #D1E3DD; }
+        .docs-alert p { margin: 6px 0; }
+        .docs-alert-title { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13.5px; letter-spacing: .03em; margin: 0 0 4px !important; color: var(--alert-color); text-transform: uppercase; }
+        .docs-alert-title::before { content: ""; display: inline-block; width: 16px; height: 16px; flex-shrink: 0; background-color: currentColor; mask: var(--alert-icon) no-repeat center / contain; -webkit-mask: var(--alert-icon) no-repeat center / contain; }
+
+        .docs-alert-note { --alert-color: #60A5FA; --alert-bg: rgba(96,165,250,.08); --alert-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='black' d='M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z'/%3E%3C/svg%3E"); }
+        .docs-alert-tip { --alert-color: #34D399; --alert-bg: rgba(52,211,153,.08); --alert-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='black' d='M8 1.5c-2.363 0-4 1.69-4 3.75 0 1.256.545 2.296 1.29 3.056.402.41.71.93.85 1.514h3.72c.14-.583.448-1.104.85-1.514C11.455 7.546 12 6.506 12 5.25 12 3.19 10.363 1.5 8 1.5ZM6 11.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 .5.5v.5H6v-.5Zm1 2a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v.25a.75.75 0 0 1-.75.75h-.5a.75.75 0 0 1-.75-.75V13.5Z'/%3E%3C/svg%3E"); }
+        .docs-alert-important { --alert-color: #A78BFA; --alert-bg: rgba(167,139,250,.08); --alert-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='black' d='M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM7.25 4.75a.75.75 0 0 1 1.5 0v3.5a.75.75 0 0 1-1.5 0v-3.5ZM8 11a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z'/%3E%3C/svg%3E"); }
+        .docs-alert-warning { --alert-color: #FBBF24; --alert-bg: rgba(251,191,36,.08); --alert-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='black' d='M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575L6.457 1.047ZM8 5a.75.75 0 0 0-.75.75v3.5a.75.75 0 0 0 1.5 0v-3.5A.75.75 0 0 0 8 5Zm0 7a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z'/%3E%3C/svg%3E"); }
+        .docs-alert-caution { --alert-color: #F87171; --alert-bg: rgba(248,113,113,.08); --alert-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='black' d='M4.47.22A.75.75 0 0 1 5 0h6a.75.75 0 0 1 .53.22l4.25 4.25c.141.14.22.331.22.53v6a.75.75 0 0 1-.22.53l-4.25 4.25A.75.75 0 0 1 11 16H5a.75.75 0 0 1-.53-.22L.22 11.53A.75.75 0 0 1 0 11V5a.75.75 0 0 1 .22-.53L4.47.22Zm.84 1.28L1.5 5.25v5.5l3.81 3.81h5.38l3.81-3.81v-5.5L10.69 1.5H5.31ZM8 4a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 8 4Zm0 7a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z'/%3E%3C/svg%3E"); }
         .docs-article hr { border: 0; border-top: 1px solid var(--line-soft); margin: 28px 0; }
         .docs-table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 14.5px; display: block; overflow-x: auto; }
         .docs-table th, .docs-table td { border: 1px solid var(--line-soft); padding: 10px 14px; text-align: left; vertical-align: top; }

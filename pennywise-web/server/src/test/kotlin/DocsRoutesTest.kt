@@ -44,4 +44,52 @@ class DocsRoutesTest {
         assertTrue(guideHtml.contains("""href="/docs/google-oauth-setup""""), "email-sync guide should link to OAuth doc")
         assertTrue(guideHtml.contains("""href="/docs/email-sync-oauth-vs-imap""""), "email-sync guide should link to comparison doc")
     }
+
+    @Test
+    fun `github alert callouts render as styled alerts and strip raw brackets`() = routingOnly {
+        val emailBridgeHtml = client.get("/docs/email-bridge-setup").bodyAsText()
+        assertTrue(emailBridgeHtml.contains("""class="docs-alert docs-alert-note""""), "email-bridge-setup should contain note alert blockquote")
+        assertTrue(emailBridgeHtml.contains("""class="docs-alert docs-alert-tip""""), "email-bridge-setup should contain tip alert blockquote")
+        assertTrue(emailBridgeHtml.contains("""<p class="docs-alert-title">Note</p>"""), "note alert should render Note title paragraph")
+        assertTrue(emailBridgeHtml.contains("""<p class="docs-alert-title">Tip</p>"""), "tip alert should render Tip title paragraph")
+        assertFalse(emailBridgeHtml.contains("[!NOTE]"), "raw [!NOTE] should be stripped")
+        assertFalse(emailBridgeHtml.contains("[!TIP]"), "raw [!TIP] should be stripped")
+    }
+
+    @Test
+    fun `renderMarkdown handles all github alert types cleanly`() {
+        val sample = """
+            > [!NOTE]
+            > This is a note.
+
+            > [!TIP]
+            > This is a tip.
+
+            > [!IMPORTANT]
+            > This is important.
+
+            > [!WARNING]
+            > This is a warning.
+
+            > [!CAUTION]
+            > This is a caution.
+        """.trimIndent()
+
+        val html = DocsViews.renderMarkdown(sample)
+        assertTrue(html.contains("""class="docs-alert docs-alert-note""""))
+        assertTrue(html.contains("""class="docs-alert docs-alert-tip""""))
+        assertTrue(html.contains("""class="docs-alert docs-alert-important""""))
+        assertTrue(html.contains("""class="docs-alert docs-alert-warning""""))
+        assertTrue(html.contains("""class="docs-alert docs-alert-caution""""))
+        assertTrue(html.contains("""<p class="docs-alert-title">Note</p>"""))
+        assertTrue(html.contains("""<p class="docs-alert-title">Tip</p>"""))
+        assertTrue(html.contains("""<p class="docs-alert-title">Important</p>"""))
+        assertTrue(html.contains("""<p class="docs-alert-title">Warning</p>"""))
+        assertTrue(html.contains("""<p class="docs-alert-title">Caution</p>"""))
+        assertFalse(html.contains("[!NOTE]"))
+        assertFalse(html.contains("[!TIP]"))
+        assertFalse(html.contains("[!IMPORTANT]"))
+        assertFalse(html.contains("[!WARNING]"))
+        assertFalse(html.contains("[!CAUTION]"))
+    }
 }
