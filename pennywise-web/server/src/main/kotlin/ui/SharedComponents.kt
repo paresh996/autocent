@@ -61,6 +61,20 @@ object SharedComponents {
             attributes["crossorigin"] = ""
         }
         if (htmx) script { src = "https://unpkg.com/htmx.org@1.9.12" }
+        script {
+            unsafe {
+                +"""
+                (function() {
+                    var t = localStorage.getItem('autocent-theme');
+                    if (t === 'light') {
+                        document.documentElement.setAttribute('data-theme', 'light');
+                    } else {
+                        document.documentElement.setAttribute('data-theme', 'dark');
+                    }
+                })();
+                """.trimIndent()
+            }
+        }
     }
 
     fun FlowContent.siteHeader(currentPage: String = "") {
@@ -100,6 +114,33 @@ object SharedComponents {
                         attributes["aria-label"] = "GitHub"
                         unsafe {
                             +"""<svg fill="currentColor" viewBox="0 0 24 24" width="20" height="20"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>"""
+                        }
+                    }
+                    button(classes = "theme-toggle-btn") {
+                        attributes["type"] = "button"
+                        attributes["id"] = "theme-toggle"
+                        attributes["aria-label"] = "Toggle theme"
+                        attributes["title"] = "Toggle dark/light theme"
+                        unsafe {
+                            +"""<svg class="sun-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="20" height="20"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>"""
+                            +"""<svg class="moon-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="20" height="20"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>"""
+                        }
+                    }
+                    script {
+                        unsafe {
+                            +"""
+                            document.addEventListener("DOMContentLoaded", function() {
+                                var btn = document.getElementById("theme-toggle");
+                                if (btn) {
+                                    btn.addEventListener("click", function() {
+                                        var current = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+                                        var next = current === "light" ? "dark" : "light";
+                                        document.documentElement.setAttribute("data-theme", next);
+                                        localStorage.setItem("autocent-theme", next);
+                                    });
+                                }
+                            });
+                            """.trimIndent()
                         }
                     }
                 }
@@ -194,6 +235,140 @@ object SharedComponents {
           --display: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
           --body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', Arial, sans-serif;
           --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+        :root[data-theme="light"] {
+          color-scheme: light;
+          --ink: #F4FBF7;
+          --surface: rgba(255, 255, 255, 0.92);
+          --surface-2: #E8F5EF;
+          --surface-solid: #FFFFFF;
+          --line: rgba(5, 150, 105, 0.22);
+          --line-soft: rgba(0, 0, 0, 0.08);
+          --text: #062C1E;
+          --muted: #4B6B5F;
+          --blue: #059669;
+          --amber: #D97706;
+          --mint: #0D9488;
+          --violet: #0284C7;
+          --accent-glow: rgba(5, 150, 105, 0.16);
+        }
+        [data-theme="light"] body {
+          background-image:
+            radial-gradient(900px 520px at 12% -6%, rgba(16, 185, 129, 0.1), transparent 60%),
+            radial-gradient(760px 460px at 92% 4%, rgba(56, 189, 248, 0.08), transparent 58%),
+            radial-gradient(640px 480px at 50% 100%, rgba(45, 212, 191, 0.06), transparent 60%);
+        }
+        [data-theme="light"] .header-content {
+          background: rgba(255, 255, 255, 0.88);
+          box-shadow: 0 14px 36px -20px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        }
+        [data-theme="light"] .nav-links a { color: var(--muted); }
+        [data-theme="light"] .nav-links a:hover { color: var(--text); background: rgba(0, 0, 0, 0.05); }
+        [data-theme="light"] .nav-links a.active { color: #FFFFFF; background: var(--blue); }
+        [data-theme="light"] .nav-links a.nav-download { color: #FFFFFF; background: var(--blue); }
+        [data-theme="light"] .nav-links a.nav-download:hover { background: #047857; color: #FFFFFF; box-shadow: 0 8px 22px -10px rgba(5,150,105,.55); }
+        .theme-toggle-btn {
+          background: transparent;
+          border: none;
+          color: var(--muted);
+          padding: 8px;
+          border-radius: 999px;
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: color .18s, background .18s;
+        }
+        .theme-toggle-btn:hover {
+          color: var(--text);
+          background: rgba(255, 255, 255, 0.06);
+        }
+        [data-theme="light"] .theme-toggle-btn:hover {
+          background: rgba(0, 0, 0, 0.05);
+        }
+        .theme-toggle-btn svg { width: 20px; height: 20px; }
+        .theme-toggle-btn .sun-icon { display: block; }
+        .theme-toggle-btn .moon-icon { display: none; }
+        [data-theme="light"] .theme-toggle-btn .sun-icon { display: none; }
+        [data-theme="light"] .theme-toggle-btn .moon-icon { display: block; }
+        [data-theme="light"] .prose h1,
+        [data-theme="light"] .docs-hero h1,
+        [data-theme="light"] .hero h1 {
+          background: linear-gradient(135deg, #064E3B 30%, #059669 100%);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+        }
+        [data-theme="light"] input[type=text],
+        [data-theme="light"] input[type=email],
+        [data-theme="light"] textarea,
+        [data-theme="light"] select {
+          background: var(--surface-solid);
+          border-color: rgba(0, 0, 0, 0.14);
+          color: var(--text);
+        }
+        [data-theme="light"] button {
+          color: #FFFFFF;
+          background: var(--blue);
+          border-color: var(--blue);
+        }
+        [data-theme="light"] button:hover {
+          background: #047857;
+          border-color: #047857;
+        }
+        [data-theme="light"] .sms {
+          background: var(--surface-solid);
+          border-color: var(--line);
+        }
+        [data-theme="light"] .sms-body {
+          color: #1A362B;
+        }
+        [data-theme="light"] .parsed {
+          background: var(--surface-2);
+          border-color: var(--line);
+        }
+        [data-theme="light"] .card,
+        [data-theme="light"] .docs-card,
+        [data-theme="light"] .docs-article,
+        [data-theme="light"] .docs-sidebar-inner,
+        [data-theme="light"] .site-credit-inner {
+          background: var(--surface-solid);
+          border-color: var(--line-soft);
+          box-shadow: 0 4px 20px -6px rgba(0, 0, 0, 0.05);
+        }
+        [data-theme="light"] .docs-card p,
+        [data-theme="light"] .docs-article p,
+        [data-theme="light"] .docs-article ul,
+        [data-theme="light"] .docs-article ol,
+        [data-theme="light"] .docs-table td,
+        [data-theme="light"] .docs-sidebar nav a,
+        [data-theme="light"] .prose p,
+        [data-theme="light"] .prose ul,
+        [data-theme="light"] .prose ol,
+        [data-theme="light"] .hub-sub,
+        [data-theme="light"] .card-body p,
+        [data-theme="light"] .step-copy p,
+        [data-theme="light"] .know-body p,
+        [data-theme="light"] .know-body dd,
+        [data-theme="light"] .faq details p {
+          color: #2C4A3F;
+        }
+        [data-theme="light"] .docs-article code,
+        [data-theme="light"] .prose code,
+        [data-theme="light"] .path {
+          color: #047857;
+          background: rgba(5,150,105,.08);
+          border-color: rgba(5,150,105,.2);
+        }
+        [data-theme="light"] .docs-article pre,
+        [data-theme="light"] .prose pre,
+        [data-theme="light"] .mermaid-container {
+          background: #F3FBF7;
+          border-color: rgba(5,150,105,.2);
+        }
+        [data-theme="light"] .docs-article pre code,
+        [data-theme="light"] .prose pre code {
+          color: #064E3B;
         }
         * { box-sizing: border-box; }
         body {

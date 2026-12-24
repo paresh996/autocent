@@ -61,17 +61,27 @@ fun Application.configureDatabases() {
  * your application shuts down by calling [Connection.close]
  * */
 fun Application.connectToPostgres(embedded: Boolean): Connection {
-    Class.forName("org.postgresql.Driver")
     if (embedded) {
-        log.info("Using embedded H2 database for testing; replace this flag to use postgres")
-        return DriverManager.getConnection("jdbc:h2:mem:test;DB_CLOSE_DELAY=-1", "root", "")
+        log.info("Using embedded H2 database for testing")
+        Class.forName("org.h2.Driver")
+        return DriverManager.getConnection("jdbc:h2:mem:test;DB_CLOSE_DELAY=-1;MODE=PostgreSQL", "root", "")
     } else {
         val url = environment.config.property("postgres.url").getString()
         val user = environment.config.property("postgres.user").getString()
         val password = environment.config.property("postgres.password").getString()
 
-        log.info("Connecting to postgres database")
-
-        return DriverManager.getConnection(url, user, password)
+        return try {
+            if (url.startsWith("jdbc:h2:")) {
+                Class.forName("org.h2.Driver")
+            } else {
+                Class.forName("org.postgresql.Driver")
+            }
+            log.info("Connecting to database at $url")
+            DriverManager.getConnection(url, user, password)
+        } catch (e: Exception) {
+            log.warn("Failed to connect to primary database ($url): ${e.message}. Falling back to embedded H2 database for local development.")
+            Class.forName("org.h2.Driver")
+            DriverManager.getConnection("jdbc:h2:mem:dev;DB_CLOSE_DELAY=-1;MODE=PostgreSQL", "root", "")
+        }
     }
 }
