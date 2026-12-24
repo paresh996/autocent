@@ -249,5 +249,35 @@ object FeedbackViews {
             .feedback-layout { grid-template-columns: 1fr; }
             .list-section { order: -1; }
         }
+
+        [data-theme="light"] .toggle-buttons label {
+          background: #F0FDF4; border-color: rgba(0,0,0,0.14); color: var(--text);
+        }
+        [data-theme="light"] .toggle-buttons input:checked + label {
+          background: var(--blue); color: #FFFFFF; border-color: var(--blue);
+        }
+        [data-theme="light"] .filter-tab {
+          border-color: rgba(0,0,0,0.14); color: var(--muted);
+        }
+        [data-theme="light"] .filter-tab:hover {
+          color: var(--text); border-color: var(--blue);
+        }
+        [data-theme="light"] .filter-tab.active {
+          background: var(--blue); color: #FFFFFF; border-color: var(--blue);
+        }
+        [data-theme="light"] .feedback-card {
+          background: var(--surface-solid); border-color: var(--line-soft);
+          box-shadow: 0 4px 16px -4px rgba(0,0,0,0.04);
+        }
+        [data-theme="light"] .feedback-desc { color: #2C4A3F; }
+        [data-theme="light"] .vote-btn {
+          background: #F0FDF4; border-color: rgba(0,0,0,0.14); color: var(--muted);
+        }
+        [data-theme="light"] .vote-btn:hover {
+          border-color: var(--blue); color: var(--text); background: #E8F5EF;
+        }
+        [data-theme="light"] .badge-source {
+          background: #E8F5EF; color: var(--muted);
+        }
     """
 }

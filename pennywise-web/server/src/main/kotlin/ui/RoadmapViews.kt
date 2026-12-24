@@ -129,5 +129,24 @@ object RoadmapViews {
             .roadmap-grid { grid-template-columns: 1fr; }
             .column-content { min-height: auto; }
         }
+
+        [data-theme="light"] .roadmap-column {
+          background: var(--surface-solid); border-color: var(--line-soft);
+          box-shadow: 0 4px 16px -4px rgba(0,0,0,0.05);
+        }
+        [data-theme="light"] .column-header { border-bottom-color: var(--line-soft); }
+        [data-theme="light"] .column-header .count { background: #E8F5EF; color: var(--muted); }
+        [data-theme="light"] .roadmap-card {
+          background: #F0FBF7; border-color: rgba(5,150,105,0.18);
+        }
+        [data-theme="light"] .badge-source {
+          background: #E8F5EF; color: var(--muted);
+        }
+        [data-theme="light"] .vote-btn {
+          background: #FFFFFF; border-color: rgba(0,0,0,0.14); color: var(--muted);
+        }
+        [data-theme="light"] .vote-btn:hover {
+          border-color: var(--blue); color: var(--text); background: #E8F5EF;
+        }
     """
 }

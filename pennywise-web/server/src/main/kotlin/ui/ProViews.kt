@@ -231,6 +231,13 @@ object ProViews {
         .includes li::before { content: "✓"; color: var(--mint); position: absolute; left: 0; font-weight: 700; }
         .steps li { margin: 12px 0; }
         @media (max-width: 640px) { .plans { grid-template-columns: 1fr; } .plan.featured { order: -1; } }
+
+        [data-theme="light"] .plan {
+          background: var(--surface-solid); border-color: var(--line-soft);
+        }
+        [data-theme="light"] .plan-blurb {
+          color: #2C4A3F;
+        }
     """
 
     // Everything rests in its lit, final state; the animations only run from dark

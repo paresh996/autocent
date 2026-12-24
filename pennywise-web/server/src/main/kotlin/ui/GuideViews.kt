@@ -1518,5 +1518,109 @@ object GuideViews {
           .type, .compare, .compare-head, .compare-row, .player { background: none !important; border-color: #ccc !important; }
           .path { background: #f2f2f2; color: #111; border-color: #ccc; }
         }
+
+        [data-theme="light"] .hub-masthead {
+          background:
+            radial-gradient(600px 360px at 0% 0%, rgba(16, 185, 129, 0.12), transparent 65%),
+            radial-gradient(480px 320px at 100% 100%, rgba(45, 212, 191, 0.08), transparent 65%),
+            var(--surface-solid);
+          box-shadow: 0 16px 48px -20px rgba(0, 0, 0, 0.08);
+          border-color: var(--line);
+        }
+        [data-theme="light"] .hub-masthead h1 {
+          background: linear-gradient(135deg, #064E3B 32%, #059669 78%, #0D9488 100%);
+          -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        [data-theme="light"] .hub-sub { color: #2C4A3F; }
+        [data-theme="light"] .masthead-right {
+          background: #F0FBF7; border-color: rgba(5, 150, 105, 0.2);
+        }
+        [data-theme="light"] .quick-topic { color: var(--text); }
+        [data-theme="light"] .quick-topic:hover { background: rgba(5, 150, 105, 0.12); color: #047857; }
+        [data-theme="light"] .qt-count { background: rgba(0,0,0,0.05); color: var(--muted); }
+        [data-theme="light"] .quick-popular a {
+          color: #047857; background: rgba(5,150,105,.09); border-color: rgba(5,150,105,.25);
+        }
+        [data-theme="light"] .quick-popular a:hover { background: rgba(5,150,105,.18); border-color: var(--blue); }
+        [data-theme="light"] .rail-sticky {
+          background: var(--surface-solid); border-color: var(--line-soft);
+          box-shadow: 0 4px 16px -4px rgba(0,0,0,0.04);
+        }
+        [data-theme="light"] .rail-sticky nav a { color: #2C4A3F; }
+        [data-theme="light"] .rail-sticky nav a:hover { background: rgba(5, 150, 105, 0.11); color: var(--text); }
+        [data-theme="light"] .rail-badge { color: #047857; background: rgba(5,150,105,.12); }
+        [data-theme="light"] .card {
+          background: var(--surface-solid); border-color: var(--line-soft);
+          box-shadow: 0 4px 16px -4px rgba(0,0,0,0.04);
+        }
+        [data-theme="light"] .card:hover {
+          border-color: var(--blue); background: var(--surface-2);
+          box-shadow: 0 16px 40px -20px rgba(5,150,105,.2);
+        }
+        [data-theme="light"] .peek {
+          background: radial-gradient(circle at 30% 10%, rgba(52,211,153,.14), transparent 72%);
+        }
+        [data-theme="light"] .peek img { border-color: rgba(0,0,0,.1); box-shadow: 0 8px 18px -6px rgba(0,0,0,.15); }
+        [data-theme="light"] .card-body p { color: #2C4A3F; }
+        [data-theme="light"] .card-meta { color: #047857; background: rgba(5,150,105,.12); border-color: rgba(5,150,105,.25); }
+        [data-theme="light"] .support-strip,
+        [data-theme="light"] .stuck-inline .stuck-ask {
+          background: var(--surface-solid); border-color: var(--line-soft);
+          box-shadow: 0 4px 16px -4px rgba(0,0,0,0.04);
+        }
+        [data-theme="light"] .support-q {
+          background: rgba(0,0,0,0.03); border-color: var(--line-soft); color: var(--text);
+        }
+        [data-theme="light"] .support-q:hover { border-color: var(--blue); background: rgba(5,150,105,.08); }
+        [data-theme="light"] .support-banner {
+          background: linear-gradient(90deg, rgba(16,185,129,.1), rgba(45,212,191,.05));
+          border-color: rgba(5,150,105,.25);
+        }
+        [data-theme="light"] .support-banner p { color: #1E3A2F; }
+        [data-theme="light"] .support-banner p.support-note { color: #2C4A3F; }
+        [data-theme="light"] .btn-solid { background: var(--blue); color: #FFFFFF !important; }
+        [data-theme="light"] .btn-solid:hover { background: #047857; color: #FFFFFF !important; }
+        [data-theme="light"] .btn-line { color: var(--text); border-color: var(--line); background: rgba(0,0,0,0.02); }
+        [data-theme="light"] .btn-line:hover { border-color: var(--blue); background: rgba(5,150,105,.09); }
+        [data-theme="light"] .stuck-inline .stuck-ask p { color: #2C4A3F; }
+        [data-theme="light"] .g-search input {
+          background: #FFFFFF; border-color: rgba(0,0,0,0.16); color: var(--text);
+        }
+        [data-theme="light"] .g-search.large input {
+          box-shadow: 0 10px 30px -16px rgba(0,0,0,.1);
+        }
+        [data-theme="light"] .g-hits {
+          background: var(--surface-solid); border-color: var(--line);
+          box-shadow: 0 16px 40px -12px rgba(0,0,0,.15);
+        }
+        [data-theme="light"] li[aria-selected="true"] > .g-hit { background: rgba(5,150,105,.12); }
+        [data-theme="light"] .hit-text { color: #2C4A3F; }
+        [data-theme="light"] .player {
+          background: var(--surface-solid); border-color: var(--line-soft);
+          box-shadow: 0 16px 48px -20px rgba(0,0,0,.08);
+        }
+        [data-theme="light"] .step-copy p:last-child { color: #2C4A3F; }
+        [data-theme="light"] .player-nav .next { background: var(--blue); border-color: var(--blue); color: #FFFFFF !important; }
+        [data-theme="light"] .player-nav .next:hover { background: #047857; border-color: #047857; color: #FFFFFF !important; }
+        [data-theme="light"] .phone {
+          background: #040908; border-color: var(--line);
+        }
+        [data-theme="light"] .know-body p,
+        [data-theme="light"] .know-body dd,
+        [data-theme="light"] .type,
+        [data-theme="light"] .compare-row,
+        [data-theme="light"] .faq details p {
+          color: #2C4A3F;
+        }
+        [data-theme="light"] .type {
+          background: var(--surface-solid); border-color: var(--line-soft);
+        }
+        [data-theme="light"] .compare { border-color: var(--line); }
+        [data-theme="light"] .compare-head { background: var(--surface-2); color: var(--muted); }
+        [data-theme="light"] .compare-row:nth-child(odd) { background: var(--surface-solid); }
+        [data-theme="light"] .pg {
+          background: var(--surface-solid); border-color: var(--line-soft);
+        }
+        [data-theme="light"] .pg:hover { border-color: var(--blue); }
     """
 }

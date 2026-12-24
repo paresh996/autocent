@@ -62,9 +62,13 @@ object SharedComponents {
         }
         if (htmx) script { src = "https://unpkg.com/htmx.org@1.9.12" }
         script {
-            src = "https://umami.paresh.is-cool.dev/script.js"
+            src = "https://umami.paresh.is-cool.dev/metrics.js"
             attributes["defer"] = "defer"
             attributes["data-website-id"] = "c3542d12-71d0-47a0-a9a4-7dbe1428f318"
+            attributes["data-cfasync"] = "false"
+            attributes["data-domains"] = SITE_ORIGIN.removePrefix("https://").removePrefix("http://")
+            attributes["data-performance"] = "true"
+            attributes["data-errors"] = "true"
         }
         script {
             unsafe {
@@ -312,14 +316,31 @@ object SharedComponents {
           border-color: rgba(0, 0, 0, 0.14);
           color: var(--text);
         }
-        [data-theme="light"] button {
-          color: #FFFFFF;
+        [data-theme="light"] button:not(.tab-btn):not(.btn-secondary):not(.btn-line):not(.theme-toggle-btn):not(.back):not(.filter-tab):not(.report-btn):not(.vote-btn),
+        [data-theme="light"] a.btn-primary,
+        [data-theme="light"] .btn-primary,
+        [data-theme="light"] .btn-solid {
+          color: #FFFFFF !important;
           background: var(--blue);
           border-color: var(--blue);
         }
-        [data-theme="light"] button:hover {
+        [data-theme="light"] button:not(.tab-btn):not(.btn-secondary):not(.btn-line):not(.theme-toggle-btn):not(.back):not(.filter-tab):not(.report-btn):not(.vote-btn):hover,
+        [data-theme="light"] a.btn-primary:hover,
+        [data-theme="light"] .btn-primary:hover,
+        [data-theme="light"] .btn-solid:hover {
           background: #047857;
           border-color: #047857;
+          color: #FFFFFF !important;
+        }
+        [data-theme="light"] .grid a {
+          background: var(--surface-solid);
+          border-color: var(--line-soft);
+          color: #1A362B;
+        }
+        [data-theme="light"] .grid a:hover {
+          border-color: var(--blue);
+          color: var(--text);
+          background: var(--surface-2);
         }
         [data-theme="light"] .sms {
           background: var(--surface-solid);

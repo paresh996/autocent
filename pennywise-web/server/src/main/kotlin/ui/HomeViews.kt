@@ -374,5 +374,46 @@ object HomeViews {
           .lp-thanks { padding: 32px 22px; border-radius: 24px; }
           .lp-thanks p { font-size: 16.5px; }
         }
+
+        [data-theme="light"] .lp-hero {
+          background:
+            radial-gradient(700px 420px at 8% 0%, rgba(16, 185, 129, 0.12), transparent 62%),
+            radial-gradient(520px 380px at 96% 100%, rgba(45, 212, 191, 0.08), transparent 62%),
+            var(--surface-solid);
+          box-shadow: 0 16px 48px -20px rgba(0, 0, 0, 0.08);
+          border-color: var(--line);
+        }
+        [data-theme="light"] .lp-hero h1 {
+          background: linear-gradient(135deg, #064E3B 30%, #059669 75%, #0D9488 100%);
+          -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        [data-theme="light"] .lp-lead { color: #2C4A3F; }
+        [data-theme="light"] .lp-logo-frame {
+          background: radial-gradient(circle at 50% 45%, rgba(52, 211, 153, 0.2), rgba(232, 245, 239, 0.9) 70%);
+          border-color: rgba(5, 150, 105, 0.3);
+          box-shadow: 0 16px 48px -16px rgba(5, 150, 105, 0.2);
+        }
+        [data-theme="light"] .lp-checklist li {
+          background: var(--surface-solid);
+          border-color: var(--line-soft);
+          box-shadow: 0 4px 16px -4px rgba(0,0,0,0.04);
+        }
+        [data-theme="light"] .lp-checklist p { color: #2C4A3F; }
+        [data-theme="light"] .lp-group-label.base {
+          color: #047857; background: rgba(5, 150, 105, 0.12); border-color: rgba(5, 150, 105, 0.3);
+        }
+        [data-theme="light"] .lp-tick.base {
+          background: rgba(13, 148, 136, 0.12); border-color: #0D9488; color: #0D9488;
+        }
+        [data-theme="light"] .lp-thanks {
+          background:
+            radial-gradient(640px 320px at 50% 0%, rgba(52, 211, 153, 0.12), transparent 68%),
+            linear-gradient(180deg, #FFFFFF, #E8F5EF);
+          border-color: rgba(5, 150, 105, 0.3);
+          box-shadow: 0 16px 48px -20px rgba(5, 150, 105, 0.15);
+        }
+        [data-theme="light"] .lp-thanks h2 { color: #062C1E; }
+        [data-theme="light"] .lp-thanks p { color: #2C4A3F; }
+        [data-theme="light"] .lp-thanks p.lp-thanks-sub { color: #4B6B5F; }
     """
 }

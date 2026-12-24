@@ -175,5 +175,32 @@ object WhyViews {
           .why-card p { font-size: 16.5px; }
           .why-bottom { padding: 24px 20px; }
         }
+
+        [data-theme="light"] .why-hero {
+          background:
+            radial-gradient(640px 360px at 10% 0%, rgba(16, 185, 129, 0.12), transparent 65%),
+            radial-gradient(500px 320px at 95% 100%, rgba(56, 189, 248, 0.08), transparent 65%),
+            var(--surface-solid);
+          box-shadow: 0 16px 48px -20px rgba(0,0,0,.08);
+          border-color: var(--line);
+        }
+        [data-theme="light"] .why-hero h1 {
+          background: linear-gradient(135deg, #064E3B 30%, #059669 76%, #0D9488 100%);
+          -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        [data-theme="light"] .why-lede { color: #2C4A3F; }
+        [data-theme="light"] .why-card {
+          background: var(--surface-solid); border-color: var(--line-soft);
+          box-shadow: 0 4px 16px -4px rgba(0,0,0,.04);
+        }
+        [data-theme="light"] .why-card:hover {
+          border-color: var(--line); box-shadow: 0 16px 40px -20px rgba(5,150,105,.2);
+        }
+        [data-theme="light"] .why-card p { color: #2C4A3F; }
+        [data-theme="light"] .why-bottom {
+          background: linear-gradient(120deg, rgba(16,185,129,.1), rgba(45,212,191,.05));
+          border-color: rgba(5,150,105,.25);
+        }
+        [data-theme="light"] .why-bottom p { color: #2C4A3F; }
     """
 }

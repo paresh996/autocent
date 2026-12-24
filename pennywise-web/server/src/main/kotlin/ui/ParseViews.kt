@@ -73,6 +73,33 @@ object ParseViews {
                         @media (max-width: 640px) {
                           .row { grid-template-columns: 1fr; }
                         }
+                        [data-theme="light"] details pre {
+                          background: #F3FBF7; border-color: rgba(5,150,105,.2); color: #064E3B;
+                        }
+                        [data-theme="light"] .report-btn {
+                          color: #DC2626; border-color: rgba(220,38,38,.4);
+                        }
+                        [data-theme="light"] .report-btn:hover {
+                          border-color: #DC2626; background: rgba(220,38,38,.08);
+                        }
+                        [data-theme="light"] .tab-btn {
+                          background: var(--surface-solid);
+                          border-color: rgba(0, 0, 0, 0.16);
+                          color: #4B6B5F !important;
+                        }
+                        [data-theme="light"] .tab-btn:hover {
+                          border-color: var(--blue);
+                          color: #062C1E !important;
+                          background: #E8F5EF;
+                        }
+                        [data-theme="light"] .tab-btn.active {
+                          border-color: var(--blue);
+                          color: #FFFFFF !important;
+                          background: var(--blue);
+                        }
+                        [data-theme="light"] .file-label {
+                          background: var(--surface-2); color: var(--text); border-color: var(--line);
+                        }
                         """
                     }
                 }

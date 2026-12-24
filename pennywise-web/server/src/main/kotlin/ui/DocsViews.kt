@@ -170,11 +170,41 @@ object DocsViews {
                             const blocks = document.querySelectorAll("pre code.language-mermaid");
                             if (blocks.length === 0) return;
                             try {
+                                const rawSources = [];
+                                blocks.forEach((codeBlock, idx) => {
+                                    const pre = codeBlock.closest('pre');
+                                    const container = document.createElement('div');
+                                    container.className = 'mermaid-container';
+                                    pre.replaceWith(container);
+                                    rawSources.push({ container: container, code: codeBlock.textContent });
+                                });
+
                                 const { default: mermaid } = await import("https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs");
-                                mermaid.initialize({
-                                    startOnLoad: false,
-                                    theme: 'dark',
-                                    themeVariables: {
+
+                                async function renderAll(isLight) {
+                                    const themeVars = isLight ? {
+                                        darkMode: false,
+                                        background: '#F0FBF7',
+                                        primaryColor: '#E8F5EF',
+                                        primaryTextColor: '#062C1E',
+                                        primaryBorderColor: '#059669',
+                                        lineColor: '#059669',
+                                        secondaryColor: '#FFFFFF',
+                                        tertiaryColor: '#E8F5EF',
+                                        noteBkgColor: '#E8F5EF',
+                                        noteTextColor: '#062C1E',
+                                        noteBorderColor: '#059669',
+                                        actorBkg: '#FFFFFF',
+                                        actorBorder: '#059669',
+                                        actorTextColor: '#062C1E',
+                                        actorLineColor: '#059669',
+                                        signalColor: '#062C1E',
+                                        signalTextColor: '#062C1E',
+                                        labelBoxBkgColor: '#FFFFFF',
+                                        labelBoxBorderColor: '#059669',
+                                        labelTextColor: '#062C1E',
+                                        loopTextColor: '#062C1E'
+                                    } : {
                                         darkMode: true,
                                         background: '#06100D',
                                         primaryColor: '#14221F',
@@ -196,21 +226,41 @@ object DocsViews {
                                         labelBoxBorderColor: '#34D399',
                                         labelTextColor: '#ECFDF5',
                                         loopTextColor: '#ECFDF5'
+                                    };
+
+                                    mermaid.initialize({
+                                        startOnLoad: false,
+                                        theme: isLight ? 'neutral' : 'dark',
+                                        themeVariables: themeVars
+                                    });
+
+                                    for (let i = 0; i < rawSources.length; i++) {
+                                        const item = rawSources[i];
+                                        item.container.innerHTML = '';
+                                        const id = 'mermaid-render-' + i + '-' + (isLight ? 'light' : 'dark') + '-' + Date.now();
+                                        try {
+                                            const { svg } = await mermaid.render(id, item.code);
+                                            item.container.innerHTML = svg;
+                                        } catch (e) {
+                                            console.error("Mermaid render error:", e);
+                                        }
                                     }
-                                });
-                                for (const codeBlock of blocks) {
-                                    const pre = codeBlock.closest('pre');
-                                    const container = document.createElement('div');
-                                    container.className = 'mermaid-container';
-                                    const div = document.createElement('div');
-                                    div.className = 'mermaid';
-                                    div.textContent = codeBlock.textContent;
-                                    container.appendChild(div);
-                                    pre.replaceWith(container);
                                 }
-                                await mermaid.run();
+
+                                const initialLight = document.documentElement.getAttribute("data-theme") === "light";
+                                await renderAll(initialLight);
+
+                                const observer = new MutationObserver((mutations) => {
+                                    mutations.forEach(async (mutation) => {
+                                        if (mutation.type === "attributes" && mutation.attributeName === "data-theme") {
+                                            const isLight = document.documentElement.getAttribute("data-theme") === "light";
+                                            await renderAll(isLight);
+                                        }
+                                    });
+                                });
+                                observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
                             } catch (e) {
-                                console.error("Failed to render Mermaid diagram:", e);
+                                console.error("Failed to initialize Mermaid:", e);
                             }
                         });
                         """.trimIndent()
@@ -522,9 +572,9 @@ object DocsViews {
         .docs-alert-warning { --alert-color: #FBBF24; --alert-bg: rgba(251,191,36,.08); --alert-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='black' d='M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575L6.457 1.047ZM8 5a.75.75 0 0 0-.75.75v3.5a.75.75 0 0 0 1.5 0v-3.5A.75.75 0 0 0 8 5Zm0 7a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z'/%3E%3C/svg%3E"); }
         .docs-alert-caution { --alert-color: #F87171; --alert-bg: rgba(248,113,113,.08); --alert-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='black' d='M4.47.22A.75.75 0 0 1 5 0h6a.75.75 0 0 1 .53.22l4.25 4.25c.141.14.22.331.22.53v6a.75.75 0 0 1-.22.53l-4.25 4.25A.75.75 0 0 1 11 16H5a.75.75 0 0 1-.53-.22L.22 11.53A.75.75 0 0 1 0 11V5a.75.75 0 0 1 .22-.53L4.47.22Zm.84 1.28L1.5 5.25v5.5l3.81 3.81h5.38l3.81-3.81v-5.5L10.69 1.5H5.31ZM8 4a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 8 4Zm0 7a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z'/%3E%3C/svg%3E"); }
 
-        .mermaid-container { margin: 24px 0; padding: 20px; background: #06100D; border: 1px solid var(--line); border-radius: 16px; overflow-x: auto; display: flex; justify-content: center; }
-        .mermaid { width: 100%; text-align: center; }
-        .mermaid svg { max-width: 100%; height: auto; }
+        .mermaid-container { margin: 28px 0; padding: 22px; background: #06100D; border: 1px solid var(--line); border-radius: 20px; overflow-x: auto; display: flex; justify-content: center; align-items: center; }
+        [data-theme="light"] .mermaid-container { background: #F0FBF7; border-color: rgba(5,150,105,.25); box-shadow: 0 4px 16px -4px rgba(0,0,0,.04); }
+        .mermaid-container svg { min-width: 680px; max-width: 100%; height: auto !important; display: block; margin: 0 auto; }
         .docs-article hr { border: 0; border-top: 1px solid var(--line-soft); margin: 28px 0; }
         .docs-table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 14.5px; display: block; overflow-x: auto; }
         .docs-table th, .docs-table td { border: 1px solid var(--line-soft); padding: 10px 14px; text-align: left; vertical-align: top; }
