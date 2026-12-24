@@ -34,19 +34,19 @@ object SponsorViews {
             }
             body {
                 siteHeader(currentPage = "sponsor")
-                main(classes = "sponsor-wrap") {
-                    section(classes = "sponsor-hero") {
+                main(classes = "support-wrap") {
+                    section(classes = "support-hero") {
                         h1 { +"Support $appName" }
-                        p(classes = "sponsor-lede") {
+                        p(classes = "support-lede") {
                             +"$appName is completely free and open source with no ads, or Pro subscriptions. "
                             +"Donation is optional, it will help me cover AI tokens and hosting costs."
                         }
                     }
 
-                    div(classes = "sponsor-card") {
+                    div(classes = "support-card") {
                         // Desktop / Tablet Section: QR Code
-                        div(classes = "sponsor-section qr-section") {
-                            span(classes = "sponsor-badge") { +"Desktop / Tablet" }
+                        div(classes = "support-section qr-section") {
+                            span(classes = "support-badge") { +"Desktop / Tablet" }
                             h2 { +"Scan QR Code" }
                             p { +"Scan with any UPI payment app (Google Pay, PhonePe, Paytm, BHIM, Cred, etc.)" }
 
@@ -55,11 +55,11 @@ object SponsorViews {
                             }
                         }
 
-                        hr(classes = "sponsor-divider")
+                        hr(classes = "support-divider")
 
                         // Copyable UPI ID Section
-                        div(classes = "sponsor-section upi-id-section") {
-                            span(classes = "sponsor-badge") { +"UPI ID" }
+                        div(classes = "support-section upi-id-section") {
+                            span(classes = "support-badge") { +"UPI ID" }
                             h2 { +"Copy UPI ID" }
                             div(classes = "upi-box") {
                                 div(classes = "upi-details") {
@@ -75,11 +75,11 @@ object SponsorViews {
                             div(classes = "copy-toast") { id = "copy-toast"; +"UPI ID copied to clipboard!" }
                         }
 
-                        hr(classes = "sponsor-divider")
+                        hr(classes = "support-divider")
 
                         // Mobile Tap-to-Pay Section
-                        div(classes = "sponsor-section mobile-pay-section") {
-                            span(classes = "sponsor-badge") { +"Mobile Users" }
+                        div(classes = "support-section mobile-pay-section") {
+                            span(classes = "support-badge") { +"Mobile Users" }
                             h2 { +"Tap to Pay" }
                             p { +"Tap the button below to open your installed UPI app." }
                             a(href = UPI_URI, classes = "btn btn-primary tap-to-pay-btn") {
@@ -162,8 +162,8 @@ object SponsorViews {
     }
 
     private val sponsorStyles = """
-        .sponsor-wrap { max-width: 780px; margin: 0 auto; padding: 12px 24px 80px; }
-        .sponsor-hero {
+        .support-wrap { max-width: 780px; margin: 0 auto; padding: 12px 24px 80px; }
+        .support-hero {
           padding: 40px 36px; margin: 8px 0 28px; border-radius: 28px;
           background:
             radial-gradient(600px 320px at 10% 0%, rgba(16, 185, 129, 0.22), transparent 65%),
@@ -173,28 +173,28 @@ object SponsorViews {
           box-shadow: 0 28px 64px -32px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.08);
           text-align: center;
         }
-        .sponsor-hero h1 {
+        .support-hero h1 {
           font-size: clamp(34px, 4.5vw, 52px); line-height: 1.08; letter-spacing: -.035em;
           font-weight: 800; margin: 0 0 14px;
           background: linear-gradient(135deg, #ECFDF5 30%, #6EE7B7 76%, #2DD4BF 100%);
           -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
         }
-        .sponsor-lede { font-size: 18.5px; line-height: 1.6; color: #BFD2CB; margin: 0 auto; max-width: 52ch; }
+        .support-lede { font-size: 18.5px; line-height: 1.6; color: #BFD2CB; margin: 0 auto; max-width: 52ch; }
 
-        .sponsor-card {
+        .support-card {
           background: var(--surface); border: 1px solid var(--line-soft);
           border-radius: 24px; padding: 36px;
           box-shadow: 0 24px 56px -28px rgba(0,0,0,.6);
           display: flex; flex-direction: column; gap: 28px;
         }
-        .sponsor-section { display: flex; flex-direction: column; align-items: center; text-align: center; }
-        .sponsor-badge {
+        .support-section { display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .support-badge {
           font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
           color: var(--blue); background: var(--accent-glow); padding: 4px 12px; border-radius: 999px;
           border: 1px solid var(--line); margin-bottom: 12px;
         }
-        .sponsor-section h2 { font-size: 24px; font-weight: 800; margin: 0 0 8px; color: var(--text); }
-        .sponsor-section p { font-size: 15.5px; color: var(--muted); margin: 0 0 18px; max-width: 44ch; line-height: 1.5; }
+        .support-section h2 { font-size: 24px; font-weight: 800; margin: 0 0 8px; color: var(--text); }
+        .support-section p { font-size: 15.5px; color: var(--muted); margin: 0 0 18px; max-width: 44ch; line-height: 1.5; }
 
         .qr-container { display: flex; justify-content: center; margin-top: 6px; }
         .qr-frame {
@@ -204,7 +204,7 @@ object SponsorViews {
         }
         .qr-frame img, .qr-frame canvas { display: block; width: 220px; height: 220px; }
 
-        .sponsor-divider { border: none; height: 1px; background: var(--line-soft); margin: 0; width: 100%; }
+        .support-divider { border: none; height: 1px; background: var(--line-soft); margin: 0; width: 100%; }
 
         .upi-box {
           display: flex; align-items: center; justify-content: space-between; gap: 16px;
@@ -237,16 +237,16 @@ object SponsorViews {
         }
 
         @media (max-width: 600px) {
-          .sponsor-wrap { padding: 8px 16px 56px; }
-          .sponsor-hero { padding: 28px 20px; }
-          .sponsor-card { padding: 24px 18px; gap: 24px; }
+          .support-wrap { padding: 8px 16px 56px; }
+          .support-hero { padding: 28px 20px; }
+          .support-card { padding: 24px 18px; gap: 24px; }
           .upi-box { flex-direction: column; text-align: center; gap: 12px; }
           .upi-details { text-align: center; }
           .copy-btn { width: 100%; }
           .tap-to-pay-btn { width: 100%; }
         }
 
-        [data-theme="light"] .sponsor-hero {
+        [data-theme="light"] .support-hero {
           background:
             radial-gradient(600px 320px at 10% 0%, rgba(16, 185, 129, 0.12), transparent 65%),
             radial-gradient(480px 300px at 90% 100%, rgba(56, 189, 248, 0.08), transparent 65%),
@@ -254,12 +254,12 @@ object SponsorViews {
           border-color: var(--line);
           box-shadow: 0 16px 48px -20px rgba(0,0,0,.08);
         }
-        [data-theme="light"] .sponsor-hero h1 {
+        [data-theme="light"] .support-hero h1 {
           background: linear-gradient(135deg, #064E3B 30%, #059669 76%, #0D9488 100%);
           -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
         }
-        [data-theme="light"] .sponsor-lede { color: #2C4A3F; }
-        [data-theme="light"] .sponsor-card {
+        [data-theme="light"] .support-lede { color: #2C4A3F; }
+        [data-theme="light"] .support-card {
           background: var(--surface-solid); border-color: var(--line-soft);
           box-shadow: 0 4px 16px -4px rgba(0,0,0,.04);
         }
