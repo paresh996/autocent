@@ -163,6 +163,59 @@ object DocsViews {
                     canonicalPath = "/docs/${entry.slug}",
                 )
                 style { unsafe { +(commonStyles + docsStyles) } }
+                script(type = "module") {
+                    unsafe {
+                        +"""
+                        document.addEventListener("DOMContentLoaded", async function() {
+                            const blocks = document.querySelectorAll("pre code.language-mermaid");
+                            if (blocks.length === 0) return;
+                            try {
+                                const { default: mermaid } = await import("https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs");
+                                mermaid.initialize({
+                                    startOnLoad: false,
+                                    theme: 'dark',
+                                    themeVariables: {
+                                        darkMode: true,
+                                        background: '#06100D',
+                                        primaryColor: '#14221F',
+                                        primaryTextColor: '#ECFDF5',
+                                        primaryBorderColor: '#34D399',
+                                        lineColor: '#6EE7B7',
+                                        secondaryColor: '#070D0B',
+                                        tertiaryColor: '#14221F',
+                                        noteBkgColor: '#14221F',
+                                        noteTextColor: '#ECFDF5',
+                                        noteBorderColor: '#34D399',
+                                        actorBkg: '#14221F',
+                                        actorBorder: '#34D399',
+                                        actorTextColor: '#ECFDF5',
+                                        actorLineColor: '#34D399',
+                                        signalColor: '#ECFDF5',
+                                        signalTextColor: '#ECFDF5',
+                                        labelBoxBkgColor: '#14221F',
+                                        labelBoxBorderColor: '#34D399',
+                                        labelTextColor: '#ECFDF5',
+                                        loopTextColor: '#ECFDF5'
+                                    }
+                                });
+                                for (const codeBlock of blocks) {
+                                    const pre = codeBlock.closest('pre');
+                                    const container = document.createElement('div');
+                                    container.className = 'mermaid-container';
+                                    const div = document.createElement('div');
+                                    div.className = 'mermaid';
+                                    div.textContent = codeBlock.textContent;
+                                    container.appendChild(div);
+                                    pre.replaceWith(container);
+                                }
+                                await mermaid.run();
+                            } catch (e) {
+                                console.error("Failed to render Mermaid diagram:", e);
+                            }
+                        });
+                        """.trimIndent()
+                    }
+                }
             }
             body {
                 siteHeader(currentPage = "docs")
@@ -468,6 +521,10 @@ object DocsViews {
         .docs-alert-important { --alert-color: #A78BFA; --alert-bg: rgba(167,139,250,.08); --alert-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='black' d='M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM7.25 4.75a.75.75 0 0 1 1.5 0v3.5a.75.75 0 0 1-1.5 0v-3.5ZM8 11a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z'/%3E%3C/svg%3E"); }
         .docs-alert-warning { --alert-color: #FBBF24; --alert-bg: rgba(251,191,36,.08); --alert-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='black' d='M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575L6.457 1.047ZM8 5a.75.75 0 0 0-.75.75v3.5a.75.75 0 0 0 1.5 0v-3.5A.75.75 0 0 0 8 5Zm0 7a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z'/%3E%3C/svg%3E"); }
         .docs-alert-caution { --alert-color: #F87171; --alert-bg: rgba(248,113,113,.08); --alert-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='black' d='M4.47.22A.75.75 0 0 1 5 0h6a.75.75 0 0 1 .53.22l4.25 4.25c.141.14.22.331.22.53v6a.75.75 0 0 1-.22.53l-4.25 4.25A.75.75 0 0 1 11 16H5a.75.75 0 0 1-.53-.22L.22 11.53A.75.75 0 0 1 0 11V5a.75.75 0 0 1 .22-.53L4.47.22Zm.84 1.28L1.5 5.25v5.5l3.81 3.81h5.38l3.81-3.81v-5.5L10.69 1.5H5.31ZM8 4a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 8 4Zm0 7a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z'/%3E%3C/svg%3E"); }
+
+        .mermaid-container { margin: 24px 0; padding: 20px; background: #06100D; border: 1px solid var(--line); border-radius: 16px; overflow-x: auto; display: flex; justify-content: center; }
+        .mermaid { width: 100%; text-align: center; }
+        .mermaid svg { max-width: 100%; height: auto; }
         .docs-article hr { border: 0; border-top: 1px solid var(--line-soft); margin: 28px 0; }
         .docs-table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 14.5px; display: block; overflow-x: auto; }
         .docs-table th, .docs-table td { border: 1px solid var(--line-soft); padding: 10px 14px; text-align: left; vertical-align: top; }

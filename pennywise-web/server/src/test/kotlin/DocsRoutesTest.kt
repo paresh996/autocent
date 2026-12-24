@@ -92,4 +92,12 @@ class DocsRoutesTest {
         assertFalse(html.contains("[!WARNING]"))
         assertFalse(html.contains("[!CAUTION]"))
     }
+
+    @Test
+    fun `doc pages with mermaid diagrams include client side mermaid script and styling`() = routingOnly {
+        val html = client.get("/docs/email-bridge-setup").bodyAsText()
+        assertTrue(html.contains("cdn.jsdelivr.net/npm/mermaid"), "email-bridge-setup should load client-side mermaid script")
+        assertTrue(html.contains("language-mermaid"), "email-bridge-setup should contain language-mermaid code block")
+        assertTrue(html.contains("mermaid-container"), "docs page styles should include mermaid-container styling")
+    }
 }
