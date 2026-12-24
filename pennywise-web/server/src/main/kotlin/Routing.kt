@@ -23,6 +23,7 @@ import com.example.ui.BankViews.respondCountryPage
 import com.example.ui.PrivacyViews.respondPrivacyPage
 import com.example.ui.TermsViews.respondTermsPage
 import com.example.ui.WhyViews.respondWhyPage
+import com.example.ui.SponsorViews.respondSponsorPage
 import com.example.ui.HomeViews.respondHomePage
 import com.example.ui.DocsViews.respondDocPage
 import com.example.ui.DocsViews.respondDocsIndex
@@ -88,6 +89,7 @@ fun Application.configureRouting() {
         get("/privacy") { call.respondPrivacyPage() }
         get("/terms") { call.respondTermsPage() }
         get("/why-autocent") { call.respondWhyPage() }
+        get("/sponsor") { call.respondSponsorPage() }
         get("/guide") { call.respondGuideHub() }
         get("/guide/{slug}") {
             if (!call.respondGuidePage(call.parameters["slug"].orEmpty())) call.respond(HttpStatusCode.NotFound, "Unknown guide")

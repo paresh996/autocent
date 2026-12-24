@@ -878,7 +878,9 @@ object GuideViews {
             if (!app) {
                 div(classes = "guide-tip") {
                     p(classes = "muted") {
-                        +"${BrandConfig.APP_NAME} is completely free, open source, and has no Pro tier or paid features. If it saves you time and you want to help cover AI tokens or hosting, a small tip is very appreciated! Donation details are in the app settings."
+                        +"${BrandConfig.APP_NAME} is completely free, open source, and has no Pro tier or paid features. If it saves you time and you want to help cover AI tokens or hosting, a small tip is very appreciated! You can "
+                        a(href = "/sponsor") { +"sponsor development here" }
+                        +"."
                     }
                 }
                 siteFooter()

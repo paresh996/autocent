@@ -43,7 +43,7 @@ object WhyViews {
             Chapter(
                 title = "Built with AI",
                 badge = "Chapter 4",
-                body = "I am a computer engineer who wrote Android apps back before Kotlin existed. I am still learning Kotlin, so I built ${BrandConfig.APP_NAME} with a lot of help from AI. It is free, Android-only, and has no Pro version. Because the fork has drifted far from upstream, bug fixes and upstream merges happen slowly when I have time. AI tokens and hosting cost money, so if the app saves you time, a small tip helps cover them. Donation details are in the app settings.",
+                body = "I am a computer engineer who wrote Android apps back before Kotlin existed. I am still learning Kotlin, so I built ${BrandConfig.APP_NAME} with a lot of help from AI. It is free, Android-only, and has no Pro version. Because the fork has drifted far from upstream, bug fixes and upstream merges happen slowly when I have time. AI tokens and hosting cost money, so if the app saves you time, a small tip helps cover them.",
                 accent = "#FBBF24",
             ),
         )
@@ -87,7 +87,14 @@ object WhyViews {
                                     span(classes = "why-badge") { +ch.badge }
                                 }
                                 h2 { +ch.title }
-                                p { +ch.body }
+                                p {
+                                    +ch.body
+                                    if (ch.badge == "Chapter 4") {
+                                        +" You can "
+                                        a(href = "/sponsor") { +"sponsor development here" }
+                                        +"."
+                                    }
+                                }
                             }
                         }
                     }

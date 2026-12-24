@@ -111,6 +111,9 @@ object SharedComponents {
                     a(href = "/why-autocent", classes = if (currentPage == "why") "active" else "") {
                         +"Why ${BrandConfig.APP_NAME}?"
                     }
+                    a(href = "/sponsor", classes = if (currentPage == "sponsor") "active" else "") {
+                        +"Sponsor"
+                    }
                     a(
                         href = "${BrandConfig.REPO_URL}/releases",
                         target = "_blank",
@@ -131,8 +134,8 @@ object SharedComponents {
                         attributes["aria-label"] = "Toggle theme"
                         attributes["title"] = "Toggle dark/light theme"
                         unsafe {
-                            +"""<svg class="sun-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="20" height="20"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>"""
-                            +"""<svg class="moon-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="20" height="20"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>"""
+                            +"""<svg class="sun-icon" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" width="20" height="20"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>"""
+                            +"""<svg class="moon-icon" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" width="20" height="20"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>"""
                         }
                     }
                     script {
@@ -163,6 +166,8 @@ object SharedComponents {
                 a(href = "/terms") { +"Terms" }
                 +" · "
                 a(href = "/privacy") { +"Privacy Policy" }
+                +" · "
+                a(href = "/sponsor") { +"Sponsor" }
             }
             p(classes = "site-legal-copy") {
                 +"Copyright © 2026 "
@@ -277,29 +282,48 @@ object SharedComponents {
         [data-theme="light"] .nav-links a.nav-download { color: #FFFFFF; background: var(--blue); }
         [data-theme="light"] .nav-links a.nav-download:hover { background: #047857; color: #FFFFFF; box-shadow: 0 8px 22px -10px rgba(5,150,105,.55); }
         .theme-toggle-btn {
-          background: transparent;
-          border: none;
-          color: var(--muted);
-          padding: 8px;
-          border-radius: 999px;
+          width: 38px;
+          height: 38px;
+          min-width: 38px;
+          padding: 0;
+          background: rgba(255, 255, 255, 0.08);
+          border: 1px solid var(--line);
+          color: #ECFDF5;
+          border-radius: 50%;
           cursor: pointer;
           display: flex;
           align-items: center;
           justify-content: center;
-          transition: color .18s, background .18s;
+          transition: color .18s, background .18s, border-color .18s, box-shadow .18s, transform .15s;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
         }
         .theme-toggle-btn:hover {
-          color: var(--text);
-          background: rgba(255, 255, 255, 0.06);
+          color: var(--blue);
+          background: rgba(52, 211, 153, 0.16);
+          border-color: var(--blue);
+          transform: scale(1.06);
+          box-shadow: 0 0 14px rgba(52, 211, 153, 0.3);
         }
-        [data-theme="light"] .theme-toggle-btn:hover {
-          background: rgba(0, 0, 0, 0.05);
+        .theme-toggle-btn:active {
+          transform: scale(0.96);
         }
         .theme-toggle-btn svg { width: 20px; height: 20px; }
-        .theme-toggle-btn .sun-icon { display: block; }
+        .theme-toggle-btn .sun-icon { display: block; color: #ECFDF5; }
         .theme-toggle-btn .moon-icon { display: none; }
+        [data-theme="light"] .theme-toggle-btn {
+          background: rgba(5, 150, 105, 0.12);
+          border: 1px solid rgba(5, 150, 105, 0.32);
+          color: #062C1E !important;
+          box-shadow: 0 2px 8px rgba(5, 150, 105, 0.12);
+        }
+        [data-theme="light"] .theme-toggle-btn:hover {
+          background: rgba(5, 150, 105, 0.22);
+          border-color: #059669;
+          color: #044E38 !important;
+          box-shadow: 0 0 14px rgba(5, 150, 105, 0.25);
+        }
         [data-theme="light"] .theme-toggle-btn .sun-icon { display: none; }
-        [data-theme="light"] .theme-toggle-btn .moon-icon { display: block; }
+        [data-theme="light"] .theme-toggle-btn .moon-icon { display: block; color: #062C1E; }
         [data-theme="light"] .prose h1,
         [data-theme="light"] .docs-hero h1,
         [data-theme="light"] .hero h1 {
