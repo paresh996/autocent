@@ -222,20 +222,12 @@ object HomeViews {
                             }
                             div(classes = "lp-thanks-actions") {
                                 a(
-                                    href = BrandConfig.UPSTREAM_URL,
-                                    target = "_blank",
-                                    classes = "btn btn-primary"
-                                ) {
-                                    attributes["rel"] = "noopener noreferrer"
-                                    +"Visit $upstreamName"
-                                }
-                                a(
                                     href = BrandConfig.UPSTREAM_REPO_URL,
                                     target = "_blank",
                                     classes = "btn btn-secondary"
                                 ) {
                                     attributes["rel"] = "noopener noreferrer"
-                                    +"Original GitHub repo"
+                                    +"Check PennyWise GitHub"
                                 }
                             }
                         }
