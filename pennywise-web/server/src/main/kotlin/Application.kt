@@ -10,6 +10,7 @@ fun Application.module() {
     configureHTTP()
     configureSerialization()
     configureTemplating()
+    UmamiProxy.apply { configureUmamiProxy() }
     configureDatabases()
     configureFrameworks()
     configureRouting()

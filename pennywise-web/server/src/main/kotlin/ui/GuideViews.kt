@@ -1072,14 +1072,19 @@ object GuideViews {
             }
             if (!fromHash) history.replaceState(null, '', i ? '#step-' + (i + 1) : location.pathname + location.search);
           }
-          back.addEventListener('click', function () { show(i - 1); });
+          back.addEventListener('click', function () {
+            if (window.autocentTrack) window.autocentTrack('guide_step_nav', { direction: 'back', path: location.pathname });
+            show(i - 1);
+          });
           next.addEventListener('click', function () {
             if (i === steps.length - 1) {
+              if (window.autocentTrack) window.autocentTrack('guide_step_nav', { direction: nextGuide ? 'next_guide' : 'start_over', path: location.pathname });
               if (nextGuide) { location.href = withApp(nextGuide); return; }
               if (startOver) { location.href = withApp(startOver); return; }
               show(0);
               return;
             }
+            if (window.autocentTrack) window.autocentTrack('guide_step_nav', { direction: 'next', path: location.pathname });
             show(i + 1);
           });
           document.addEventListener('keydown', function (e) {
@@ -1178,6 +1183,7 @@ object GuideViews {
               }).join('') : '<li class="g-nohit">Nothing matches “' + esc(v.trim()) + '”. Try another word, or <a href="__ISSUES_URL__">open an issue on GitHub</a>.</li>';
               box.hidden = false; q.setAttribute('aria-expanded', 'true');
               if (hits.length) q.setAttribute('aria-activedescendant', box.id + '-0');
+              if (window.autocentTrackSearch) window.autocentTrackSearch(v, hits.length, false);
             }
             function move(d) {
               if (!hits.length) return;
@@ -1192,7 +1198,12 @@ object GuideViews {
             q.addEventListener('keydown', function (ev) {
               if (ev.key === 'ArrowDown') { ev.preventDefault(); move(1); }
               else if (ev.key === 'ArrowUp') { ev.preventDefault(); move(-1); }
-              else if (ev.key === 'Enter' && !box.hidden && hits[active]) { ev.preventDefault(); close(); location.href = withApp(hits[active].e.url); }
+              else if (ev.key === 'Enter' && !box.hidden && hits[active]) {
+                ev.preventDefault();
+                if (window.autocentTrackSearch) window.autocentTrackSearch(q.value, hits.length, true);
+                close();
+                location.href = withApp(hits[active].e.url);
+              }
               else if (ev.key === 'Escape') { if (box.hidden) q.value = ''; close(); }
             });
             box.addEventListener('mousemove', function (ev) {

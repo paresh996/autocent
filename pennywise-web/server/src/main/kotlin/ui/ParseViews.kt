@@ -32,6 +32,8 @@ object ParseViews {
                         "${BrandConfig.APP_NAME} extracts from it. Runs the same parser that ships in the app.",
                     "/tools/parse",
                     htmx = true,
+                    // Never record /tools/parse: visitors paste real bank SMS and raw .eml emails.
+                    includeRecorder = false,
                 )
                 style {
                     unsafe {
@@ -281,12 +283,15 @@ object ParseViews {
                               setTs();
                               document.addEventListener('htmx:configRequest', function(){ setTs(); });
 
-                              window.switchParseTab = function(tab) {
+                              window.switchParseTab = function(tab, fromInit) {
                                 var isEmail = (tab === 'email');
                                 document.getElementById('tab-sms').classList.toggle('active', !isEmail);
                                 document.getElementById('tab-email').classList.toggle('active', isEmail);
                                 document.getElementById('panel-sms').classList.toggle('active', !isEmail);
                                 document.getElementById('panel-email').classList.toggle('active', isEmail);
+                                if (!fromInit && window.autocentTrack) {
+                                  window.autocentTrack('parser_tab_switch', { tab: isEmail ? 'email' : 'sms' });
+                                }
                               };
 
                               // Parse URL parameters (supports both hash and query params)
@@ -336,6 +341,9 @@ object ParseViews {
 
                                 // Auto-parse if requested
                                 if (params.autoparse === 'true' && params.sender && params.message) {
+                                  if (window.autocentTrack) {
+                                    window.autocentTrack('parser_autoparse_trigger', { tab: 'sms' });
+                                  }
                                   // Small delay to ensure HTMX is ready
                                   setTimeout(function() {
                                     const form = document.querySelector('form[hx-post="/htmx/parse"]');
@@ -347,7 +355,7 @@ object ParseViews {
 
                                 // Clear URL parameters after processing (cleaner URL)
                                 if (params.tab === 'email') {
-                                  window.switchParseTab('email');
+                                  window.switchParseTab('email', true);
                                 }
 
                                 var emlInput = document.getElementById('emlFileInput');
@@ -355,6 +363,10 @@ object ParseViews {
                                   emlInput.addEventListener('change', function(evt) {
                                     var file = evt.target.files && evt.target.files[0];
                                     if (!file) return;
+                                    if (window.autocentTrack) {
+                                      var bucket = window.autocentSizeBucket ? window.autocentSizeBucket(file.size || 0) : 'unknown';
+                                      window.autocentTrack('parser_eml_upload', { size_bucket: bucket });
+                                    }
                                     var statusEl = document.getElementById('emlFileStatus');
                                     if (statusEl) statusEl.textContent = 'Loaded: ' + file.name;
                                     var reader = new FileReader();
@@ -389,6 +401,9 @@ object ParseViews {
                                 const parsedDetails = document.getElementById('parsedDetails');
 
                                 const raw = document.getElementById('parsed_result').value;
+                                if (window.autocentTrack) {
+                                    window.autocentTrack('parser_report_modal_open', { parsed_matched: !!raw });
+                                }
                                 parsedDetails.textContent = '';
                                 if (!raw) {
                                     const p = document.createElement('p');
@@ -441,7 +456,10 @@ object ParseViews {
                                 }
                             }
 
-                            function hideReportModal() {
+                            function hideReportModal(submitted) {
+                                if (!submitted && document.getElementById('reportModal').classList.contains('show') && window.autocentTrack) {
+                                    window.autocentTrack('parser_report_modal_cancel');
+                                }
                                 document.getElementById('reportModal').classList.remove('show');
                                 document.getElementById('reportForm').reset();
                                 document.getElementById('reportStatus').innerHTML = '';
@@ -499,11 +517,14 @@ object ParseViews {
 
                                     if (result.success) {
                                         showStatus('Report submitted successfully! Thank you for your feedback.', true);
-                                        setTimeout(hideReportModal, 2000);
+                                        setTimeout(function() { hideReportModal(true); }, 2000);
                                     } else {
                                         showStatus('Error: ' + result.message, false);
                                     }
                                 } catch (error) {
+                                    if (window.autocentError) {
+                                        window.autocentError(error, { source: 'parser_report_submit' });
+                                    }
                                     showStatus('Failed to submit report. Please try again.', false);
                                 }
                             }

@@ -7,6 +7,10 @@ import io.ktor.server.application.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
 import java.sql.Connection
 import java.sql.DriverManager
 
@@ -24,12 +28,32 @@ fun Application.configureDatabases() {
             try {
                 val request = call.receive<CreateSmsReportRequest>()
                 val reportId = smsReportService.createReport(request)
+                UmamiProxy.trackServerEvent(
+                    call = call,
+                    eventName = "report_submit",
+                    urlPath = "/tools/parse",
+                    data = buildJsonObject {
+                        put("status", "success")
+                        put("parsed_matched", request.parsedResult != null)
+                        val exp = request.userExpected
+                        put("has_expected_amount", exp?.get("amount")?.let { it !is JsonNull } == true)
+                        put("has_expected_type", exp?.get("type")?.let { it !is JsonNull && it.jsonPrimitive.content.isNotBlank() } == true)
+                        put("has_expected_merchant", exp?.get("merchant")?.let { it !is JsonNull && it.jsonPrimitive.content.isNotBlank() } == true)
+                        put("has_note", !request.userNote.isNullOrBlank())
+                    },
+                )
                 call.respond(HttpStatusCode.Created, SmsReportResponse(
                     success = true,
                     message = "Report submitted successfully",
                     reportId = reportId
                 ))
             } catch (e: Exception) {
+                UmamiProxy.trackServerEvent(
+                    call = call,
+                    eventName = "report_submit",
+                    urlPath = "/tools/parse",
+                    data = buildJsonObject { put("status", "error") },
+                )
                 call.respond(HttpStatusCode.InternalServerError, SmsReportResponse(
                     success = false,
                     message = "Failed to submit report: ${e.message}"

@@ -28,11 +28,11 @@ object PrivacyViews {
                 siteHeader()
                 div(classes = "container prose prose-narrow") {
                     h1 { +"Privacy Policy" }
-                    p { +"Last updated: 22 December 2026" }
+                    p { +"Last updated: 25 December 2026" }
                     p {
                         +"$appName is built around keeping your financial data on your device. "
-                        +"There is no $appName-operated cloud database, no Pro tier, no ads, and no analytics or telemetry SDKs. "
-                        +"Every storage path and network call can be inspected in the "
+                        +"There is no $appName-operated cloud database, no Pro tier, no ads, and no analytics or telemetry SDKs in the app. "
+                        +"Every storage path and network call in the app can be inspected in the "
                         a(href = BrandConfig.REPO_URL) { +"source code" }
                         +"."
                     }
@@ -105,7 +105,7 @@ object PrivacyViews {
 
                     h2 { +"No accounts, ads, or Pro tier" }
                     p {
-                        +"$appName is completely free and has no Pro version, no subscription billing, no crash-reporting SDKs, no ad networks, and no user tracking."
+                        +"$appName is completely free and has no Pro version, no subscription billing, no crash-reporting SDKs, no ad networks, and no application user tracking."
                     }
 
                     h2 { +"Changes" }

@@ -69,10 +69,15 @@ object WhyViews {
                         }
                         div(classes = "why-hero-actions") {
                             a(href = "/", classes = "btn btn-secondary") {
+                                attributes["data-umami-event"] = "cta_click"
+                                attributes["data-umami-event-source"] = "why_hero"
+                                attributes["data-umami-event-target"] = "home"
                                 +"Explore the guide"
                             }
                             a(href = BrandConfig.UPSTREAM_REPO_URL, target = "_blank", classes = "btn btn-secondary") {
                                 attributes["rel"] = "noopener noreferrer"
+                                attributes["data-umami-event"] = "upstream_click"
+                                attributes["data-umami-event-source"] = "why_hero"
                                 +"${BrandConfig.UPSTREAM_NAME} on GitHub"
                             }
                         }
@@ -109,6 +114,8 @@ object WhyViews {
                         div(classes = "why-bottom-actions") {
                             a(href = BrandConfig.REPO_URL, target = "_blank", classes = "btn btn-secondary") {
                                 attributes["rel"] = "noopener noreferrer"
+                                attributes["data-umami-event"] = "github_click"
+                                attributes["data-umami-event-source"] = "why_bottom"
                                 +"Autocent on GitHub"
                             }
                         }

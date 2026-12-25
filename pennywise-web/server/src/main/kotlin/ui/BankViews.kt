@@ -242,7 +242,12 @@ object BankViews {
             p(classes = "parse-note") {
                 +"A real ${bank.name} message format, run through the same parser that ships "
                 +"in the app. Try it on your own message in the "
-                a(href = "/tools/parse") { +"parser tool" }
+                a(href = "/tools/parse") {
+                    attributes["data-umami-event"] = "parser_cta_click"
+                    attributes["data-umami-event-bank"] = bank.slug
+                    attributes["data-umami-event-country"] = bank.country.country
+                    +"parser tool"
+                }
                 +"."
             }
         }
@@ -255,6 +260,8 @@ object BankViews {
                 classes = "btn btn-primary"
             ) {
                 attributes["rel"] = "noopener"
+                attributes["data-umami-event"] = "github_click"
+                attributes["data-umami-event-source"] = "bank_cta"
                 +"View source on GitHub"
             }
             a(
@@ -262,6 +269,8 @@ object BankViews {
                 classes = "btn btn-secondary"
             ) {
                 attributes["rel"] = "noopener"
+                attributes["data-umami-event"] = "download_click"
+                attributes["data-umami-event-source"] = "bank_cta"
                 +"Download releases"
             }
         }
@@ -591,7 +600,11 @@ object BankViews {
                         p {
                             +"Parsers are written from real message formats, so a missing bank usually "
                             +"just needs a couple of sample messages. Paste one into the "
-                            a(href = "/tools/parse") { +"parser tool" }
+                            a(href = "/tools/parse") {
+                                attributes["data-umami-event"] = "parser_cta_click"
+                                attributes["data-umami-event-source"] = "banks_index"
+                                +"parser tool"
+                            }
                             +" and report it, or open an issue on GitHub: use "
                             a(href = BrandConfig.UPSTREAM_ISSUES_URL, target = "_blank") {
                                 attributes["rel"] = "noopener noreferrer"

@@ -1,5 +1,5 @@
 <a name="top"></a>
-[![Autocent: Automate your cents, from bank alerts to Beancount ledgers](banner.png)](https://autocent.paresh.is-cool.dev/)
+[![Autocent: Automate your cents, from bank alerts to Beancount ledgers](banner.png)](https://autocent.paresh.is-cool.dev/?utm_source=github&utm_medium=readme&utm_campaign=banner)
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL%20v3-blue" alt="License" /></a>
   <a href="https://developer.android.com/about/versions/oreo/android-8.0"><img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84" alt="Android" /></a>
@@ -17,7 +17,7 @@ A free, open-source Android expense tracker that turns bank SMS and email alerts
 
 I used a closed-source SMS expense tracker for years because it parsed alerts well, caught duplicates, and linked refunds. It bothered me that it was closed source and had no Beancount support, no automatic rules, and no lock for sensitive numbers. When I found [PennyWise](https://github.com/sarim2000/pennywiseai-tracker), it covered the core experience in the open, so I built Autocent around it to automate as much as possible, including bank emails (HDFC Bank works out of the box today) and Beancount workflows.
 
-I am a computer engineer who wrote Android apps long before Kotlin existed, and I built Autocent with heavy help from AI while learning Kotlin. Updates and upstream syncs happen when I have time, since AI tokens cost money and this fork has drifted far from upstream. Read the full story on [autocent.paresh.is-cool.dev](https://autocent.paresh.is-cool.dev/why-autocent) or browse the [user guide](https://autocent.paresh.is-cool.dev/guide).
+I am a computer engineer who wrote Android apps long before Kotlin existed, and I built Autocent with heavy help from AI while learning Kotlin. Updates and upstream syncs happen when I have time, since AI tokens cost money and this fork has drifted far from upstream. Read the full story on [autocent.paresh.is-cool.dev](https://autocent.paresh.is-cool.dev/why-autocent?utm_source=github&utm_medium=readme&utm_campaign=why_autocent) or browse the [user guide](https://autocent.paresh.is-cool.dev/guide?utm_source=github&utm_medium=readme&utm_campaign=user_guide).
 
 
 ## Screenshots
@@ -73,7 +73,7 @@ Everything in PennyWise (SMS parsing, multi-currency tracking, budgets, subscrip
 - **Privacy vault, Beancount, and backups**: Lock Sensitive Data with a Keystore-encrypted App PIN and one-way Shake Lock, AES-256-GCM `.autocent` backups (still imports `.pennywisebackup`), Google Drive OAuth2 without Play Services, Beancount `.bean` / `.bean.gpg` / `.zip` round-tripping, and automated backup profiles.
 - **AI, Demo Mode, and automation**: Multi-model local AI chat (Qwen2.5, Qwen3, Gemma 3), self-hosted MCP relay with Review & Approve Proposals, isolated 12-month Demo Mode, and Tasker/MacroDroid/ADB broadcasts.
 
-Full details live in [docs/FORK_FEATURES.md](docs/FORK_FEATURES.md) and on [autocent.paresh.is-cool.dev](https://autocent.paresh.is-cool.dev).
+Full details live in [docs/FORK_FEATURES.md](docs/FORK_FEATURES.md) and on [autocent.paresh.is-cool.dev](https://autocent.paresh.is-cool.dev/?utm_source=github&utm_medium=readme&utm_campaign=features).
 
 ## Supported banks and countries
 
@@ -267,7 +267,7 @@ GNU Affero General Public License v3.0. See [LICENSE](LICENSE).
 ---
 
 <p align="center">
-<a href="https://autocent.paresh.is-cool.dev">Website</a> •
+<a href="https://autocent.paresh.is-cool.dev/?utm_source=github&utm_medium=readme&utm_campaign=footer">Website</a> •
 <a href="https://github.com/paresh996/autocent/releases">Download</a> •
 <a href="https://github.com/sarim2000/pennywiseai-tracker">Upstream PennyWise</a> •
 <a href="https://github.com/paresh996/autocent/issues">Report Bug</a>

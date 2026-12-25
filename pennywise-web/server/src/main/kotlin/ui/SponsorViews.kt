@@ -69,6 +69,7 @@ object SponsorViews {
                                     attributes["type"] = "button"
                                     attributes["onclick"] = "copyUpiId()"
                                     attributes["id"] = "copy-upi-btn"
+                                    attributes["data-umami-event"] = "copy_upi_id"
                                     +"Copy UPI ID"
                                 }
                             }
@@ -83,6 +84,8 @@ object SponsorViews {
                             h2 { +"Tap to Pay" }
                             p { +"Tap the button below to open your installed UPI app." }
                             a(href = UPI_URI, classes = "btn btn-primary tap-to-pay-btn") {
+                                attributes["data-umami-event"] = "upi_tap_to_pay"
+                                attributes["data-umami-event-source"] = "sponsor_page"
                                 unsafe {
                                     +"""<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>"""
                                 }
@@ -107,13 +110,17 @@ object SponsorViews {
                             }
 
                             function fallbackCopy() {
-                                var input = document.createElement("input");
-                                input.value = upiId;
-                                document.body.appendChild(input);
-                                input.select();
-                                document.execCommand("copy");
-                                document.body.removeChild(input);
-                                showCopied();
+                                try {
+                                    var input = document.createElement("input");
+                                    input.value = upiId;
+                                    document.body.appendChild(input);
+                                    input.select();
+                                    document.execCommand("copy");
+                                    document.body.removeChild(input);
+                                    showCopied();
+                                } catch (e) {
+                                    if (window.autocentError) window.autocentError(e, { source: "sponsor_clipboard" });
+                                }
                             }
 
                             function showCopied() {
@@ -142,14 +149,20 @@ object SponsorViews {
                         document.addEventListener("DOMContentLoaded", function() {
                             var container = document.getElementById("qrcode-canvas-wrap");
                             if (container && typeof QRCode !== "undefined") {
-                                new QRCode(container, {
-                                    text: "$UPI_URI",
-                                    width: 220,
-                                    height: 220,
-                                    colorDark: "#000000",
-                                    colorLight: "#ffffff",
-                                    correctLevel: QRCode.CorrectLevel.M
-                                });
+                                try {
+                                    new QRCode(container, {
+                                        text: "$UPI_URI",
+                                        width: 220,
+                                        height: 220,
+                                        colorDark: "#000000",
+                                        colorLight: "#ffffff",
+                                        correctLevel: QRCode.CorrectLevel.M
+                                    });
+                                } catch (e) {
+                                    if (window.autocentError) window.autocentError(e, { source: "sponsor_qr" });
+                                }
+                            } else if (container && window.autocentError) {
+                                window.autocentError(new Error("QRCode library failed to load"), { source: "sponsor_qr" });
                             }
                         });
                         """.trimIndent()

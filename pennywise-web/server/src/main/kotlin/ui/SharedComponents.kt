@@ -1,5 +1,8 @@
 package com.example.ui
 
+import io.ktor.http.HttpStatusCode
+import io.ktor.server.application.ApplicationCall
+import io.ktor.server.html.respondHtml
 import kotlinx.html.*
 
 object SharedComponents {
@@ -23,6 +26,7 @@ object SharedComponents {
         description: String? = null,
         canonicalPath: String? = null,
         htmx: Boolean = false,
+        includeRecorder: Boolean = true,
     ) {
         title { +pageTitle }
         meta { charset = "utf-8" }
@@ -61,14 +65,33 @@ object SharedComponents {
             attributes["crossorigin"] = ""
         }
         if (htmx) script { src = "https://unpkg.com/htmx.org@1.9.12" }
+        // Load analytics helper first so window.umamiBeforeSend & window.umamiConfig
+        // exist before /m.js initializes.
         script {
-            src = "https://umami.paresh.is-cool.dev/metrics.js"
-            attributes["defer"] = "defer"
-            attributes["data-website-id"] = "c3542d12-71d0-47a0-a9a4-7dbe1428f318"
+            src = "/static/js/an.js"
             attributes["data-cfasync"] = "false"
-            attributes["data-domains"] = SITE_ORIGIN.removePrefix("https://").removePrefix("http://")
+        }
+        val siteHost = SITE_ORIGIN.removePrefix("https://").removePrefix("http://").substringBefore('/')
+        val proxyHostUrl = "$SITE_ORIGIN/m"
+        script {
+            src = "/m.js"
+            attributes["defer"] = "defer"
+            attributes["data-host-url"] = proxyHostUrl
+            attributes["data-website-id"] = com.example.UmamiConfig.websiteId
+            attributes["data-cfasync"] = "false"
+            attributes["data-domains"] = siteHost
             attributes["data-performance"] = "true"
             attributes["data-errors"] = "true"
+            attributes["data-before-send"] = "umamiBeforeSend"
+        }
+        if (includeRecorder) {
+            script {
+                src = "/r.js"
+                attributes["defer"] = "defer"
+                attributes["data-host-url"] = proxyHostUrl
+                attributes["data-website-id"] = com.example.UmamiConfig.websiteId
+                attributes["data-cfasync"] = "false"
+            }
         }
         script {
             unsafe {
@@ -97,21 +120,33 @@ object SharedComponents {
                 }
                 nav(classes = "nav-links") {
                     a(href = "/guide", classes = if (currentPage == "guide") "active" else "") {
+                        attributes["data-umami-event"] = "nav_click"
+                        attributes["data-umami-event-target"] = "guide"
                         +"Guide"
                     }
                     a(href = "/docs", classes = if (currentPage == "docs") "active" else "") {
+                        attributes["data-umami-event"] = "nav_click"
+                        attributes["data-umami-event-target"] = "docs"
                         +"Docs"
                     }
                     a(href = "/tools/parse", classes = if (currentPage == "parse") "active" else "") {
+                        attributes["data-umami-event"] = "nav_click"
+                        attributes["data-umami-event-target"] = "parser"
                         +"Parser"
                     }
                     a(href = "/banks", classes = if (currentPage == "banks") "active" else "") {
+                        attributes["data-umami-event"] = "nav_click"
+                        attributes["data-umami-event-target"] = "banks"
                         +"Supported banks"
                     }
                     a(href = "/why-autocent", classes = if (currentPage == "why") "active" else "") {
+                        attributes["data-umami-event"] = "nav_click"
+                        attributes["data-umami-event-target"] = "why"
                         +"Why ${BrandConfig.APP_NAME}?"
                     }
                     a(href = "/sponsor", classes = if (currentPage == "sponsor") "active" else "") {
+                        attributes["data-umami-event"] = "nav_click"
+                        attributes["data-umami-event-target"] = "sponsor"
                         +"Sponsor"
                     }
                     a(
@@ -120,10 +155,14 @@ object SharedComponents {
                         classes = "nav-download"
                     ) {
                         attributes["rel"] = "noopener noreferrer"
+                        attributes["data-umami-event"] = "download_click"
+                        attributes["data-umami-event-source"] = "header"
                         +"Download"
                     }
                     a(href = BrandConfig.REPO_URL, target = "_blank", classes = "") {
                         attributes["aria-label"] = "GitHub"
+                        attributes["data-umami-event"] = "github_click"
+                        attributes["data-umami-event-source"] = "header"
                         unsafe {
                             +"""<svg fill="currentColor" viewBox="0 0 24 24" width="20" height="20"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>"""
                         }
@@ -197,10 +236,44 @@ object SharedComponents {
                     classes = "btn btn-secondary site-credit-btn"
                 ) {
                     attributes["rel"] = "noopener noreferrer"
+                    attributes["data-umami-event"] = "upstream_click"
+                    attributes["data-umami-event-source"] = "footer"
                     +BrandConfig.ATTRIBUTION_CTA
                 }
             }
             siteLegal()
+        }
+    }
+
+    /**
+     * Styled HTML 404 page including [commonHead] so Umami tracks broken links client-side
+     * (via `data-page-type="not-found"` in `an.js`).
+     */
+    suspend fun ApplicationCall.respondNotFoundPage(
+        message: String = "We couldn't find that page."
+    ) {
+        respondHtml(HttpStatusCode.NotFound) {
+            lang = "en"
+            head {
+                commonHead("Page not found - ${BrandConfig.APP_NAME}")
+                style { unsafe { +commonStyles } }
+            }
+            body {
+                attributes["data-page-type"] = "not-found"
+                siteHeader()
+                div(classes = "container prose prose-narrow") {
+                    span(classes = "eyebrow") { +"404 Not Found" }
+                    h1 { +"Page not found" }
+                    p(classes = "lede") { +message }
+                    div(classes = "cta-row") {
+                        a(href = "/", classes = "btn btn-primary") { +"Go home" }
+                        a(href = "/guide", classes = "btn btn-secondary") { +"Browse guide" }
+                        a(href = "/docs", classes = "btn btn-secondary") { +"Read docs" }
+                        a(href = "/tools/parse", classes = "btn btn-secondary") { +"Parser tool" }
+                    }
+                }
+                siteFooter()
+            }
         }
     }
 

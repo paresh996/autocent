@@ -149,12 +149,20 @@ object HomeViews {
                                     classes = "btn btn-primary"
                                 ) {
                                     attributes["rel"] = "noopener noreferrer"
+                                    attributes["data-umami-event"] = "download_click"
+                                    attributes["data-umami-event-source"] = "hero"
                                     +"Download APK"
                                 }
                                 a(href = "/guide", classes = "btn btn-secondary") {
+                                    attributes["data-umami-event"] = "cta_click"
+                                    attributes["data-umami-event-source"] = "hero"
+                                    attributes["data-umami-event-target"] = "guide"
                                     +"Read the guide"
                                 }
                                 a(href = "/tools/parse", classes = "btn btn-secondary") {
+                                    attributes["data-umami-event"] = "cta_click"
+                                    attributes["data-umami-event-source"] = "hero"
+                                    attributes["data-umami-event-target"] = "parser"
                                     +"Try SMS/Email Parser"
                                 }
                             }
@@ -227,6 +235,8 @@ object HomeViews {
                                     classes = "btn btn-secondary"
                                 ) {
                                     attributes["rel"] = "noopener noreferrer"
+                                    attributes["data-umami-event"] = "upstream_click"
+                                    attributes["data-umami-event-source"] = "home_thanks"
                                     +"Check PennyWise GitHub"
                                 }
                             }

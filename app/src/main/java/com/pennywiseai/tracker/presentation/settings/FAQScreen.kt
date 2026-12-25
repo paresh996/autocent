@@ -420,7 +420,7 @@ fun FAQScreen(
                                 context.startActivity(
                                     Intent(
                                         Intent.ACTION_VIEW,
-                                        Uri.parse(com.pennywiseai.tracker.core.Constants.Links.WEB_SITE_URL)
+                                        Uri.parse("${com.pennywiseai.tracker.core.Constants.Links.WEB_SITE_URL}/?utm_source=android_app&utm_medium=in_app&utm_campaign=faq")
                                     )
                                 )
                             },

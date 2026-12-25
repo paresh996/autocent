@@ -129,6 +129,9 @@ object DocsViews {
                             div(classes = "docs-grid") {
                                 groupDocs.forEach { doc ->
                                     a(href = "/docs/${doc.slug}", classes = "docs-card") {
+                                        attributes["data-umami-event"] = "doc_nav_click"
+                                        attributes["data-umami-event-source"] = "index"
+                                        attributes["data-umami-event-slug"] = doc.slug
                                         div(classes = "docs-card-top") {
                                             span(classes = "docs-card-file") { +doc.fileName }
                                         }
@@ -243,6 +246,7 @@ object DocsViews {
                                             item.container.innerHTML = svg;
                                         } catch (e) {
                                             console.error("Mermaid render error:", e);
+                                            if (window.autocentError) window.autocentError(e, { source: "mermaid_render" });
                                         }
                                     }
                                 }
@@ -261,6 +265,7 @@ object DocsViews {
                                 observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
                             } catch (e) {
                                 console.error("Failed to initialize Mermaid:", e);
+                                if (window.autocentError) window.autocentError(e, { source: "mermaid_init" });
                             }
                         });
                         """.trimIndent()
@@ -299,6 +304,9 @@ object DocsViews {
                                                 href = "/docs/${item.slug}",
                                                 classes = if (item.slug == entry.slug) "active" else "",
                                             ) {
+                                                attributes["data-umami-event"] = "doc_nav_click"
+                                                attributes["data-umami-event-source"] = "sidebar"
+                                                attributes["data-umami-event-slug"] = item.slug
                                                 +item.title
                                             }
                                         }
@@ -314,12 +322,18 @@ object DocsViews {
                                 nav(classes = "docs-pager") {
                                     if (prev != null) {
                                         a(href = "/docs/${prev.slug}", classes = "docs-pg") {
+                                            attributes["data-umami-event"] = "doc_nav_click"
+                                            attributes["data-umami-event-source"] = "pager_prev"
+                                            attributes["data-umami-event-slug"] = prev.slug
                                             span { +"Previous" }
                                             b { +prev.title }
                                         }
                                     }
                                     if (next != null) {
                                         a(href = "/docs/${next.slug}", classes = "docs-pg next") {
+                                            attributes["data-umami-event"] = "doc_nav_click"
+                                            attributes["data-umami-event-source"] = "pager_next"
+                                            attributes["data-umami-event-slug"] = next.slug
                                             span { +"Next" }
                                             b { +next.title }
                                         }

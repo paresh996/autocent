@@ -27,9 +27,15 @@ object DocsLinkOpener {
             val reachable = withContext(Dispatchers.IO) {
                 isUrlReachable(webUrl)
             }
-            val targetUrl = if (reachable) webUrl else githubUrl
+            val targetUrl = if (reachable) appendUtm(webUrl) else githubUrl
             openInBrowser(context, targetUrl)
         }
+    }
+
+    internal fun appendUtm(url: String): String {
+        if (url.contains("utm_source=")) return url
+        val separator = if (url.contains("?")) "&" else "?"
+        return "${url}${separator}utm_source=android_app&utm_medium=in_app&utm_campaign=docs"
     }
 
     internal fun isUrlReachable(urlString: String, timeoutMs: Int = TIMEOUT_MS): Boolean {

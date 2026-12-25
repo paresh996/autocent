@@ -29,6 +29,9 @@ import com.example.ui.DocsViews.respondDocPage
 import com.example.ui.DocsViews.respondDocsIndex
 import com.example.ui.GuideViews.respondGuideHub
 import com.example.ui.GuideViews.respondGuidePage
+import com.example.ui.SharedComponents.respondNotFoundPage
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 fun Application.configureRouting() {
     install(CORS) {
@@ -92,11 +95,15 @@ fun Application.configureRouting() {
         get("/sponsor") { call.respondSponsorPage() }
         get("/guide") { call.respondGuideHub() }
         get("/guide/{slug}") {
-            if (!call.respondGuidePage(call.parameters["slug"].orEmpty())) call.respond(HttpStatusCode.NotFound, "Unknown guide")
+            if (!call.respondGuidePage(call.parameters["slug"].orEmpty())) {
+                call.respondNotFoundPage("We couldn't find that guide page.")
+            }
         }
         get("/docs") { call.respondDocsIndex() }
         get("/docs/{slug}") {
-            if (!call.respondDocPage(call.parameters["slug"].orEmpty())) call.respond(HttpStatusCode.NotFound, "Unknown doc")
+            if (!call.respondDocPage(call.parameters["slug"].orEmpty())) {
+                call.respondNotFoundPage("We couldn't find that documentation page.")
+            }
         }
         get("/tools/parse") { call.respondParsePage() }
 
@@ -106,12 +113,12 @@ fun Application.configureRouting() {
         get("/banks") { call.respondBanksIndex() }
         get("/banks/country/{slug}") {
             val country = SupportedBanks.country(call.parameters["slug"].orEmpty())
-            if (country == null) call.respond(HttpStatusCode.NotFound, "Unknown country")
+            if (country == null) call.respondNotFoundPage("We couldn't find that country page.")
             else call.respondCountryPage(country)
         }
         get("/banks/{slug}") {
             val bank = SupportedBanks.bank(call.parameters["slug"].orEmpty())
-            if (bank == null) call.respond(HttpStatusCode.NotFound, "Unknown bank")
+            if (bank == null) call.respondNotFoundPage("We couldn't find that bank page.")
             else call.respondBankPage(bank)
         }
 
@@ -131,6 +138,12 @@ fun Application.configureRouting() {
             val ts = tsStr?.toLongOrNull() ?: System.currentTimeMillis()
 
             if (sender.isEmpty() || smsBody.isEmpty()) {
+                UmamiProxy.trackServerEvent(
+                    call = call,
+                    eventName = "sms_parse",
+                    urlPath = "/tools/parse",
+                    data = buildJsonObject { put("status", "validation_error") },
+                )
                 call.respondHtml(HttpStatusCode.BadRequest) {
                     body {
                         div {
@@ -143,6 +156,25 @@ fun Application.configureRouting() {
 
             val parser = registry.getParser(sender)
             val parsed = parser?.parse(smsBody, sender, ts)
+
+            // Single source of truth (server-side only): metadata only, zero SMS/PII.
+            UmamiProxy.trackServerEvent(
+                call = call,
+                eventName = "sms_parse",
+                urlPath = "/tools/parse",
+                data = buildJsonObject {
+                    if (parsed == null) {
+                        put("status", "no_match")
+                    } else {
+                        put("status", "matched")
+                        put("bank", parsed.bankName)
+                        put("tx_type", parsed.type.name)
+                        put("currency", parsed.currency)
+                        put("has_merchant", parsed.merchant != null)
+                        put("from_card", parsed.isFromCard)
+                    }
+                },
+            )
 
             call.respondHtml(HttpStatusCode.OK) { body { renderParseResult(parsed, sender, smsBody) } }
         }
@@ -157,6 +189,12 @@ fun Application.configureRouting() {
             val ts = tsStr?.toLongOrNull() ?: System.currentTimeMillis()
 
             if (rawEmail.isEmpty()) {
+                UmamiProxy.trackServerEvent(
+                    call = call,
+                    eventName = "email_parse",
+                    urlPath = "/tools/parse",
+                    data = buildJsonObject { put("status", "validation_error") },
+                )
                 call.respondHtml(HttpStatusCode.BadRequest) {
                     body {
                         div {
@@ -172,6 +210,26 @@ fun Application.configureRouting() {
                 body = rawEmail,
                 sender = sender,
                 timestamp = ts
+            )
+
+            val parsed = result.transaction
+            UmamiProxy.trackServerEvent(
+                call = call,
+                eventName = "email_parse",
+                urlPath = "/tools/parse",
+                data = buildJsonObject {
+                    if (parsed == null) {
+                        put("status", "no_match")
+                    } else {
+                        put("status", "matched")
+                        put("bank", parsed.bankName)
+                        put("tx_type", parsed.type.name)
+                        put("currency", parsed.currency)
+                        put("used_body_date_only", result.usedBodyDateOnly)
+                        put("has_merchant", parsed.merchant != null)
+                        put("from_card", parsed.isFromCard)
+                    }
+                },
             )
 
             call.respondHtml(HttpStatusCode.OK) {
