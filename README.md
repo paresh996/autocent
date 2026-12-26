@@ -11,7 +11,7 @@
 
 A free, open-source Android expense tracker that turns bank SMS and email alerts into a searchable ledger, financial planner, Beancount archives and supports automatic backups. Everything runs on your phone.
 
-> Built on <!-- UPSTREAM_BASE -->PennyWise AI v2.28.0 (`ba58d9ba8`)<!-- /UPSTREAM_BASE -->. Autocent would not exist without [PennyWise](https://github.com/sarim2000/pennywiseai-tracker) by [sarim2000](https://github.com/sarim2000) and its contributors. The bank SMS parser engine (<!-- BANKS_SUMMARY -->187 banks across 27 countries<!-- /BANKS_SUMMARY -->), core Room database, base Material 3 UI, and on-device AI setup all come from PennyWise. Autocent is an Android-only AGPL-3.0 fork with no Pro version.
+> Built on <!-- UPSTREAM_BASE -->PennyWise AI v2.29.0 (`57ae9a0bf`)<!-- /UPSTREAM_BASE -->. Autocent would not exist without [PennyWise](https://github.com/sarim2000/pennywiseai-tracker) by [sarim2000](https://github.com/sarim2000) and its contributors. The bank SMS parser engine (<!-- BANKS_SUMMARY -->187 banks across 27 countries<!-- /BANKS_SUMMARY -->), core Room database, base Material 3 UI, and on-device AI setup all come from PennyWise. Autocent is an Android-only AGPL-3.0 fork with no Pro version.
 
 ## Why I built Autocent
 

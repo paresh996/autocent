@@ -10,12 +10,19 @@ import com.pennywiseai.tracker.data.database.dao.TransactionSplitDao
 import com.pennywiseai.tracker.data.database.entity.BudgetEntity
 import com.pennywiseai.tracker.data.database.entity.BudgetGroupType
 import com.pennywiseai.tracker.data.database.entity.BudgetPeriodType
+import com.pennywiseai.tracker.data.database.entity.ProfileEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
 import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
+import com.pennywiseai.tracker.data.repository.AccountBalanceRepository
 import com.pennywiseai.tracker.data.repository.BudgetBucketInput
 import com.pennywiseai.tracker.data.repository.BudgetGroupRepository
+import com.pennywiseai.tracker.data.repository.CardRepository
 import com.pennywiseai.tracker.data.repository.CategoryRepository
+import com.pennywiseai.tracker.data.repository.ProfileRepository
+import com.pennywiseai.tracker.domain.model.BudgetAccount
 import com.pennywiseai.tracker.domain.model.BudgetCycle
+import com.pennywiseai.tracker.domain.model.BudgetScope
+import com.pennywiseai.tracker.domain.model.BudgetScopes
 import com.pennywiseai.tracker.domain.spending.BudgetRollover
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -87,6 +94,10 @@ data class BudgetGroupEditUiState(
     val savedScope: Set<Pair<String, String?>> = emptySet(),
     /** The global budget cycle start day a monthly budget without its own anchor follows. */
     val globalStartDay: Int = BudgetCycle.DEFAULT_START_DAY,
+    /** Account/profile scope (#1904): default counts everything. */
+    val scope: BudgetScope = BudgetScope(),
+    val profiles: List<ProfileEntity> = emptyList(),
+    val availableScopeAccounts: List<BudgetAccount> = emptyList(),
     val isLoading: Boolean = true,
     val isSaving: Boolean = false,
     val saveComplete: Boolean = false
@@ -123,7 +134,10 @@ class BudgetGroupEditViewModel @Inject constructor(
     private val budgetGroupRepository: BudgetGroupRepository,
     private val categoryRepository: CategoryRepository,
     private val userPreferencesRepository: UserPreferencesRepository,
-    private val transactionSplitDao: TransactionSplitDao
+    private val transactionSplitDao: TransactionSplitDao,
+    private val accountBalanceRepository: AccountBalanceRepository,
+    private val cardRepository: CardRepository,
+    private val profileRepository: ProfileRepository
 ) : ViewModel() {
 
     private val groupId: Long = savedStateHandle.get<Long>("groupId") ?: -1L
@@ -174,6 +188,11 @@ class BudgetGroupEditViewModel @Inject constructor(
                 }
             }
 
+            val profiles = profileRepository.getAllProfiles()
+            val balances = accountBalanceRepository.getAllLatestBalancesOnce()
+            val cards = cardRepository.getAllCards().first()
+            val scopes = BudgetScopes(cards = cards, balances = balances, profiles = profiles)
+
             if (groupId > 0) {
                 val groups = budgetGroupRepository.getActiveGroups().first()
                 val group = groups.find { it.budget.id == groupId }
@@ -217,6 +236,9 @@ class BudgetGroupEditViewModel @Inject constructor(
                         saved = b,
                         savedScope = group.categories.map { it.categoryName to it.matchType }.toSet(),
                         globalStartDay = userPreferencesRepository.getBudgetCycleStartDay(),
+                        scope = b.scope,
+                        profiles = profiles,
+                        availableScopeAccounts = scopes.accounts(b.scopeAccounts.orEmpty()),
                         isLoading = false
                     )
                 }
@@ -239,6 +261,8 @@ class BudgetGroupEditViewModel @Inject constructor(
                     startDate = initialStart,
                     endDate = initialEnd,
                     globalStartDay = cycleStartDay,
+                    profiles = profiles,
+                    availableScopeAccounts = scopes.accounts(emptySet()),
                     isLoading = false
                 )
             }
@@ -417,6 +441,10 @@ class BudgetGroupEditViewModel @Inject constructor(
         _uiState.value = current.copy(endDate = safe)
     }
 
+    fun updateScope(scope: BudgetScope) {
+        _uiState.value = _uiState.value.copy(scope = scope)
+    }
+
     fun save() {
         val state = _uiState.value
         if (state.name.isBlank()) return
@@ -443,7 +471,8 @@ class BudgetGroupEditViewModel @Inject constructor(
                     monthStartDay = state.monthStartDay.takeIf { state.periodType == BudgetPeriodType.MONTHLY },
                     startDate = state.startDate.takeIf { state.periodType == BudgetPeriodType.CUSTOM },
                     endDate = state.endDate.takeIf { state.periodType == BudgetPeriodType.CUSTOM },
-                    rollover = state.rolloverEnabled
+                    rollover = state.rolloverEnabled,
+                    scope = state.scope
                 )
             } else {
                 budgetGroupRepository.createGroup(
@@ -458,7 +487,8 @@ class BudgetGroupEditViewModel @Inject constructor(
                     monthStartDay = state.monthStartDay.takeIf { state.periodType == BudgetPeriodType.MONTHLY },
                     startDate = state.startDate.takeIf { state.periodType == BudgetPeriodType.CUSTOM },
                     endDate = state.endDate.takeIf { state.periodType == BudgetPeriodType.CUSTOM },
-                    rollover = state.rolloverEnabled
+                    rollover = state.rolloverEnabled,
+                    scope = state.scope
                 )
             }
 

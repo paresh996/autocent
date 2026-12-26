@@ -259,7 +259,43 @@ object BrandIcons {
         "pickme" to R.drawable.ic_brand_pickme,
         "glomark" to R.drawable.ic_brand_glomark,
         "keells" to R.drawable.ic_brand_keells,
+        // Egypt and MENA: payments, telecoms, shops and subscriptions (#1897)
+        "instamart" to R.drawable.ic_brand_swiggy,
+        "instapay" to R.drawable.ic_brand_instapay,
+        "orange" to R.drawable.ic_brand_orange,
+        "orange - home" to R.drawable.ic_brand_orange,
+        "orange egypt" to R.drawable.ic_brand_orange,
+        "orange cash" to R.drawable.ic_brand_orange,
+        "we-mobile" to R.drawable.ic_brand_we,
+        "we-fv" to R.drawable.ic_brand_we,
+        "we-fbb" to R.drawable.ic_brand_we,
+        "telecom egypt" to R.drawable.ic_brand_we,
+        "etisalat" to R.drawable.ic_brand_etisalat,
+        "mbc" to R.drawable.ic_brand_mbc_shahid,
+        "shahid" to R.drawable.ic_brand_mbc_shahid,
+        "starzplay" to R.drawable.ic_brand_starzplay,
+        "viu" to R.drawable.ic_brand_viu,
+        "vuclip" to R.drawable.ic_brand_viu,
+        "vuclipm" to R.drawable.ic_brand_viu,
+        "yango play" to R.drawable.ic_brand_yango_play,
+        "yango pl" to R.drawable.ic_brand_yango_play,
+        "carrefour" to R.drawable.ic_brand_carrefour,
+        "noon" to R.drawable.ic_brand_noon,
+        "noon.com" to R.drawable.ic_brand_noon,
+        "axa" to R.drawable.ic_brand_axa,
+        // Subscriptions and apps (#1897)
+        "google one" to R.drawable.ic_brand_google_one,
+        "google google o" to R.drawable.ic_brand_google_one,
+        "microsoft store" to R.drawable.ic_brand_microsoft_store,
+        "claude" to R.drawable.ic_brand_claude,
+        "claude.ai" to R.drawable.ic_brand_claude,
+        "google claude" to R.drawable.ic_brand_claude,
+        "anthropic" to R.drawable.ic_brand_claude,
+        "perplexity" to R.drawable.ic_brand_perplexity,
+        "perplex" to R.drawable.ic_brand_perplexity,
     )
+
+    private val wholeNameKeys = setOf("orange", "noon", "shahid", "claude")
     
     fun getIconResource(merchantName: String): Int? {
         val normalized = merchantName.lowercase()
@@ -277,7 +313,13 @@ object BrandIcons {
         // logos, e.g. "Slice Credit" hit "lic" (inside s-LIC-e) and "South Indian
         // Bank" hit "indian bank". (#350, #355)
         return brandMappings.entries
-            .filter { (key, _) -> key != "cred" && normalized.containsWord(key) }
+            .filter { (key, _) ->
+                when (key) {
+                    "cred" -> false
+                    in wholeNameKeys -> normalized.trim() == key
+                    else -> normalized.containsWord(key)
+                }
+            }
             .maxByOrNull { (key, _) -> key.length }
             ?.value
     }

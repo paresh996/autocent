@@ -57,4 +57,8 @@ interface UnrecognizedSmsDao {
 
     @Query("SELECT * FROM unrecognized_sms WHERE sender = :sender AND sms_body = :smsBody LIMIT 1")
     suspend fun findBySenderAndBody(sender: String, smsBody: String): UnrecognizedSmsEntity?
+
+    /** Card payment receipts kept hidden for bill matching (#1911). */
+    @Query("SELECT * FROM unrecognized_sms WHERE received_at >= :since ORDER BY received_at ASC")
+    suspend fun getPaymentMessagesSince(since: LocalDateTime): List<UnrecognizedSmsEntity>
 }

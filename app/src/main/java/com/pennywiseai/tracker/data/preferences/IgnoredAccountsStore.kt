@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.data.database.entity.CardEntity
+import com.pennywiseai.tracker.data.database.entity.CardType
 import com.pennywiseai.tracker.widget.WidgetRefresher
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.channels.awaitClose
@@ -103,6 +104,20 @@ class IgnoredAccountsStore @Inject constructor(
                 val cardKey = keyFor(card.bankName, card.cardLast4)
                 if (cardKey in accountKeys && cardKey !in ignored) null else cardKey
             }
+        }
+
+        /**
+         * Each linked debit card's key to the key of the account it draws on, whose spending its
+         * rows are (#1921). A debit card corrected to credit keeps its link, so only DEBIT counts.
+         */
+        fun linkedCardAccounts(cards: List<CardEntity>, balances: List<AccountBalanceEntity>): Map<String, String> {
+            val accountKeys = balances.map { keyFor(it.bankName, it.accountLast4) }.toSet()
+            return cards.mapNotNull { card ->
+                if (card.cardType != CardType.DEBIT) return@mapNotNull null
+                val account = card.accountLast4?.let { keyFor(card.bankName, it) } ?: return@mapNotNull null
+                val cardKey = keyFor(card.bankName, card.cardLast4)
+                if (account in accountKeys) cardKey to account else null
+            }.toMap()
         }
     }
 }

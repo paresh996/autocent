@@ -38,6 +38,8 @@
     <string name="goal_edit_already_saved">Already saved</string>
     <string name="goal_edit_already_saved_hint">Optional. Money you\'ve set aside already.</string>
     <string name="goal_edit_color">Color</string>
+    <string name="goal_edit_profile">Profile</string>
+    <string name="goal_edit_profile_all">All profiles</string>
     <string name="goal_edit_helper">Save %1$s a month to make it</string>
     <string name="goal_edit_error_name">Give the goal a name</string>
     <string name="goal_edit_error_target">Enter a target amount above zero</string>

@@ -122,6 +122,7 @@ import com.pennywiseai.tracker.data.database.entity.LoanDirection
 import com.pennywiseai.tracker.data.database.entity.LoanEntity
 import com.pennywiseai.tracker.data.database.entity.ProfileEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
+import com.pennywiseai.tracker.data.database.entity.isCardBill
 import com.pennywiseai.tracker.data.database.entity.TransactionGroupEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
 import com.pennywiseai.tracker.ui.LocalNavAnimatedVisibilityScope
@@ -1424,6 +1425,58 @@ private fun TransactionReceipt(
                     }
                 }
             )
+
+            // ── Card bill budget toggle (#1911) ── shown only for matched credit card bill payments.
+            if (transaction.isCardBill) {
+                val paidCard = transaction.paysCard.orEmpty()
+                val cardBank = paidCard.substringBeforeLast('_', missingDelimiterValue = "")
+                val cardLast4 = paidCard.substringAfterLast('_', missingDelimiterValue = paidCard)
+                val cardLabel = com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity.accountLabel(cardBank, cardLast4)
+                Spacer(modifier = Modifier.height(Spacing.sm))
+                Surface(
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(MaterialTheme.shapes.large)
+                        .clickable {
+                            if (isIncomeMasked) onUnlockIncome()
+                            else viewModel.setCountsCardBill(!transaction.countsCardBill)
+                        }
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = Spacing.md, vertical = Spacing.sm),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.txn_detail_card_bill_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Text(
+                                text = stringResource(
+                                    if (transaction.countsCardBill) R.string.txn_detail_card_bill_counted
+                                    else R.string.txn_detail_card_bill_left_out,
+                                    cardLabel
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = transaction.countsCardBill,
+                            onCheckedChange = { checked ->
+                                if (isIncomeMasked) onUnlockIncome()
+                                else viewModel.setCountsCardBill(checked)
+                            }
+                        )
+                    }
+                }
+            }
         }
 
         towardGoals()

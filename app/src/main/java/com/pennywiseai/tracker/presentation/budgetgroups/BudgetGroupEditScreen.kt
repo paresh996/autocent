@@ -376,6 +376,102 @@ fun BudgetGroupEditScreen(
                 }
             }
 
+            // Scope Section (#1904)
+            item {
+                SectionHeaderV2(title = stringResource(R.string.budget_scope_title))
+                Spacer(modifier = Modifier.height(Spacing.xs))
+                PennyWiseCardV2(modifier = Modifier.fillMaxWidth()) {
+                    val scope = uiState.scope
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                        @OptIn(ExperimentalLayoutApi::class)
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+                        ) {
+                            FilterChip(
+                                selected = !scope.isLimited,
+                                onClick = { viewModel.updateScope(com.pennywiseai.tracker.domain.model.BudgetScope()) },
+                                label = { Text(stringResource(R.string.budget_scope_all)) }
+                            )
+                            if (uiState.profiles.isNotEmpty()) {
+                                FilterChip(
+                                    selected = scope.profileId != null,
+                                    onClick = {
+                                        viewModel.updateScope(
+                                            com.pennywiseai.tracker.domain.model.BudgetScope(
+                                                profileId = scope.profileId ?: uiState.profiles.first().id
+                                            )
+                                        )
+                                    },
+                                    label = { Text(stringResource(R.string.budget_scope_profile)) }
+                                )
+                            }
+                            FilterChip(
+                                selected = scope.accountKeys != null,
+                                onClick = {
+                                    viewModel.updateScope(
+                                        com.pennywiseai.tracker.domain.model.BudgetScope(
+                                            accountKeys = scope.accountKeys ?: emptySet()
+                                        )
+                                    )
+                                },
+                                label = { Text(stringResource(R.string.budget_scope_accounts)) }
+                            )
+                        }
+
+                        if (scope.profileId != null) {
+                            @OptIn(ExperimentalLayoutApi::class)
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                                verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+                            ) {
+                                uiState.profiles.forEach { profile ->
+                                    FilterChip(
+                                        selected = scope.profileId == profile.id,
+                                        onClick = {
+                                            viewModel.updateScope(
+                                                com.pennywiseai.tracker.domain.model.BudgetScope(profileId = profile.id)
+                                            )
+                                        },
+                                        label = { Text(profile.name) }
+                                    )
+                                }
+                            }
+                        }
+
+                        if (scope.accountKeys != null) {
+                            if (uiState.availableScopeAccounts.isEmpty()) {
+                                Text(
+                                    text = stringResource(R.string.budget_scope_no_accounts),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            } else {
+                                @OptIn(ExperimentalLayoutApi::class)
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                                    verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+                                ) {
+                                    uiState.availableScopeAccounts.forEach { acct ->
+                                        val selected = acct.key in scope.accountKeys
+                                        FilterChip(
+                                            selected = selected,
+                                            onClick = {
+                                                val next = if (selected) scope.accountKeys - acct.key else scope.accountKeys + acct.key
+                                                viewModel.updateScope(
+                                                    com.pennywiseai.tracker.domain.model.BudgetScope(accountKeys = next)
+                                                )
+                                            },
+                                            label = { Text(acct.label) }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             // Categories Section
             item {
                 SectionHeaderV2(title = stringResource(R.string.budget_edit_category_limits))

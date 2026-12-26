@@ -2,9 +2,9 @@
   "schema_version": 1,
   "upstream_repo": "https://github.com/sarim2000/pennywiseai-tracker",
   "upstream_site": "https://pennywise.zynth.dev",
-  "last_checked_commit": "ba58d9ba8",
-  "last_checked_version": "2.28.0",
-  "last_updated": "2026-12-22",
+  "last_checked_commit": "57ae9a0bf",
+  "last_checked_version": "2.29.0",
+  "last_updated": "2026-12-26",
   "note": "Deterministic catalog of features Autocent originally built (or maintains independently) that upstream PennyWise now offers officially or has announced. Update this JSON during upstream syncs — both the website (/why-autocent) and app docs read from it without requiring AI rewriting.",
   "overlapping_features": [
     {
@@ -60,6 +60,15 @@
       "upstream_url": "https://github.com/sarim2000/pennywiseai-tracker/pull/1828",
       "since_upstream_version": "2.28.0",
       "summary": "Notifications 3 days and 1 day before an unpaid credit card bill is due. Synced into Autocent."
+    },
+    {
+      "id": "rule_exclude_analytics",
+      "name": "Rule action to ignore/exclude transactions",
+      "status": "available",
+      "upstream_ref": "#1919",
+      "upstream_url": "https://github.com/sarim2000/pennywiseai-tracker/pull/1919",
+      "since_upstream_version": "2.29.0",
+      "summary": "Automatic rules can mark matching transactions as excluded from analytics (Ignore transaction in Autocent). Autocent already supported this rule action; widget refresh on batch apply was synced."
     }
   ]
 }

@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,6 +29,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -223,6 +225,30 @@ fun GoalEditScreen(
             SectionHeaderV2(title = stringResource(R.string.goal_edit_color), topSpacing = Spacing.none)
             PennyWiseCardV2(modifier = Modifier.fillMaxWidth()) {
                 ColorSwatchRow(selected = form.color, onSelect = { c -> viewModel.update { it.copy(color = c) } })
+            }
+
+            if (state.profiles.isNotEmpty()) {
+                SectionHeaderV2(title = stringResource(R.string.goal_edit_profile), topSpacing = Spacing.none)
+                PennyWiseCardV2(modifier = Modifier.fillMaxWidth()) {
+                    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+                    ) {
+                        FilterChip(
+                            selected = form.profileId == null,
+                            onClick = { viewModel.update { it.copy(profileId = null) } },
+                            label = { Text(stringResource(R.string.goal_edit_profile_all)) }
+                        )
+                        state.profiles.forEach { profile ->
+                            FilterChip(
+                                selected = form.profileId == profile.id,
+                                onClick = { viewModel.update { it.copy(profileId = profile.id) } },
+                                label = { Text(profile.name) }
+                            )
+                        }
+                    }
+                }
             }
         }
     }

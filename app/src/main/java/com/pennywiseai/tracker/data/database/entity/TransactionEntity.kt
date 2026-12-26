@@ -4,6 +4,7 @@ import androidx.room3.ColumnInfo
 import androidx.room3.Entity
 import androidx.room3.Index
 import androidx.room3.PrimaryKey
+import com.pennywiseai.tracker.data.mapper.BuiltinCategoryNames
 import java.math.BigDecimal
 import java.time.LocalDateTime
 import kotlinx.serialization.Contextual
@@ -179,8 +180,34 @@ data class TransactionEntity(
 
     // Whether daily 9 AM reminders fire from 3 days before [reimbursableDueAt] until settled/removed.
     @ColumnInfo(name = "reimbursable_remind", defaultValue = "0")
-    val reimbursableRemind: Boolean = false
+    val reimbursableRemind: Boolean = false,
+
+    // #1888: on a bank debit that paid a card's bill, that card's "bank_last4" key, matched
+    // from the card's own "payment received" SMS (CardBillMatcher). Its purchases are spending
+    // already, so a budget for all spending leaves this row out. Null: not known to pay one.
+    @ColumnInfo(name = "pays_card", defaultValue = "NULL")
+    val paysCard: String? = null,
+
+    // The user asked for this card bill to count in budgets anyway.
+    @ColumnInfo(name = "counts_card_bill", defaultValue = "0")
+    val countsCardBill: Boolean = false
 )
+
+/**
+ * A bank debit known to pay a card's bill, unless the user has since retyped it or filed it as something else.
+ * A transfer into a loan account ([TransactionEntity.countsAsSpending]) reads as an expense in totals, but was retyped.
+ */
+val TransactionEntity.isCardBill: Boolean
+    get() = paysCard != null && transactionType == TransactionType.EXPENSE && !countsAsSpending && isFiledAsCardBill
+
+/** Whether the row sits where a card's bill lands by itself, or in a card category of the user's own. */
+val TransactionEntity.isFiledAsCardBill: Boolean
+    get() = CARD_CATEGORY.containsMatchIn(category) || BILL_CATEGORIES.any { BuiltinCategoryNames.current(it) == category }
+
+private val CARD_CATEGORY = Regex("""\bcards?\b""", RegexOption.IGNORE_CASE)
+
+/** CRED, a UPI id and most banks' wordings are "Others". */
+private val BILL_CATEGORIES = listOf("Credit Card Payment", "Banking", "Others")
 
 @Serializable
 enum class BudgetImpactType {

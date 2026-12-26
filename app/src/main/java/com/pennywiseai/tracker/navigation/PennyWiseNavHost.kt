@@ -6,6 +6,7 @@ import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -14,14 +15,20 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.layout.layout
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.DEFAULT_ARGS_KEY
 import androidx.lifecycle.HasDefaultViewModelProviderFactory
@@ -79,6 +86,30 @@ fun rememberEntryDecorators(): List<NavEntryDecorator<NavKey>> = listOf(
     rememberSaveableStateHolderNavEntryDecorator(),
     rememberViewModelStoreNavEntryDecorator()
 )
+
+/**
+ * A closed screen stays above the one it uncovers until every animation has settled, long after it
+ * has faded out, and took the taps meant for that screen. [isOpen] tells it from the screen under a
+ * back swipe, which leaves too but keeps its touches: a cancelled swipe brings it back. (#1917)
+ */
+fun ((NavKey) -> NavEntry<NavKey>).letTouchesThroughOnceClosed(isOpen: (NavKey) -> Boolean): (NavKey) -> NavEntry<NavKey> = { key ->
+    val entry = this(key)
+    NavEntry(navEntry = entry) { k: NavKey ->
+        val leaving = LocalNavAnimatedContentScope.current.transition.targetState == EnterExitState.PostExit
+        Box(Modifier.letTouchesThrough(leaving && !isOpen(k)), propagateMinConstraints = true) { entry.Content() }
+    }
+}
+
+private fun Modifier.letTouchesThrough(enabled: Boolean): Modifier {
+    val away = if (enabled) OUT_OF_REACH_PX else 0
+    return drawWithContent { translate(left = -away.toFloat()) { this@drawWithContent.drawContent() } }
+        .layout { measurable, constraints ->
+            val placeable = measurable.measure(constraints)
+            layout(placeable.width, placeable.height) { placeable.place(away, 0) }
+        }
+}
+
+private const val OUT_OF_REACH_PX = 20_000
 
 /**
  * Hands each key's properties to its entry's ViewModels as SavedStateHandle
@@ -158,7 +189,9 @@ fun PennyWiseNavHost(
     CompositionLocalProvider(LocalSharedTransitionScope provides this@SharedTransitionLayout) {
     NavDisplay(
         backStack = backStack,
-        modifier = modifier.background(MaterialTheme.colorScheme.background),
+        modifier = modifier
+            .background(MaterialTheme.colorScheme.background)
+            .dropSecondTapAfterClose { backStack },
         entryDecorators = rememberEntryDecorators(),
         transitionSpec = enterSlide,
         popTransitionSpec = popSlide,
@@ -336,19 +369,22 @@ fun PennyWiseNavHost(
             // Stable id for a duplicate, kept across recompositions/config changes.
             val duplicateId = rememberSaveable { java.util.UUID.randomUUID().toString() }
 
+            // The rule as first loaded, kept from then on: one changed or deleted elsewhere
+            // must not reset or blank an open form. (#1926)
+            val sourceId = createRule.ruleId ?: createRule.duplicateFromId
+            var source by remember { mutableStateOf<com.pennywiseai.tracker.domain.model.rule.TransactionRule?>(null) }
+            if (source == null) source = rules.firstOrNull { it.id == sourceId }
+            if (sourceId != null && source == null) return@entry
+
             // Edit prefills from the saved rule; duplicate prefills from the source but
             // becomes a fresh rule (new id, "(copy)" name) so saving inserts a new one.
             val prefillRule = when {
-                createRule.ruleId != null ->
-                    rules.firstOrNull { it.id == createRule.ruleId }
-                createRule.duplicateFromId != null ->
-                    rules.firstOrNull { it.id == createRule.duplicateFromId }?.let { source ->
-                        source.copy(
-                            id = duplicateId,
-                            name = "${source.name} (copy)",
-                            isSystemTemplate = false
-                        )
-                    }
+                createRule.ruleId != null -> source
+                createRule.duplicateFromId != null -> source?.copy(
+                    id = duplicateId,
+                    name = "${source!!.name} (copy)",
+                    isSystemTemplate = false
+                )
                 else -> null
             }
             val accounts by rulesViewModel.accounts.collectAsStateWithLifecycle()

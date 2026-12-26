@@ -34,4 +34,5 @@
     <string name="duplicate_accounts_message">Differences in bank SMS formats or earlier parsing may have created duplicate accounts with three and four digits. If %1$s and %2$s are the same account, merge them? Transactions will move to the four-digit account, its balance history will be kept, and future SMS will use it automatically.</string>
     <string name="duplicate_accounts_merge">Merge and remember</string>
     <string name="duplicate_accounts_keep">Keep separate</string>
+    <string name="add_already_recorded">Same amount already added from your bank\'s message: %1$s. Save only if this is another payment.</string>
 </resources>

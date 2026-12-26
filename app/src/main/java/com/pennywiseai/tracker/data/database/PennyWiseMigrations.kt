@@ -793,6 +793,32 @@ object PennyWiseMigrations {
     }
 
     /**
+     * Consolidated upstream v2.29.0 schema additions (upstream 81 -> 84):
+     * - #1904: budgets.scope_profile_id, budgets.scope_accounts (account/profile-scoped budgets)
+     * - #1911: transactions.pays_card, transactions.counts_card_bill (card bill dedup in budgets)
+     * - #1916: goals.profile_id (profile-scoped goals)
+     */
+    val MIGRATION_79_80 = object : Migration(79, 80) {
+        override suspend fun migrate(db: SQLiteConnection) {
+            if (!db.hasColumn("budgets", "scope_profile_id")) {
+                db.execSQL("ALTER TABLE budgets ADD COLUMN scope_profile_id INTEGER DEFAULT NULL")
+            }
+            if (!db.hasColumn("budgets", "scope_accounts")) {
+                db.execSQL("ALTER TABLE budgets ADD COLUMN scope_accounts TEXT DEFAULT NULL")
+            }
+            if (!db.hasColumn("transactions", "pays_card")) {
+                db.execSQL("ALTER TABLE transactions ADD COLUMN pays_card TEXT DEFAULT NULL")
+            }
+            if (!db.hasColumn("transactions", "counts_card_bill")) {
+                db.execSQL("ALTER TABLE transactions ADD COLUMN counts_card_bill INTEGER NOT NULL DEFAULT 0")
+            }
+            if (!db.hasColumn("goals", "profile_id")) {
+                db.execSQL("ALTER TABLE goals ADD COLUMN profile_id INTEGER DEFAULT NULL")
+            }
+        }
+    }
+
+    /**
      * Single source of truth for the migration list. Both the Hilt-built
      * database (DatabaseModule.providePennyWiseDatabase) and the
      * BroadcastReceiver fallback path (PennyWiseDatabase.getInstance) reference this.
@@ -833,6 +859,7 @@ object PennyWiseMigrations {
         MIGRATION_76_77,
         MIGRATION_77_78,
         MIGRATION_78_79,
+        MIGRATION_79_80,
     )
 }
 

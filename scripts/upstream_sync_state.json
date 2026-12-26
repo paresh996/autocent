@@ -1,10 +1,10 @@
 {
   "upstream_remote": "upstream",
   "upstream_branch": "upstream/main",
-  "base_commit": "ba58d9ba82c029af16706b2a2b2fb0b8320e9198",
-  "upstream_version": "2.28.0",
-  "upstream_version_code": 112,
-  "base_description": "Merged upstream commits through #1809 on top of fork v77",
-  "fork_schema_version": 77,
-  "last_updated": "2026-12-21T23:28:02+05:30"
+  "base_commit": "57ae9a0bfe4b9b35c1553d51c0e201b90a3f075c",
+  "upstream_version": "2.29.0",
+  "upstream_version_code": 113,
+  "base_description": "Synced upstream commits ba58d9ba8..57ae9a0bf (v2.29.0 / code 113) on top of fork v79 -> v80",
+  "fork_schema_version": 80,
+  "last_updated": "2026-12-26T21:56:53+05:30"
 }

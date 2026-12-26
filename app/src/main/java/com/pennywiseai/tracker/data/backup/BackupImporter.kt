@@ -365,7 +365,8 @@ class BackupImporter @Inject constructor(
                     database.exchangeRateDao().insertExchangeRate(rate)
                 }
                 backup.database.budgets.insertEachCounting({ skippedRows++ }) { budget ->
-                    database.budgetDao().insertBudget(budget)
+                    // Only through the map: an id the backup has no profile for may be another profile's here (#1904).
+                    database.budgetDao().insertBudget(budget.withScope(budget.scope.remapped { profileIdMap[it] }))
                 }
                 backup.database.budgetCategories.insertEachCounting({ skippedRows++ }) { category ->
                     database.budgetDao().insertBudgetCategory(category)
@@ -408,7 +409,12 @@ class BackupImporter @Inject constructor(
                 // before their contributions (FK). A link to a transaction that
                 // didn't restore is cleared, keeping the money on the goal.
                 backup.database.goals.insertEachCounting({ skippedRows++ }) { goal ->
-                    database.goalDao().insertGoal(goal.copy(uid = goal.uid.ifBlank { java.util.UUID.randomUUID().toString() }))
+                    database.goalDao().insertGoal(
+                        goal.copy(
+                            uid = goal.uid.ifBlank { java.util.UUID.randomUUID().toString() },
+                            profileId = goal.profileId?.let { profileIdMap[it] }
+                        )
+                    )
                 }
                 backup.database.goalContributions.insertEachCounting({ skippedRows++ }) { c ->
                     database.goalDao().insertContribution(
@@ -705,7 +711,7 @@ class BackupImporter @Inject constructor(
                         database.exchangeRateDao().insertExchangeRate(rate)
                     }
                 }
-                importBudgetsWithMerge(backup.database.budgets, backup.database.budgetCategories) { skippedRows++ }
+                importBudgetsWithMerge(backup.database.budgets, backup.database.budgetCategories, { profileIdMap[it] }) { skippedRows++ }
                 
                 // Get existing split keys to avoid duplicates on repeat MERGE
                 // A split is unique by (transaction_id, category, amount)
@@ -1047,7 +1053,12 @@ class BackupImporter @Inject constructor(
     /**
      * Import budgets and budget categories with merge semantics - skip if exists locally
      */
-    private suspend fun importBudgetsWithMerge(budgets: List<BudgetEntity>, budgetCategories: List<BudgetCategoryEntity>, onSkip: () -> Unit) {
+    private suspend fun importBudgetsWithMerge(
+        budgets: List<BudgetEntity>,
+        budgetCategories: List<BudgetCategoryEntity>,
+        resolveProfileId: (Long?) -> Long?,
+        onSkip: () -> Unit
+    ) {
         val existingBudgetNames = database.budgetDao().getAllBudgets().first().map { it.name }.toSet()
 
         budgets.insertEachCounting(onSkip) { budget ->
@@ -1056,7 +1067,9 @@ class BackupImporter @Inject constructor(
             if (!existingBudgetNames.contains(budget.name)) database.withTransaction {
                 // Use the return value from insertBudget to get the new ID directly
                 // instead of querying (which would miss inactive budgets)
-                val newBudgetId = database.budgetDao().insertBudget(budget.copy(id = 0))
+                val newBudgetId = database.budgetDao().insertBudget(
+                    budget.withScope(budget.scope.remapped(resolveProfileId)).copy(id = 0)
+                )
 
                 // Import categories for this budget using the returned ID
                 budgetCategories.filter { it.budgetId == budget.id }.forEach { category ->

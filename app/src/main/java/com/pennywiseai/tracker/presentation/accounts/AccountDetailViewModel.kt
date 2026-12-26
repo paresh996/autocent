@@ -9,8 +9,10 @@ import com.pennywiseai.tracker.data.currency.CurrencyConversionService
 import com.pennywiseai.tracker.data.currency.CurrencyConversionService.TransactionData
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
+import com.pennywiseai.tracker.data.preferences.IgnoredAccountsStore
 import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
 import com.pennywiseai.tracker.data.repository.AccountBalanceRepository
+import com.pennywiseai.tracker.data.repository.CardRepository
 import com.pennywiseai.tracker.data.repository.TransactionRepository
 import com.pennywiseai.tracker.domain.spending.CardBillStatus
 import com.pennywiseai.tracker.domain.spending.CardBills
@@ -32,6 +34,7 @@ class AccountDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val transactionRepository: TransactionRepository,
     private val accountBalanceRepository: AccountBalanceRepository,
+    private val cardRepository: CardRepository,
     private val currencyConversionService: CurrencyConversionService,
     private val userPreferencesRepository: UserPreferencesRepository,
     private val cardBillsLoader: CardBillsLoader,
@@ -102,11 +105,30 @@ class AccountDetailViewModel @Inject constructor(
         ) }
     }
     
+    /** The account's rows and its linked debit cards' own (#1921). */
+    private fun accountTransactions(): Flow<List<TransactionEntity>> = combine(
+        cardRepository.getAllCards(),
+        accountBalanceRepository.getAllLatestBalances(),
+        IgnoredAccountsStore.Companion::linkedCardAccounts,
+    ).map { cardAccounts ->
+        val key = IgnoredAccountsStore.keyFor(bankName, accountLast4)
+        cardAccounts.filterValues { it == key }.keys.map { it.substringAfterLast('_') }.toSet()
+    }.distinctUntilChanged().flatMapLatest { cards ->
+        val own = transactionRepository.getTransactionsByAccount(bankName, accountLast4)
+        cards.fold(own) { rows, card ->
+            rows.combine(transactionRepository.getTransactionsByAccount(bankName, card)) { all, cardRows ->
+                (all + cardRows.filter { it.bankName == bankName && it.accountNumber == card })
+                    .distinctBy { it.id }
+                    .sortedByDescending { it.dateTime }
+            }
+        }
+    }
+
     private fun observeTransactions() {
         viewModelScope.launch {
             combine(
                 selectedDateRange,
-                transactionRepository.getTransactionsByAccount(bankName, accountLast4),
+                accountTransactions(),
                 userPreferencesRepository.unifiedCurrencyMode,
                 userPreferencesRepository.displayCurrency,
                 // Include the balance flow so editing the account's currency (which writes

@@ -106,6 +106,9 @@
     <string name="txn_detail_loan_borrowed_from">Borrowed from %1$s</string>
     <string name="txn_detail_receipt_full_screen">Receipt full screen</string>
     <string name="txn_detail_close">Close</string>
+    <string name="txn_detail_card_bill_title">Count this card bill in budgets</string>
+    <string name="txn_detail_card_bill_left_out">Paid %1$s. Left out where its purchases already count</string>
+    <string name="txn_detail_card_bill_counted">Paid %1$s. Counted on top of its purchases</string>
     <string name="txn_detail_exclude_analytics_title">Ignore transaction</string>
     <string name="txn_detail_exclude_analytics_subtitle">Kept in history for audit and view-only, not counted anywhere</string>
     <string name="txn_detail_label_date_time">Date &amp; Time</string>

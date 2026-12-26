@@ -198,6 +198,11 @@
     <!-- %1$s = start date, %2$s = end date, %3$s = reset rule (e.g. "Resets every Monday") -->
     <string name="budget_edit_window_caption">%1$s – %2$s · %3$s</string>
     <string name="budget_edit_category_limits">Category Limits (optional)</string>
+    <string name="budget_scope_title">Count spending from</string>
+    <string name="budget_scope_all">All accounts</string>
+    <string name="budget_scope_profile">One profile</string>
+    <string name="budget_scope_accounts">Selected accounts</string>
+    <string name="budget_scope_no_accounts">No accounts found yet</string>
     <string name="budget_edit_no_categories">No categories added. This budget will track all expenses.</string>
     <string name="budget_edit_unallocated">Unallocated: %1$s</string>
     <string name="budget_edit_over_allocated">Category limits exceed budget by %1$s</string>

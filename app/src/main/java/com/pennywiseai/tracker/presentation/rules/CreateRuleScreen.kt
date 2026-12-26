@@ -26,6 +26,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSerializable
+import kotlinx.serialization.builtins.ListSerializer
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import com.pennywiseai.tracker.ui.icons.CategoryMapping
@@ -184,33 +187,40 @@ fun CreateRuleScreen(
     allTags: List<String> = emptyList(),
     onGetCurrentLocation: (() -> Pair<Double, Double>?)? = null
 ) {
-    var ruleName by remember(existingRule) { mutableStateOf(existingRule?.name ?: "") }
-    var description by remember(existingRule) { mutableStateOf(existingRule?.description ?: "") }
+    // Saved, not just remembered: a theme switch or rotation recreates the activity mid-edit. (#1926)
+    var ruleName by rememberSaveable(existingRule) { mutableStateOf(existingRule?.name ?: "") }
+    var description by rememberSaveable(existingRule) { mutableStateOf(existingRule?.description ?: "") }
 
     // Initialize conditions list from existing rule or use single default condition
-    var conditions by remember(existingRule) {
-        mutableStateOf(existingRule?.conditions?.toMutableList() ?: mutableListOf(
+    val openedConditions = remember(existingRule) {
+        existingRule?.conditions?.toList() ?: listOf(
             RuleCondition(
                 field = TransactionField.AMOUNT,
                 operator = ConditionOperator.LESS_THAN,
                 value = ""
             )
-        ))
-    }
-
-    // Initialize actions list from existing rule or use a single default action
-    var actions by remember(existingRule) {
-        mutableStateOf(
-            existingRule?.actions?.takeIf { it.isNotEmpty() }
-                ?: listOf(
-                    RuleAction(
-                        field = TransactionField.CATEGORY,
-                        actionType = ActionType.SET,
-                        value = ""
-                    )
-                )
         )
     }
+    var conditions by rememberSerializable(
+        existingRule,
+        stateSerializer = ListSerializer(RuleCondition.serializer())
+    ) { mutableStateOf<List<RuleCondition>>(openedConditions) }
+
+    // Initialize actions list from existing rule or use a single default action
+    val openedActions = remember(existingRule) {
+        existingRule?.actions?.takeIf { it.isNotEmpty() }
+            ?: listOf(
+                RuleAction(
+                    field = TransactionField.CATEGORY,
+                    actionType = ActionType.SET,
+                    value = ""
+                )
+            )
+    }
+    var actions by rememberSerializable(
+        existingRule,
+        stateSerializer = ListSerializer(RuleAction.serializer())
+    ) { mutableStateOf<List<RuleAction>>(openedActions) }
 
     // Holds a pending switch-to-BLOCK while we confirm discarding the other actions.
     var pendingBlockAction by remember { mutableStateOf<RuleAction?>(null) }

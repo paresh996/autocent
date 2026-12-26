@@ -761,6 +761,39 @@ open class TransactionRepository @Inject constructor(
     ): List<TransactionEntity> =
         transactionDao.getTransactionByAmountAndDate(amount, dateStart, dateEnd)
 
+    /**
+     * A transaction a bank SMS, email, or notification recorded on [day] that one of [amount]
+     * entered by hand may repeat (#1914). Skips imported statements and linked duplicates.
+     */
+    suspend fun recordedFromMessage(
+        amount: BigDecimal,
+        currency: String,
+        type: TransactionType,
+        day: java.time.LocalDate
+    ): TransactionEntity? {
+        if (demoModeManager?.isDemoActive == true && demoDataStore != null) {
+            return demoDataStore.transactions.value.filter {
+                !it.isDeleted &&
+                    it.duplicateOfId == null &&
+                    it.dateTime.toLocalDate() == day &&
+                    it.amount.compareTo(amount) == 0 &&
+                    it.currency == currency &&
+                    it.smsBody != null &&
+                    (type == TransactionType.TRANSFER ||
+                        it.transactionType == TransactionType.TRANSFER ||
+                        (it.transactionType == TransactionType.INCOME) == (type == TransactionType.INCOME))
+            }.maxByOrNull { it.dateTime }
+        }
+        return getTransactionByAmountAndDate(amount, day.atStartOfDay(), day.atTime(java.time.LocalTime.MAX)).filter {
+            it.duplicateOfId == null &&
+                it.smsBody != null &&
+                it.currency == currency &&
+                (type == TransactionType.TRANSFER ||
+                    it.transactionType == TransactionType.TRANSFER ||
+                    (it.transactionType == TransactionType.INCOME) == (type == TransactionType.INCOME))
+        }.maxByOrNull { it.dateTime }
+    }
+
     /** Duplicate id → the id of the row that stays. */
     suspend fun findGPayDuplicatesForCleanup(): Map<Long, Long> {
         val candidates = transactionDao.findPotentialDuplicatesByReference()
@@ -887,6 +920,16 @@ open class TransactionRepository @Inject constructor(
             return 1
         }
         return transactionDao.setExcludedFromAnalytics(transactionId, excluded, LocalDateTime.now())
+    }
+
+    /** Toggles whether a matched credit card bill payment is counted in all-spending budgets (#1911). */
+    suspend fun setCountsCardBill(transactionId: Long, counts: Boolean) {
+        if (demoModeManager?.isDemoActive == true && demoDataStore != null) {
+            val tx = demoDataStore.getTransactionById(transactionId) ?: return
+            demoDataStore.updateTransaction(tx.copy(countsCardBill = counts, updatedAt = LocalDateTime.now()))
+            return
+        }
+        transactionDao.setCountsCardBill(transactionId, counts, LocalDateTime.now())
     }
 
     /** See [TransactionDao.getMovableMerchantRowIds]. */

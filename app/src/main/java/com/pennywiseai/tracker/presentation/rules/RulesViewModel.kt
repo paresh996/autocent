@@ -380,6 +380,9 @@ class RulesViewModel @Inject constructor(
                     )
                 }
                 _batchApplyResult.value = result
+                if (result.totalUpdated > 0) {
+                    com.pennywiseai.tracker.widget.WidgetRefresher.refreshTransactionWidgets(context)
+                }
             } catch (e: Exception) {
                 e.printStackTrace()
                 _batchApplyResult.value = BatchApplyResult(
@@ -407,6 +410,9 @@ class RulesViewModel @Inject constructor(
                     }
                 )
                 _batchApplyResult.value = result
+                if (result.totalUpdated > 0) {
+                    com.pennywiseai.tracker.widget.WidgetRefresher.refreshTransactionWidgets(context)
+                }
             } catch (e: Exception) {
                 e.printStackTrace()
                 _batchApplyResult.value = BatchApplyResult(

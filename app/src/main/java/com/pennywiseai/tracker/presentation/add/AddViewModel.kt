@@ -176,6 +176,23 @@ class AddViewModel @Inject constructor(
     private val _transactionUiState = MutableStateFlow(TransactionUiState())
     val transactionUiState: StateFlow<TransactionUiState> = _transactionUiState.asStateFlow()
 
+    /** Existing bank-message transaction matching the current manual draft (#1914). */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val alreadyRecorded: StateFlow<com.pennywiseai.tracker.data.database.entity.TransactionEntity?> = _transactionUiState
+        .map { state ->
+            val parsed = AmountInput.value(
+                state.amount,
+                com.pennywiseai.tracker.utils.CurrencyFormatter.fractionDigits(state.currency)
+            )?.takeIf { it.signum() > 0 }
+            Triple(parsed, state.currency, state.transactionType to state.date.toLocalDate())
+        }
+        .distinctUntilChanged()
+        .mapLatest { (amount, currency, typeAndDay) ->
+            if (amount == null) null
+            else transactionRepository.recordedFromMessage(amount, currency, typeAndDay.first, typeAndDay.second)
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
     /** Merchant name suggestions filtered by what is currently typed. */
     val merchantSuggestions: StateFlow<List<String>> = combine(
         transactionRepository.getAllMerchants(),

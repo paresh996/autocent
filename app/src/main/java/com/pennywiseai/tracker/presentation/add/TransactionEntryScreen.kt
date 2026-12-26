@@ -111,6 +111,7 @@ fun TransactionEntryScreen(
     val isIncomeHiddenByDefault by viewModel.isIncomeHiddenByDefault.collectAsStateWithLifecycle(false)
     val pendingLoan by viewModel.pendingLoan.collectAsStateWithLifecycle()
     val pendingReimbursable by viewModel.pendingReimbursable.collectAsStateWithLifecycle()
+    val alreadyRecorded by viewModel.alreadyRecorded.collectAsStateWithLifecycle()
     val distinctLoanPeople by viewModel.distinctLoanPeople.collectAsStateWithLifecycle()
     val pendingSplits by viewModel.pendingSplits.collectAsStateWithLifecycle()
 
@@ -1046,26 +1047,36 @@ fun TransactionEntryScreen(
                         ),
                     contentAlignment = Alignment.BottomCenter
                 ) {
-                    Button(
-                        onClick = { viewModel.saveTransaction(onSuccess = onNavigateBack) },
-                        enabled = uiState.isValid && !uiState.isLoading && !uiState.checkingReceipt,
-                        modifier = Modifier
-                            .padding(top = Spacing.lg)
-                            .navigationBarsPadding()
-                            .padding(horizontal = Dimensions.Padding.content)
-                            .fillMaxWidth()
-                            .height(56.dp),
-                        shapes = ButtonDefaults.shapes()
-                    ) {
-                        if (uiState.isLoading) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(Dimensions.Icon.small),
-                                strokeWidth = 2.dp
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        alreadyRecorded?.let { recorded ->
+                            AlreadyRecordedNote(
+                                transaction = recorded,
+                                modifier = Modifier
+                                    .padding(horizontal = Dimensions.Padding.content)
+                                    .padding(top = Spacing.sm)
                             )
-                        } else {
-                            Icon(Icons.Default.Done, contentDescription = null)
-                            Spacer(Modifier.width(Spacing.sm))
-                            Text(stringResource(R.string.add_save), style = MaterialTheme.typography.titleMedium)
+                        }
+                        Button(
+                            onClick = { viewModel.saveTransaction(onSuccess = onNavigateBack) },
+                            enabled = uiState.isValid && !uiState.isLoading && !uiState.checkingReceipt,
+                            modifier = Modifier
+                                .padding(top = if (alreadyRecorded != null) Spacing.xs else Spacing.lg)
+                                .navigationBarsPadding()
+                                .padding(horizontal = Dimensions.Padding.content)
+                                .fillMaxWidth()
+                                .height(56.dp),
+                            shapes = ButtonDefaults.shapes()
+                        ) {
+                            if (uiState.isLoading) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(Dimensions.Icon.small),
+                                    strokeWidth = 2.dp
+                                )
+                            } else {
+                                Icon(Icons.Default.Done, contentDescription = null)
+                                Spacer(Modifier.width(Spacing.sm))
+                                Text(stringResource(R.string.add_save), style = MaterialTheme.typography.titleMedium)
+                            }
                         }
                     }
                 }

@@ -63,6 +63,7 @@ class SmsBroadcastReceiver : BroadcastReceiver() {
         fun detectBalanceDiscrepancy(): com.pennywiseai.tracker.domain.usecase.DetectBalanceDiscrepancyUseCase
         fun trackRepeatChargeUseCase(): TrackRepeatChargeUseCase
         fun learnedSendersStore(): LearnedSendersStore
+        fun cardBillMatcher(): com.pennywiseai.tracker.data.manager.CardBillMatcher
         fun ignoredAccountsStore(): IgnoredAccountsStore
         fun unrecognizedSmsRepository(): UnrecognizedSmsRepository
         fun userPreferencesRepository(): com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
@@ -607,9 +608,9 @@ class SmsBroadcastReceiver : BroadcastReceiver() {
                 )
             )
             // Taught shapes (#279) + automatic adding after 3 confirmations (#1650)
+            val fromSmsApp = fromTrackedApp && sender == android.provider.Telephony.Sms.getDefaultSmsPackage(context)
             booker.read(sender, body, receivedAt)?.let { taught ->
                 if (booker.isIgnored(taught)) return
-                val fromSmsApp = fromTrackedApp && sender == android.provider.Telephony.Sms.getDefaultSmsPackage(context)
                 (if (fromSmsApp) null else booker.autoAdd(sender, body, receivedAt))?.let { added ->
                     val id = added.transactionId
                     if (added.success && id != null) {
@@ -622,14 +623,21 @@ class SmsBroadcastReceiver : BroadcastReceiver() {
                 showSuggestionNotification(context, Suggestion(sms.copy(id = id), taught, null, taught = true))
                 return
             }
-            if (booker.formatChanged(sender, body, receivedAt)) {
+            if ((!fromTrackedApp || fromSmsApp) && booker.formatChanged(sender, body, receivedAt)) {
                 entryPoint.unrecognizedSmsRepository().insertOrRevive(row(receivedAt))
                 return
             }
             // A parser that turned this SMS down (an OTP, a promo) knows the sender better than we do.
             val isLearned = learned.isLearned(sender)
             if (!fromTrackedApp && (!isLearned || BankParserFactory.getParsers(sender).isNotEmpty())) return
-            val transaction = GenericTransactionExtractor.extract(sender, body)?.transaction ?: return
+            val transaction = GenericTransactionExtractor.extract(sender, body)?.transaction
+            if (transaction == null) {
+                // Keep unreadable money notifications from tracked apps so they can be taught (#1913).
+                if (fromTrackedApp && !fromSmsApp && com.pennywiseai.parser.core.MessageTemplates.looksLikeMoney(sender, body)) {
+                    entryPoint.unrecognizedSmsRepository().insertOrRevive(row())
+                }
+                return
+            }
             val learnedAccount = learned.accountFor(sender)
             LearnedSendersStore.accountToUse(learnedAccount, transaction.accountLast4, transaction.currency)?.let {
                 if (entryPoint.ignoredAccountsStore().isIgnored(it.bankName, it.accountLast4)) return
@@ -637,7 +645,19 @@ class SmsBroadcastReceiver : BroadcastReceiver() {
             val sms = row()
             // Already offered (the same SMS delivered twice): -1, no second alert.
             val id = entryPoint.unrecognizedSmsRepository().insertOrRevive(sms).takeIf { it > 0 } ?: return
-            if (isLearned) showSuggestionNotification(context, Suggestion(sms.copy(id = id), transaction, learnedAccount))
+            // Alert from the first payment for tracked apps, unless its SMS already booked it (#1913).
+            val alert = if (fromTrackedApp && !fromSmsApp) !alreadyBooked(entryPoint.transactionRepository(), transaction, sms.receivedAt) else isLearned
+            if (alert) showSuggestionNotification(context, Suggestion(sms.copy(id = id), transaction, learnedAccount))
+        }
+
+        /** Same amount, currency, and direction within two minutes, deleted since or not (#1913). */
+        internal suspend fun alreadyBooked(
+            transactions: TransactionRepository,
+            tx: com.pennywiseai.parser.core.ParsedTransaction,
+            at: java.time.LocalDateTime
+        ): Boolean = transactions.getTransactionByAmountAndDateIncludingDeleted(tx.amount, at.minusMinutes(2), at.plusMinutes(2)).any {
+            it.currency == tx.currency &&
+                (it.transactionType == TransactionType.INCOME) == (tx.type == com.pennywiseai.parser.core.TransactionType.INCOME)
         }
 
         private fun showSuggestionNotification(context: Context, suggestion: Suggestion) {
@@ -792,6 +812,27 @@ class SmsBroadcastReceiver : BroadcastReceiver() {
             announceSaved(context, result.transactionId, result.priceChange, body, timestamp)
         } catch (e: Exception) {
             Log.e(TAG, "Error processing SMS", e)
+        } finally {
+            // Last, so a message the user taught is offered before its receipt is filed away (#1911).
+            matchCardBill(context, sender, body)
+        }
+    }
+
+    /** A card's "payment received" SMS marks the debit that paid its bill (#1911). */
+    private suspend fun matchCardBill(context: Context, sender: String, body: String) {
+        try {
+            val entryPoint = EntryPointAccessors.fromApplication(
+                context.applicationContext,
+                SmsBroadcastReceiverEntryPoint::class.java
+            )
+            if (entryPoint.cardBillMatcher().keep(sender, body, java.time.LocalDateTime.now()) &&
+                entryPoint.cardBillMatcher().matchRecent() > 0
+            ) {
+                com.pennywiseai.tracker.widget.WidgetRefresher.refreshTransactionWidgets(context)
+            }
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            Log.e(TAG, "Card bill matching failed", e)
         }
     }
 

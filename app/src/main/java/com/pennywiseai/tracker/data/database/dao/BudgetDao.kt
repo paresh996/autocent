@@ -110,6 +110,30 @@ interface BudgetDao {
     @Query("DELETE FROM budgets")
     suspend fun deleteAllBudgets()
 
+    @Query("UPDATE budgets SET rollover_since = :since WHERE rollover_enabled = 1 AND scope_profile_id IN (:profileIds)")
+    suspend fun restartProfileRollover(profileIds: Set<Long>, since: LocalDate)
+
+    @Query("SELECT * FROM budgets WHERE scope_accounts IS NOT NULL")
+    suspend fun getAccountLimitedBudgets(): List<BudgetEntity>
+
+    /**
+     * Budgets limited to account [old] count [new] instead after rename/merge/delete (#1904).
+     */
+    @Transaction
+    suspend fun replaceScopeAccount(old: String, new: Set<String>, mergedInto: String?) {
+        getAccountLimitedBudgets().forEach { budget ->
+            val keys = budget.scopeAccounts.orEmpty()
+            val restart = mergedInto != null && budget.rolloverEnabled && (old in keys) != (mergedInto in keys)
+            if (old !in keys && !restart) return@forEach
+            updateBudget(
+                budget.copy(
+                    scopeAccounts = if (old in keys) keys - old + new else keys,
+                    rolloverSince = if (restart) LocalDate.now() else budget.rolloverSince
+                )
+            )
+        }
+    }
+
     // Budget Groups queries
     @Transaction
     @Query("SELECT * FROM budgets WHERE is_active = 1 ORDER BY display_order ASC, created_at DESC")

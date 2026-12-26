@@ -2561,6 +2561,16 @@ class TransactionDetailViewModel @Inject constructor(
         }
     }
 
+    /** Toggles whether a matched credit card bill payment is counted in all-spending budgets (#1911). */
+    fun setCountsCardBill(counts: Boolean) {
+        val txn = _transaction.value ?: return
+        viewModelScope.launch {
+            transactionRepository.setCountsCardBill(txn.id, counts)
+            _transaction.value = txn.copy(countsCardBill = counts)
+            com.pennywiseai.tracker.widget.WidgetRefresher.refreshTransactionWidgets(context)
+        }
+    }
+
     /** Saves or updates reimbursable tracking metadata (allowed on frozen transactions). */
     fun saveReimbursable(amount: BigDecimal, dueAt: LocalDateTime, remind: Boolean) {
         val txn = _transaction.value ?: return

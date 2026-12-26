@@ -19,6 +19,10 @@ import com.pennywiseai.tracker.data.database.entity.TransactionWithSplits
 import com.pennywiseai.tracker.data.database.entity.expandWithChildren
 import com.pennywiseai.tracker.data.database.entity.parentNameOf
 import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
+import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
+import com.pennywiseai.tracker.data.database.entity.isCardBill
+import com.pennywiseai.tracker.data.preferences.IgnoredAccountsStore
+import com.pennywiseai.tracker.domain.model.BudgetScope
 import com.pennywiseai.tracker.domain.model.BudgetCycle
 import com.pennywiseai.tracker.domain.spending.BudgetRollover
 import com.pennywiseai.tracker.utils.forTotals
@@ -150,7 +154,9 @@ class BudgetGroupRepository @Inject constructor(
         startDate: LocalDate? = null,
         endDate: LocalDate? = null,
         // Weekly / monthly spending limits only; ignored for anything else.
-        rollover: Boolean = false
+        rollover: Boolean = false,
+        // Account or profile limit (#1904); default counts everything.
+        scope: BudgetScope = BudgetScope()
     ): Long {
         val resolvedDisplayOrder = if (displayOrder < 0) budgetDao.getMaxDisplayOrder() + 1 else displayOrder
         val totalAmount = limitAmount ?: buckets.fold(BigDecimal.ZERO) { acc, b -> acc + b.amount }
@@ -188,7 +194,9 @@ class BudgetGroupRepository @Inject constructor(
             displayOrder = resolvedDisplayOrder,
             createdAt = LocalDateTime.now(),
             updatedAt = LocalDateTime.now(),
-            rolloverEnabled = rollover && BudgetRollover.isAvailable(groupType, periodType)
+            rolloverEnabled = rollover && BudgetRollover.isAvailable(groupType, periodType),
+            scopeProfileId = scope.profileId,
+            scopeAccounts = scope.accountKeys
         ).let { it.copy(rolloverSince = BudgetRollover.sinceAfterEdit(null, it, now)) }
 
         val budgetId = budgetDao.insertBudget(budget)
@@ -223,7 +231,9 @@ class BudgetGroupRepository @Inject constructor(
         startDate: LocalDate? = null,
         endDate: LocalDate? = null,
         // Null keeps the budget's setting; off wherever rollover isn't available.
-        rollover: Boolean? = null
+        rollover: Boolean? = null,
+        // Null keeps the budget's stored scope (#1904).
+        scope: BudgetScope? = null
     ) {
         val existing = budgetDao.getBudgetById(budgetId) ?: return
         val totalAmount = limitAmount ?: buckets.fold(BigDecimal.ZERO) { acc, b -> acc + b.amount }
@@ -269,7 +279,9 @@ class BudgetGroupRepository @Inject constructor(
             monthStartDay = newMonth,
             includeAllCategories = buckets.isEmpty(),
             updatedAt = LocalDateTime.now(),
-            rolloverEnabled = (rollover ?: existing.rolloverEnabled) && BudgetRollover.isAvailable(groupType, effectivePeriod)
+            rolloverEnabled = (rollover ?: existing.rolloverEnabled) && BudgetRollover.isAvailable(groupType, effectivePeriod),
+            scopeProfileId = if (scope != null) scope.profileId else existing.scopeProfileId,
+            scopeAccounts = if (scope != null) scope.accountKeys else existing.scopeAccounts
         )
         // New categories or type buckets: last period's spending isn't what this one counts.
         val sameScope = budgetDao.getCategoriesForBudgetList(budgetId).map { it.categoryName to it.matchType }.toSet() ==
@@ -596,7 +608,7 @@ class BudgetGroupRepository @Inject constructor(
                                 val effectiveEnd = if (capDate.isBefore(w.end)) capDate else w.end
                                 allTxs.filter { tx ->
                                     val d = tx.transaction.dateTime.toLocalDate()
-                                    !d.isBefore(w.start) && !d.isAfter(effectiveEnd)
+                                    !d.isBefore(w.start) && !d.isAfter(effectiveEnd) && tx.transaction.countedBy(group)
                                 }
                             }
                         val previous = if (budget.periodType == BudgetPeriodType.WEEKLY) {
@@ -788,7 +800,7 @@ class BudgetGroupRepository @Inject constructor(
                         
                         val txs = unionTxs.filter { tx ->
                             val d = tx.transaction.dateTime.toLocalDate()
-                            !d.isBefore(w.start) && !d.isAfter(effectiveEnd)
+                            !d.isBefore(w.start) && !d.isAfter(effectiveEnd) && tx.transaction.countedBy(group)
                         }
                         
                         windowed.add(WindowSpending(budgetId = group.budget.id, window = w, transactions = txs))
@@ -962,7 +974,14 @@ class BudgetGroupRepository @Inject constructor(
         previous: List<TransactionWithSplits>?,
         parentOf: Map<String, String>,
         convert: (suspend (fromCurrency: String, amount: BigDecimal) -> BigDecimal?)? = null
-    ): BudgetCarry = budgetCarry(group, previous?.countedIn(currency, convert), currency, currency, parentOf, convert.orAsIs())
+    ): BudgetCarry = budgetCarry(
+        group,
+        previous?.countedIn(currency, convert)?.filter { it.transaction.countedBy(group) },
+        currency,
+        currency,
+        parentOf,
+        convert.orAsIs()
+    )
 
     /**
      * Budget History's transactions in [window]: every currency in unified mode
@@ -972,12 +991,13 @@ class BudgetGroupRepository @Inject constructor(
         window: BudgetWindow,
         end: LocalDate,
         currency: String,
-        convert: (suspend (fromCurrency: String, amount: BigDecimal) -> BigDecimal?)?
-    ): List<TransactionWithSplits> = if (convert != null) {
+        convert: (suspend (fromCurrency: String, amount: BigDecimal) -> BigDecimal?)?,
+        group: BudgetWithCategories? = null
+    ): List<TransactionWithSplits> = (if (convert != null) {
         transactionSplitDao.getTransactionsWithSplitsAllCurrencies(window.start.atStartOfDay(), end.atTime(23, 59, 59))
     } else {
         transactionSplitDao.getTransactionsWithSplitsFiltered(window.start.atStartOfDay(), end.atTime(23, 59, 59), currency)
-    }.first().forTotals()
+    }).first().forTotals().let { txs -> if (group != null) txs.filter { it.transaction.countedBy(group) } else txs }
 
     private fun List<TransactionWithSplits>.countedIn(
         currency: String,
@@ -1028,7 +1048,7 @@ class BudgetGroupRepository @Inject constructor(
             // "View breakdown" bottom sheet. A rollover budget counts as its
             // card and its carry do (every currency in unified mode).
             val spent = getBudgetWindowFilteredSpend(
-                group, historyTransactions(w, effectiveEnd, currency, convert), parentOf, convert.orAsIs()
+                group, historyTransactions(w, effectiveEnd, currency, convert, group), parentOf, convert.orAsIs()
             )
             PastWindowSpending(
                 window = w,
@@ -1057,7 +1077,7 @@ class BudgetGroupRepository @Inject constructor(
         val parentOf = parentOf()
         val groups = budgetDao.getActiveBudgetsWithCategories().first()
         val group = groups.firstOrNull { it.budget.id == budget.id } ?: BudgetWithCategories(budget = budget, categories = emptyList())
-        val txs = historyTransactions(window, window.end, currency, convert)
+        val txs = historyTransactions(window, window.end, currency, convert, group)
         val converter = convert.orAsIs()
         val aggParentOf = if (budget.rolloverEnabled) group.lineParents(parentOf) else parentOf
         val (categoryAmounts, categoryLimitBoosts, typeAmounts) = aggregateBudgetCategorySpending(
@@ -1435,6 +1455,27 @@ data class CategoryAggregation(
     val skippedCategories: Set<String> = emptySet(),
     val skippedTypes: Set<String> = emptySet()
 )
+
+private fun TransactionEntity.countedBy(group: BudgetWithCategories): Boolean {
+    val budget = group.budget
+    if (budget.includeAllCategories && isCardBill && !countsCardBill) return false
+    val profileIdLimit = budget.scopeProfileId
+    if (profileIdLimit != null && (profileId ?: com.pennywiseai.tracker.data.database.entity.ProfileEntity.PERSONAL_ID) != profileIdLimit) {
+        return false
+    }
+    val accountKeys = budget.scopeAccounts
+    if (accountKeys != null) {
+        val (bank, acct) = if (countsAsSpending && fromBankName != null && fromAccount != null) {
+            fromBankName to fromAccount
+        } else {
+            bankName to accountNumber
+        }
+        if (bank.isNullOrBlank() || !IgnoredAccountsStore.isIgnored(accountKeys, bank, acct)) {
+            return false
+        }
+    }
+    return true
+}
 
 /**
  * Internal 4-tuple used by [BudgetGroupRepository.createGroup] / [updateGroup]
