@@ -13,6 +13,14 @@ FAQ (`FAQScreen.kt` + strings), and `pennywise-web` (landing page features for
 significant additions, help guide, and web FAQ) — and **ask the user for
 screenshots** to populate slots for new screen-based features.
 
+**Upstream sync rule (always apply):** Whenever the user asks to check, pull,
+or sync commits from upstream (`sarim2000/pennywiseai-tracker`), **automatically**
+follow **[docs/UPSTREAM_SYNC_GUIDE.md](docs/UPSTREAM_SYNC_GUIDE.md)** and use
+`scripts/upstream_sync.py`. Stay read-only first: fetch upstream, run `status` /
+`inspect`, present a structured triage report (safe bug fixes, conflicts/overlaps,
+new features, DB schema bumps, UI/fork invariants), and **discuss decisions with
+the user before making any branch or file changes**. Never run a plain `git pull`.
+
 This file exists so agents that follow the `AGENTS.md` convention find the
 guide. It is intentionally a thin pointer and a *real file* (not a symlink), so
 it resolves the same on every checkout mode — Windows without symlink support,

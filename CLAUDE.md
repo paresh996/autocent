@@ -19,6 +19,16 @@ upstream merges stay clean; new exports use `.autocent`.
   `app/build.gradle.kts` reads them into `BuildConfig.UPSTREAM_BASE_VERSION` /
   `UPSTREAM_BASE_COMMIT` (shown on **About**), and `advance-base` updates the
   `<!-- UPSTREAM_BASE -->...<!-- /UPSTREAM_BASE -->` marker in `README.md`.
+- **Default upstream-sync rule (always apply):** Whenever the user asks to
+  check, pull, or sync commits from upstream (`sarim2000/pennywiseai-tracker`),
+  **automatically** follow [docs/UPSTREAM_SYNC_GUIDE.md](docs/UPSTREAM_SYNC_GUIDE.md)
+  and use `scripts/upstream_sync.py` without needing to be reminded. Stay in
+  read-only discussion mode first: fetch upstream, inspect the full delta
+  (`status` / `inspect`), present a structured triage report covering
+  `parser-core`, DB schema changes, safe bug fixes, conflicts/overlaps with
+  fork-owned features, new features, and fork invariants, and **ask decision
+  questions / align with the user before making any branch or file changes**.
+  Never run a plain `git pull`.
 - **Supported banks auto-generation rule:** Never hand-edit the
   `<!-- SUPPORTED_BANKS:START -->...<!-- SUPPORTED_BANKS:END -->` block (inside
   `<details>`) or `<!-- BANKS_SUMMARY -->` marker in `README.md`. Run
