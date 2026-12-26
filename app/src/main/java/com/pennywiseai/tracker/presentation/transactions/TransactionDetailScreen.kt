@@ -187,6 +187,7 @@ fun TransactionDetailScreen(
     onNavigateToGoal: (Long) -> Unit = {},
     onCreateGoal: () -> Unit = {},
     onNavigateToTransaction: (Long) -> Unit = {},
+    onNavigateToFreezePeriod: (Long?) -> Unit = {},
     openReimbursable: Boolean = false,
     viewModel: TransactionDetailViewModel = hiltViewModel(),
     goalsViewModel: TransactionGoalsViewModel = hiltViewModel(),
@@ -288,6 +289,9 @@ fun TransactionDetailScreen(
         }
     }
     
+    var resumeEpoch by remember { mutableIntStateOf(0) }
+    var promptedForEpoch by remember { mutableIntStateOf(-1) }
+
     // Load immediately on composition start so data is ready during transition
     LaunchedEffect(transactionId) {
         viewModel.loadTransaction(transactionId)
@@ -297,6 +301,7 @@ fun TransactionDetailScreen(
     // deleted from the Loan screen — are reflected when returning here (#444).
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         viewModel.loadTransaction(transactionId)
+        resumeEpoch++
     }
     
     val context = LocalContext.current
@@ -420,24 +425,36 @@ fun TransactionDetailScreen(
                                         val isInc = txn.transactionType == TransactionType.INCOME
                                         if (isExp || isInc) {
                                             val hasLinks = (linkedSummary?.linkCount ?: 0) > 0
-                                            val linkText = if (hasLinks) {
-                                                if (isExp) stringResource(R.string.txn_link_sheet_title_refunds) else stringResource(R.string.txn_link_sheet_title_expenses)
-                                            } else {
-                                                if (isExp) stringResource(R.string.txn_link_menu_refund) else stringResource(R.string.txn_link_menu_expense)
+                                            if (!hasLinks) {
+                                                val linkText = if (isExp) stringResource(R.string.txn_link_menu_refund) else stringResource(R.string.txn_link_menu_expense)
+                                                DropdownMenuItem(
+                                                    text = { Text(linkText) },
+                                                    leadingIcon = {
+                                                        Icon(Icons.Default.Link, contentDescription = null)
+                                                    },
+                                                    onClick = {
+                                                        showActionsMenu = false
+                                                        if (isTxnMasked) {
+                                                            onUnlock()
+                                                        } else {
+                                                            viewModel.openPickerSheet()
+                                                        }
+                                                    }
+                                                )
                                             }
+                                        }
+                                        if (txn.loanId == null && txn.lentSharesTotal == null) {
                                             DropdownMenuItem(
-                                                text = { Text(linkText) },
+                                                text = { Text(stringResource(R.string.txn_detail_mark_as_loan)) },
                                                 leadingIcon = {
-                                                    Icon(Icons.Default.Link, contentDescription = null)
+                                                    Icon(Icons.Default.SwapHoriz, contentDescription = null)
                                                 },
                                                 onClick = {
                                                     showActionsMenu = false
                                                     if (isTxnMasked) {
                                                         onUnlock()
-                                                    } else if (hasLinks) {
-                                                        viewModel.openLinkSheet()
                                                     } else {
-                                                        viewModel.openPickerSheet()
+                                                        viewModel.showMarkAsLoanSheet()
                                                     }
                                                 }
                                             )
@@ -565,6 +582,57 @@ fun TransactionDetailScreen(
     ) { paddingValues ->
         val displayTransaction = if (isEditMode) editableTransaction else transaction
         displayTransaction?.let { txn ->
+            val lockSettingOn = isIncomeHiddenByDefault || AmountPrivacy.lockSensitiveDataEnabled
+            val isSensitiveTxn = txn.transactionType == TransactionType.INCOME ||
+                txn.transactionType == TransactionType.INVESTMENT
+            val requiresUnlock = isSensitiveTxn && AmountPrivacy.shouldMaskIncome(lockSettingOn)
+
+            LaunchedEffect(requiresUnlock, resumeEpoch, txn.id) {
+                if (requiresUnlock && promptedForEpoch != resumeEpoch) {
+                    promptedForEpoch = resumeEpoch
+                    val act = context.findFragmentActivity()
+                    if (act != null) {
+                        viewModel.unlockIncome(
+                            activity = act,
+                            onError = { onNavigateBack() }
+                        )
+                    }
+                }
+            }
+
+            if (requiresUnlock) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(Spacing.md)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Lock,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(48.dp)
+                        )
+                        Button(
+                            onClick = {
+                                context.findFragmentActivity()?.let { act ->
+                                    viewModel.unlockIncome(
+                                        activity = act,
+                                        onError = { onNavigateBack() }
+                                    )
+                                }
+                            },
+                            shapes = ButtonDefaults.shapes()
+                        ) {
+                            Text(stringResource(R.string.income_privacy_prompt_title))
+                        }
+                    }
+                }
+            } else {
             TransactionDetailContent(
                 transaction = txn,
                 isEditMode = isEditMode,
@@ -603,8 +671,10 @@ fun TransactionDetailScreen(
                     reimbursableAutoFocus = txn.reimbursableAmount == null
                     showReimbursableDialog = true
                 },
+                onNavigateToFreezePeriod = onNavigateToFreezePeriod,
                 modifier = Modifier.padding(paddingValues)
             )
+            }
         }
     }
 
@@ -952,6 +1022,7 @@ private fun TransactionDetailContent(
     onSeeDuplicates: () -> Unit = {},
     onUnlockIncome: () -> Unit = {},
     onReimbursableClick: () -> Unit = {},
+    onNavigateToFreezePeriod: (Long?) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
@@ -1043,7 +1114,8 @@ private fun TransactionDetailContent(
                     duplicateCount = duplicateCount,
                     onSeeDuplicates = onSeeDuplicates,
                     onUnlockIncome = onUnlockIncome,
-                    onReimbursableClick = onReimbursableClick
+                    onReimbursableClick = onReimbursableClick,
+                    onNavigateToFreezePeriod = onNavigateToFreezePeriod
                 )
             }
         }
@@ -1071,7 +1143,8 @@ private fun TransactionReceipt(
     duplicateCount: Int = 0,
     onSeeDuplicates: () -> Unit = {},
     onUnlockIncome: () -> Unit = {},
-    onReimbursableClick: () -> Unit = {}
+    onReimbursableClick: () -> Unit = {},
+    onNavigateToFreezePeriod: (Long?) -> Unit = {}
 ) {
     val isDark = isDarkTheme()
     val context = LocalContext.current
@@ -1102,7 +1175,7 @@ private fun TransactionReceipt(
     val allMerchants by viewModel.allMerchants.collectAsStateWithLifecycle(emptyList())
     val hasReceipt = receiptUri != null || transaction.receiptPath != null
     val isIncomeOrInvestment = transaction.transactionType == TransactionType.INCOME || transaction.transactionType == TransactionType.INVESTMENT
-    val isIncomeMasked = isIncomeOrInvestment && AmountPrivacy.shouldMaskIncome(isIncomeHiddenByDefault)
+    val isIncomeMasked = isIncomeOrInvestment && AmountPrivacy.shouldMaskIncome(isIncomeHiddenByDefault || AmountPrivacy.lockSensitiveDataEnabled)
 
     var showAmountEditDialog by remember { mutableStateOf(false) }
     var showMerchantEditDialog by remember { mutableStateOf(false) }
@@ -1187,41 +1260,41 @@ private fun TransactionReceipt(
         val categoryEmoji = currentCategoryEntity?.icon?.takeIf { it.isNotBlank() }
         val context = LocalContext.current
         val isFrozenByPeriod by viewModel.isFrozenByPeriod.collectAsStateWithLifecycle()
+        val freezingPeriodId by viewModel.freezingPeriodId.collectAsStateWithLifecycle()
+        var showLockedPeriodDialog by remember { mutableStateOf(false) }
 
-        if (isFrozenByPeriod) {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.tertiaryContainer
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(Spacing.md),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
-                ) {
+        if (showLockedPeriodDialog) {
+            AlertDialog(
+                onDismissRequest = { showLockedPeriodDialog = false },
+                icon = {
                     Icon(
                         imageVector = Icons.Default.Lock,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onTertiaryContainer,
-                        modifier = Modifier.size(20.dp)
+                        tint = MaterialTheme.colorScheme.primary
                     )
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.txn_detail_frozen_period_title),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onTertiaryContainer
-                        )
-                        Text(
-                            text = stringResource(R.string.txn_detail_frozen_period_subtitle),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.85f)
-                        )
+                },
+                title = { Text(stringResource(R.string.txn_detail_frozen_period_title)) },
+                text = { Text(stringResource(R.string.txn_detail_frozen_period_subtitle)) },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            showLockedPeriodDialog = false
+                            onNavigateToFreezePeriod(freezingPeriodId)
+                        },
+                        shapes = ButtonDefaults.shapes()
+                    ) {
+                        Text(stringResource(R.string.txn_detail_locked_period_action))
+                    }
+                },
+                dismissButton = {
+                    TextButton(
+                        onClick = { showLockedPeriodDialog = false },
+                        shapes = ButtonDefaults.shapes()
+                    ) {
+                        Text(stringResource(android.R.string.ok))
                     }
                 }
-            }
+            )
         }
 
         if (transaction.duplicateOfId != null) {
@@ -1306,13 +1379,15 @@ private fun TransactionReceipt(
                     if (isIncomeMasked) onUnlockIncome() else showCategoryPicker = true
                 },
                 onSeeDuplicates = onSeeDuplicates,
-                onReimbursableClick = onReimbursableClick
+                onReimbursableClick = onReimbursableClick,
+                isLockedByPeriod = isFrozenByPeriod,
+                onLockedInfoClick = { showLockedPeriodDialog = true }
             )
 
             Spacer(modifier = Modifier.height(postHeroGap))
 
             linkedSummary?.let { summary ->
-                if (summary.linkCount > 0) {
+                if (!isIncomeMasked && summary.linkCount > 0) {
                     LinkedTransactionSummaryCard(
                         transaction = transaction,
                         summary = summary,

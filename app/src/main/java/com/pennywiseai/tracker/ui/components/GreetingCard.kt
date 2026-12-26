@@ -88,16 +88,14 @@ fun GreetingCard(
     }
     val monthName = today.month.getDisplayName(java.time.format.TextStyle.FULL, AppDates.locale())
     val subtitle = when {
-        daysLeft == 0 -> stringResource(R.string.greeting_last_day_of_month, monthName)
-        daysLeft <= 7 -> pluralStringResource(R.plurals.greeting_days_left_in_month, daysLeft, daysLeft, monthName)
-        else -> stringResource(
-            when (hour) {
-                in 5..11 -> R.string.greeting_good_morning
-                in 12..16 -> R.string.greeting_good_afternoon
-                in 17..21 -> R.string.greeting_good_evening
-                else -> R.string.greeting_good_night
-            }
-        )
+        daysLeft == 0 -> stringResource(R.string.greeting_last_day_of_month, monthName).trimEnd('!', '.') + "!"
+        daysLeft <= 7 -> pluralStringResource(R.plurals.greeting_days_left_in_month, daysLeft, daysLeft, monthName).trimEnd('!', '.') + "!"
+        else -> when (hour) {
+            in 5..11 -> "${stringResource(R.string.greeting_good_morning).trimEnd('!', '.')}! \u2600\uFE0F"
+            in 12..16 -> "${stringResource(R.string.greeting_good_afternoon).trimEnd('!', '.')}! \uD83C\uDF24\uFE0F"
+            in 17..21 -> "${stringResource(R.string.greeting_good_evening).trimEnd('!', '.')}! \uD83C\uDF06"
+            else -> "${stringResource(R.string.greeting_good_night).trimEnd('!', '.')}! \uD83C\uDF19"
+        }
     }
 
     val avatarBackground = if (profileBackgroundColor != 0) {

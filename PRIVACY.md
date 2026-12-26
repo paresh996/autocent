@@ -12,7 +12,7 @@ Autocent is built with privacy as the core principle. We believe your financial 
 
 - ✅ **100% Open Source & Auditable** - Every network call and storage path can be inspected in this repository
 - ✅ **No data collection** - No analytics, telemetry, or Autocent-operated accounts
-- ✅ **No tracking** - No analytics, no telemetry, no user tracking
+- ✅ **No tracking** - No analytics, no telemetry, no user tracking inside the app
 - ✅ **No ads** - No advertising networks or tracking pixels
 - ✅ **Offline Local AI** - Once downloaded, the local LLM works completely offline
 

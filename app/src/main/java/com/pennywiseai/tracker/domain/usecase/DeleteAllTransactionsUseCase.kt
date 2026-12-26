@@ -59,6 +59,7 @@ open class DeleteAllDataUseCase @Inject constructor(
                     systemName = seed.name,
                     isIncome = seed.isIncome,
                     isInvestment = seed.isInvestment,
+                    defaultTag = seed.defaultTag,
                     displayOrder = index + 1
                 )
             }

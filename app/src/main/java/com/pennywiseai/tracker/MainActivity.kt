@@ -130,7 +130,12 @@ class MainActivity : FragmentActivity() {
         // Hidden until the setting is read, in case the app is left right away.
         hideFromRecents(true)
         lifecycleScope.launch {
-            appLockRepository.isAppLockEnabled.distinctUntilChanged().collect(::hideFromRecents)
+            kotlinx.coroutines.flow.combine(
+                appLockRepository.isAppLockEnabled,
+                userPreferencesRepository.isIncomeHiddenByDefault
+            ) { appLock, hideIncome -> appLock || hideIncome }
+                .distinctUntilChanged()
+                .collect(::hideFromRecents)
         }
 
         // Launch intents (notification, share, Add shortcut/tile, widget) — not on

@@ -79,7 +79,7 @@
     <string name="ai_access_mode_review">Review &amp; Approve Proposals</string>
     <string name="ai_access_mode_review_desc">Default · AI stages proposed edits, budgets, goals, or rules for you to approve here</string>
     <string name="ai_access_mode_direct">Direct Auto-Apply</string>
-    <string name="ai_access_mode_direct_desc">AI writes directly during an active session (still respects Demo Mode and Freeze Periods)</string>
+    <string name="ai_access_mode_direct_desc">AI writes directly during an active session (still respects Demo Mode and Locked Periods)</string>
     <string name="ai_access_mode_readonly">Read-only</string>
     <string name="ai_access_mode_readonly_desc">AI apps can only query and summarize data</string>
 

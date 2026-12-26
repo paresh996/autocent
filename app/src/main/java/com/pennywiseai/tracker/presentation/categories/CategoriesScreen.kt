@@ -24,7 +24,9 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pennywiseai.shared.data.bootstrap.DefaultCategoryData
 import com.pennywiseai.tracker.data.database.entity.CategoryEntity
+import com.pennywiseai.tracker.data.database.entity.builtinKey
 import com.pennywiseai.tracker.ui.components.CategoryChip
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
 import com.pennywiseai.tracker.ui.components.cards.PennyWiseCardV2
@@ -218,7 +220,7 @@ private fun SwipeableCategoryItem(
     onDelete: () -> Unit,
     onToggleHidden: () -> Unit
 ) {
-    // Only EndToStart has an anchor, and only for non-system categories, so any dismiss is a delete.
+    // Only EndToStart has an anchor, so any dismiss is a delete.
     // Not rememberSaveable: a restored row (e.g. after Undo) must start at rest, or onDismiss re-fires.
     val threshold = SwipeToDismissBoxDefaults.positionalThreshold
     val dismissState = remember { SwipeToDismissBoxState(SwipeToDismissBoxValue.Settled, threshold) }
@@ -230,28 +232,26 @@ private fun SwipeableCategoryItem(
         state = dismissState,
         onDismiss = onDismiss,
         backgroundContent = {
-            if (!category.isSystem) {
-                val color by animateColorAsState(
-                    when (dismissState.targetValue) {
-                        SwipeToDismissBoxValue.EndToStart -> MaterialTheme.colorScheme.error
-                        else -> Color.Transparent
-                    },
-                    label = "background color"
-                )
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(color)
-                        .padding(horizontal = Dimensions.Padding.content),
-                    contentAlignment = Alignment.CenterEnd
-                ) {
-                    if (dismissState.targetValue == SwipeToDismissBoxValue.EndToStart) {
-                        Icon(
-                            imageVector = Icons.Default.Delete,
-                            contentDescription = stringResource(R.string.categories_action_delete),
-                            tint = MaterialTheme.colorScheme.onError
-                        )
-                    }
+            val color by animateColorAsState(
+                when (dismissState.targetValue) {
+                    SwipeToDismissBoxValue.EndToStart -> MaterialTheme.colorScheme.error
+                    else -> Color.Transparent
+                },
+                label = "background color"
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(color)
+                    .padding(horizontal = Dimensions.Padding.content),
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                if (dismissState.targetValue == SwipeToDismissBoxValue.EndToStart) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = stringResource(R.string.categories_action_delete),
+                        tint = MaterialTheme.colorScheme.onError
+                    )
                 }
             }
         },
@@ -263,7 +263,7 @@ private fun SwipeableCategoryItem(
             )
         },
         enableDismissFromStartToEnd = false,
-        enableDismissFromEndToStart = !category.isSystem
+        enableDismissFromEndToStart = true
     )
 }
 
@@ -294,9 +294,14 @@ private fun CategoryItem(
             )
 
             // Needs / Wants tag badge for expense categories
-            if (!category.isIncome && !category.isInvestment && category.defaultTag != null) {
+            if (!category.isIncome && !category.isInvestment) {
+                val resolvedDefaultTag = category.defaultTag?.takeIf { it.isNotBlank() }
+                    ?: DefaultCategoryData.ALL.firstOrNull {
+                        it.name.equals(category.builtinKey ?: category.name, ignoreCase = true)
+                    }?.defaultTag
+                    ?: "WANTS"
                 val isDark = isDarkTheme()
-                val isNeedsCat = category.defaultTag.equals("NEEDS", ignoreCase = true)
+                val isNeedsCat = resolvedDefaultTag.equals("NEEDS", ignoreCase = true)
                 val badgeBg = if (isNeedsCat) {
                     if (isDark) tag_needs_dark else tag_needs_light
                 } else {
@@ -313,7 +318,7 @@ private fun CategoryItem(
                     modifier = Modifier.padding(start = Spacing.xs)
                 ) {
                     Text(
-                        text = category.defaultTag,
+                        text = resolvedDefaultTag.uppercase(),
                         style = MaterialTheme.typography.labelSmall,
                         color = badgeFg,
                         modifier = Modifier.padding(
@@ -324,8 +329,7 @@ private fun CategoryItem(
                 }
             }
 
-            // Hide / unhide toggle — available for every category, including
-            // system defaults (the whole point of #736).
+            // Hide / unhide toggle — available for every category
             IconButton(onClick = onToggleHidden, shapes = IconButtonDefaults.shapes()) {
                 Icon(
                     imageVector = if (category.isHidden) Icons.Default.VisibilityOff else Icons.Default.Visibility,
@@ -337,34 +341,14 @@ private fun CategoryItem(
                 )
             }
 
-            // System badge
-            if (category.isSystem) {
-                Surface(
-                    shape = MaterialTheme.shapes.small,
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                    modifier = Modifier.padding(start = Spacing.sm)
-                ) {
-                    Text(
-                        text = stringResource(R.string.categories_system_badge),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.padding(
-                            horizontal = Spacing.sm,
-                            vertical = Spacing.xs
-                        )
-                    )
-                }
-            } else {
-                // Edit icon for non-system categories
-                Icon(
-                    Icons.Default.Edit,
-                    contentDescription = stringResource(R.string.categories_action_edit),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .size(Dimensions.Icon.medium)
-                        .padding(start = Spacing.sm)
-                )
-            }
+            // Edit icon — uniform across all categories
+            Spacer(modifier = Modifier.width(Spacing.xs))
+            Icon(
+                Icons.Default.Edit,
+                contentDescription = stringResource(R.string.categories_action_edit),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(Dimensions.Icon.inline)
+            )
         }
     }
 }

@@ -110,6 +110,7 @@ fun FAQScreen(
                     FAQItem(R.string.faq_needs_vs_wants_question, R.string.faq_needs_vs_wants_answer),
                     FAQItem(R.string.faq_linking_refunds_question, R.string.faq_linking_refunds_answer),
                     FAQItem(R.string.faq_reimbursable_question, R.string.faq_reimbursable_answer),
+                    FAQItem(R.string.faq_reimbursable_vs_loan_question, R.string.faq_reimbursable_vs_loan_answer),
                     FAQItem(R.string.faq_splits_and_exclude_question, R.string.faq_splits_and_exclude_answer)
                 )
             ),

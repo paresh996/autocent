@@ -2,21 +2,33 @@ package com.pennywiseai.tracker.data.repository
 
 import com.pennywiseai.tracker.data.database.dao.MerchantMappingDao
 import com.pennywiseai.tracker.data.database.entity.MerchantMappingEntity
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flatMapLatest
 import java.time.LocalDateTime
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
+@OptIn(ExperimentalCoroutinesApi::class)
 class MerchantMappingRepository @Inject constructor(
-    private val merchantMappingDao: MerchantMappingDao
+    private val merchantMappingDao: MerchantMappingDao,
+    private val demoModeManager: com.pennywiseai.tracker.data.demo.DemoModeManager? = null,
+    private val demoDataStore: com.pennywiseai.tracker.data.demo.DemoDataStore? = null
 ) {
-    
+
     suspend fun getCategoryForMerchant(merchantName: String): String? {
+        if (demoModeManager?.isDemoActive == true && demoDataStore != null) {
+            return demoDataStore.getMerchantMapping(merchantName)?.category
+        }
         return merchantMappingDao.getCategoryForMerchant(merchantName)
     }
-    
+
     suspend fun setMapping(merchantName: String, category: String, updatedAt: LocalDateTime = LocalDateTime.now()) {
+        if (demoModeManager?.isDemoActive == true && demoDataStore != null) {
+            demoDataStore.setMerchantMapping(merchantName, category, updatedAt)
+            return
+        }
         merchantMappingDao.insertOrUpdateMapping(
             MerchantMappingEntity(
                 merchantName = merchantName,
@@ -26,18 +38,33 @@ class MerchantMappingRepository @Inject constructor(
         )
     }
 
-    suspend fun getMapping(merchantName: String): MerchantMappingEntity? =
-        merchantMappingDao.getMapping(merchantName)
-    
+    suspend fun getMapping(merchantName: String): MerchantMappingEntity? {
+        if (demoModeManager?.isDemoActive == true && demoDataStore != null) {
+            return demoDataStore.getMerchantMapping(merchantName)
+        }
+        return merchantMappingDao.getMapping(merchantName)
+    }
+
     suspend fun removeMapping(merchantName: String) {
+        if (demoModeManager?.isDemoActive == true && demoDataStore != null) {
+            demoDataStore.removeMerchantMapping(merchantName)
+            return
+        }
         merchantMappingDao.deleteMapping(merchantName)
     }
-    
+
     fun getAllMappings(): Flow<List<MerchantMappingEntity>> {
-        return merchantMappingDao.getAllMappings()
+        val dmm = demoModeManager ?: return merchantMappingDao.getAllMappings()
+        val dds = demoDataStore ?: return merchantMappingDao.getAllMappings()
+        return dmm.isDemoModeActive.flatMapLatest { isDemo ->
+            if (isDemo) dds.merchantMappings else merchantMappingDao.getAllMappings()
+        }
     }
-    
+
     suspend fun getMappingCount(): Int {
+        if (demoModeManager?.isDemoActive == true && demoDataStore != null) {
+            return demoDataStore.merchantMappings.value.size
+        }
         return merchantMappingDao.getMappingCount()
     }
 
@@ -46,8 +73,12 @@ class MerchantMappingRepository @Inject constructor(
      * worker to pre-load the cache once per scan instead of hitting the DB once
      * per transaction. Keys match case-insensitively, like [getCategoryForMerchant].
      */
-    suspend fun getAllMappingsAsMap(): Map<String, String> =
-        merchantMappingDao.getAllMappingsList().toCategoryLookup()
+    suspend fun getAllMappingsAsMap(): Map<String, String> {
+        if (demoModeManager?.isDemoActive == true && demoDataStore != null) {
+            return demoDataStore.merchantMappings.value.toCategoryLookup()
+        }
+        return merchantMappingDao.getAllMappingsList().toCategoryLookup()
+    }
 }
 
 /**

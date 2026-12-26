@@ -26,7 +26,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import com.pennywiseai.shared.data.bootstrap.DefaultCategoryData
 import com.pennywiseai.tracker.data.database.entity.CategoryEntity
+import com.pennywiseai.tracker.data.database.entity.builtinKey
 import com.pennywiseai.tracker.ui.components.CategoryChip
 import com.pennywiseai.tracker.ui.components.ColorSwatchRow
 import com.pennywiseai.tracker.ui.components.EmojiGlyph
@@ -72,7 +74,17 @@ fun CategoryEditDialog(
             }
         )
     }
-    var defaultTag by remember { mutableStateOf(category?.defaultTag ?: "WANTS") }
+    var defaultTag by remember {
+        mutableStateOf(
+            category?.defaultTag?.takeIf { it.isNotBlank() }
+                ?: category?.let { cat ->
+                    DefaultCategoryData.ALL.firstOrNull {
+                        it.name.equals(cat.builtinKey ?: cat.name, ignoreCase = true)
+                    }?.defaultTag
+                }
+                ?: "WANTS"
+        )
+    }
     var parentId by remember { mutableStateOf(category?.parentId) }
     // Only top-level categories of the same type can be parents (one level deep).
     val parentCandidates = parentOptions.filter {
@@ -444,9 +456,9 @@ fun CategoryEditDialog(
                     }
                 }
 
-                // Discoverable delete for custom categories (the swipe-to-delete
-                // gesture stays as a shortcut). System categories never show this.
-                if (category != null && !category.isSystem && onDelete != null) {
+                // Discoverable delete button for all categories (swipe-to-delete
+                // stays as a shortcut).
+                if (category != null && onDelete != null) {
                     TextButton(
                         onClick = { showDeleteConfirm = true },
                         modifier = Modifier.fillMaxWidth(),

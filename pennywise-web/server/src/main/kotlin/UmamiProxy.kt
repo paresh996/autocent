@@ -66,7 +66,7 @@ object UmamiProxy {
             ?.trim()
             ?.takeIf { it.isNotEmpty() }
 
-    private fun mapCollectPath(key: String): String? = when (key.lowercase()) {
+    private fun resolveUpstreamPath(endpointKey: String): String? = when (endpointKey.lowercase()) {
         "event", "send" -> UmamiConfig.collectEndpoint
         "record" -> UmamiConfig.recordEndpoint
         "batch" -> "/api/batch"
@@ -91,6 +91,14 @@ object UmamiProxy {
                 proxyScript(call, UmamiConfig.recorderScriptName)
             }
 
+            // recorder.js fetches its config via GET /api/websites/{id}/recorder.
+            get("/m/api/websites/{id}/recorder") {
+                handleRecorderConfig(call)
+            }
+            get("/api/websites/{id}/recorder") {
+                handleRecorderConfig(call)
+            }
+
             // Primary proxied collection routes (targeted by data-host-url="{SITE_ORIGIN}/m").
             post("/m/api/{endpoint}") {
                 if (!isEnabled(application)) {
@@ -98,7 +106,7 @@ object UmamiProxy {
                     return@post
                 }
                 val endpointKey = call.parameters["endpoint"].orEmpty()
-                val upstreamPath = mapCollectPath(endpointKey)
+                val upstreamPath = resolveUpstreamPath(endpointKey)
                 if (upstreamPath == null) {
                     call.respond(HttpStatusCode.NotFound)
                     return@post
@@ -174,6 +182,43 @@ object UmamiProxy {
         }
     }
 
+    private suspend fun handleRecorderConfig(call: ApplicationCall) {
+        if (!isEnabled(call.application)) {
+            call.respond(HttpStatusCode.NoContent)
+            return
+        }
+        val id = call.parameters["id"].orEmpty()
+        // Strict allowlist: only proxy config for this site's configured websiteId.
+        if (id != UmamiConfig.websiteId) {
+            call.respond(HttpStatusCode.NotFound)
+            return
+        }
+        val targetUri = URI.create("${UmamiConfig.baseUrl}/api/websites/$id/recorder")
+        val userAgent = call.request.headers[HttpHeaders.UserAgent]
+        val acceptLang = call.request.headers[HttpHeaders.AcceptLanguage]
+        val upstreamResp = withContext(Dispatchers.IO) {
+            runCatching {
+                val builder = HttpRequest.newBuilder(targetUri)
+                    .timeout(Duration.ofSeconds(PROXY_TIMEOUT_SECONDS))
+                    .GET()
+                if (!userAgent.isNullOrBlank()) builder.header("User-Agent", userAgent)
+                if (!acceptLang.isNullOrBlank()) builder.header("Accept-Language", acceptLang)
+                httpClient.send(builder.build(), HttpResponse.BodyHandlers.ofByteArray())
+            }.getOrNull()
+        }
+        if (upstreamResp == null) {
+            call.respond(HttpStatusCode.BadGateway)
+            return
+        }
+        val respContentType = upstreamResp.headers().firstValue("Content-Type")
+            .orElse("application/json; charset=utf-8")
+        call.respondBytes(
+            bytes = upstreamResp.body(),
+            contentType = ContentType.parse(respContentType),
+            status = HttpStatusCode.fromValue(upstreamResp.statusCode()),
+        )
+    }
+
     private suspend fun proxyCollect(call: ApplicationCall, upstreamPath: String) {
         val bodyBytes = try {
             val raw = call.receive<ByteArray>()
@@ -204,8 +249,9 @@ object UmamiProxy {
                     .POST(HttpRequest.BodyPublishers.ofByteArray(bodyBytes))
                 if (!userAgent.isNullOrBlank()) builder.header("User-Agent", userAgent)
                 if (!acceptLang.isNullOrBlank()) builder.header("Accept-Language", acceptLang)
+                // Do NOT forward CF-Connecting-IP to a Cloudflare-proxied upstream:
+                // Cloudflare rejects client-supplied CF-Connecting-IP with HTTP 403 (error code 1000).
                 if (!clientIp.isNullOrBlank()) {
-                    builder.header("CF-Connecting-IP", clientIp)
                     builder.header("X-Forwarded-For", clientIp)
                 }
                 if (!umamiCache.isNullOrBlank()) builder.header("x-umami-cache", umamiCache)
@@ -276,8 +322,8 @@ object UmamiProxy {
                     .POST(HttpRequest.BodyPublishers.ofString(payloadJson))
                 if (!userAgent.isNullOrBlank()) builder.header("User-Agent", userAgent)
                 if (!acceptLang.isNullOrBlank()) builder.header("Accept-Language", acceptLang)
+                // Do NOT forward CF-Connecting-IP to a Cloudflare-proxied upstream (causes HTTP 403 error code 1000).
                 if (!clientIp.isNullOrBlank()) {
-                    builder.header("CF-Connecting-IP", clientIp)
                     builder.header("X-Forwarded-For", clientIp)
                 }
                 val resp = httpClient.send(builder.build(), HttpResponse.BodyHandlers.discarding())

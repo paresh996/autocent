@@ -261,6 +261,13 @@ class PennyWiseApplication : Application(), Configuration.Provider {
                 }
         }
         applicationScope.launch {
+            userPreferencesRepository.isIncomeHiddenByDefault
+                .catch { emit(true) }
+                .collectLatest { lockEnabled ->
+                    AmountPrivacy.lockSensitiveDataEnabled = lockEnabled
+                }
+        }
+        applicationScope.launch {
             userPreferencesRepository.dateFormatStyle.collectLatest { style ->
                 AppDates.dateFormatStyle = style
             }
@@ -371,6 +378,9 @@ class PennyWiseApplication : Application(), Configuration.Provider {
                 // the only activity too, but the user never left.
                 if (!activity.isChangingConfigurations) {
                     AmountPrivacy.onAppBackgrounded()
+                    if (AmountPrivacy.lockSensitiveDataEnabled) {
+                        AmountPrivacy.lockAll()
+                    }
                     appLockRepository.onAppBackgrounded()?.let { leftAt ->
                         applicationScope.launch { appLockRepository.recordLeftAt(leftAt) }
                     }

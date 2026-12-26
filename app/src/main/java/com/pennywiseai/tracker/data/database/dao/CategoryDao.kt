@@ -90,7 +90,7 @@ interface CategoryDao {
     @Update
     suspend fun updateCategory(category: CategoryEntity)
     
-    @Query("DELETE FROM categories WHERE id = :categoryId AND is_system = 0")
+    @Query("DELETE FROM categories WHERE id = :categoryId")
     suspend fun deleteCategory(categoryId: Long)
     
     @Query("SELECT COUNT(*) FROM categories")

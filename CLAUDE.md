@@ -147,7 +147,7 @@ part of the gate — don't use them to verify.
 | Area | Doc | Read when |
 |---|---|---|
 | Architecture / layers | `docs/architecture.md` | Changing layer responsibilities, DI, data flow |
-| Fork deltas & invariants | `docs/AI_DEVELOPER_GUIDE.md` | Any task touching fork features (Privacy Lock, Demo, Linking, Backup/Beancount, Tracking-Only, Automation, Freeze Periods, Schema v76) |
+| Fork deltas & invariants | `docs/AI_DEVELOPER_GUIDE.md` | Any task touching fork features (Privacy Lock, Demo, Linking, Backup/Beancount, Tracking-Only, Automation, Locked Periods, Schema v79) |
 | Upstream sync playbook | `docs/UPSTREAM_SYNC_GUIDE.md` | Pulling, cherry-picking, or inspecting upstream changes (`scripts/upstream_sync.py`) |
 | Design system | `docs/design.md` | Any UI work — colors, typography, components |
 | State management | `docs/state-management.md` | ViewModels, StateFlow, UI state |

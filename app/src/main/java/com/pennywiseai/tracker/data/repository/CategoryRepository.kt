@@ -128,9 +128,8 @@ class CategoryRepository @Inject constructor(
     }
     
     suspend fun deleteCategory(categoryId: Long): Boolean {
-        // Only delete non-system categories
         val category = categoryDao.getCategoryById(categoryId)
-        if (category != null && !category.isSystem) {
+        if (category != null) {
             categoryDao.detachChildren(categoryId)
             categoryDao.deleteCategory(categoryId)
             return true
@@ -144,8 +143,8 @@ class CategoryRepository @Inject constructor(
     
     suspend fun initializeDefaultCategories() {
         // Migrate legacy built-in "Income Tax" category (and its transaction/rule references)
-        // to "Obligations" before seeding defaults on existing installs.
-        val existingList = categoryDao.getAllCategoriesList()
+        // to "Obligations" on existing installs.
+        var existingList = categoryDao.getAllCategoriesList()
         val legacyIncomeTax = existingList.firstOrNull {
             it.isSystem && (it.systemName == "Income Tax" || it.name == "Income Tax")
         }
@@ -155,35 +154,54 @@ class CategoryRepository @Inject constructor(
                 legacyIncomeTax.copy(name = "Obligations", systemName = "Obligations"),
                 previousName = legacyIncomeTax.name
             )
+            existingList = categoryDao.getAllCategoriesList()
         }
 
-        val defaultCategories = DefaultCategoryData.ALL.map { seed ->
-            CategoryEntity(
-                name = seed.name,
-                color = seed.colorHex,
-                isSystem = true,
-                systemName = seed.name,
-                isIncome = seed.isIncome,
-                isInvestment = seed.isInvestment,
-                defaultTag = seed.defaultTag,
-                displayOrder = DefaultCategoryData.ALL.indexOf(seed) + 1
-            )
+        // Only seed defaults when the table is empty so categories the user
+        // explicitly deleted do not reappear on the next launch.
+        if (existingList.isEmpty()) {
+            val defaultCategories = DefaultCategoryData.ALL.mapIndexed { index, seed ->
+                CategoryEntity(
+                    name = seed.name,
+                    color = seed.colorHex,
+                    isSystem = true,
+                    systemName = seed.name,
+                    isIncome = seed.isIncome,
+                    isInvestment = seed.isInvestment,
+                    defaultTag = seed.defaultTag,
+                    displayOrder = index + 1
+                )
+            }
+            categoryDao.insertCategories(defaultCategories)
+            return
         }
-        categoryDao.insertCategories(defaultCategories)
 
         // Update built-in categories whose default hex changed in app updates,
-        // without touching any user-customized colors.
+        // without touching any user-customized colors, and backfill missing
+        // default tags (NEEDS/WANTS) on expense categories.
         val legacyDefaultColorUpdates = mapOf(
             "Travel" to ("#00BCD4" to "#A67600"),
             "Personal Care" to ("#D81B60" to "#FF6699"),
             "Education" to ("#673AB7" to "#00BCD4")
         )
-        categoryDao.getAllCategoriesList().forEach { existing ->
-            if (!existing.isSystem) return@forEach
+        existingList.forEach { existing ->
             val key = existing.systemName ?: existing.name
-            val (oldHex, newHex) = legacyDefaultColorUpdates[key] ?: return@forEach
-            if (existing.color.equals(oldHex, ignoreCase = true)) {
-                categoryDao.updateCategory(existing.copy(color = newHex))
+            var updated = existing
+            if (existing.isSystem) {
+                legacyDefaultColorUpdates[key]?.let { (oldHex, newHex) ->
+                    if (existing.color.equals(oldHex, ignoreCase = true)) {
+                        updated = updated.copy(color = newHex)
+                    }
+                }
+            }
+            if (!existing.isIncome && !existing.isInvestment && existing.defaultTag.isNullOrBlank()) {
+                val seedTag = DefaultCategoryData.ALL.firstOrNull {
+                    it.name.equals(key, ignoreCase = true)
+                }?.defaultTag
+                updated = updated.copy(defaultTag = seedTag ?: "WANTS")
+            }
+            if (updated != existing) {
+                categoryDao.updateCategory(updated)
             }
         }
     }

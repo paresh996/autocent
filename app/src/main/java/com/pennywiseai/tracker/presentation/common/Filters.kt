@@ -24,11 +24,12 @@ enum class TimePeriod(@StringRes val labelRes: Int) {
     CUSTOM(R.string.filter_period_custom_range);
 
     /**
-     * True for the two "month" periods, which resolve against the user's budget
-     * cycle rather than the calendar month. See [getCycleAwareDateRange].
+     * Always false: "This Month" and "Last Month" dropdown filters resolve strictly
+     * to calendar months (Day 1 through the last day of the month), independent of
+     * the salary/budget cycle day.
      */
     val followsBudgetCycle: Boolean
-        get() = this == THIS_MONTH || this == LAST_MONTH
+        get() = false
 }
 
 enum class TransactionTypeFilter(@StringRes val labelRes: Int) {

@@ -615,6 +615,8 @@
     <string name="faq_linking_refunds_answer">Open an expense or income item and tap Link refund or Link expense to offset your out-of-pocket cost. The picker shows dates on or after the transaction by default. Tap the filter chip to show older items. Any extra reimbursement counts as Reimbursement Earnings under Income.</string>
     <string name="faq_reimbursable_question">How does Mark as reimbursable work?</string>
     <string name="faq_reimbursable_answer">While adding an Expense or Credit (once an amount is entered) or on its Transaction Details card, tap + Mark as reimbursable to set the expected amount (capped at the transaction total), settlement date &amp; time (defaults to 7 days out at the transaction\'s time), and optional daily reminders at that same time starting 3 days before. Reminders continue while overdue and stop automatically once linked reimbursements settle it or you uncheck reminders. Tapping the notification or Postpone opens the editor directly.</string>
+    <string name="faq_reimbursable_vs_loan_question">What is the difference between Mark as reimbursable and Mark as loan?</string>
+    <string name="faq_reimbursable_vs_loan_answer">Mark as reimbursable is for a single expense or credit you expect to be paid back later, like an office bill, a store return, or a booking you paid for someone else. It sets a reminder and tracks the expected payback, and does not change your totals until you link the incoming refund or payout. Mark as loan tracks a running balance with a person across multiple entries, like lending cash to a friend or borrowing money over time. The loaned part is left out of your spending totals right away and appears under Loans instead. Use reimbursable for one-off expenses waiting on a refund, and use loan for ongoing personal IOUs.</string>
     <string name="faq_splits_and_exclude_question">Can I split any transaction, or hide one from stats?</string>
     <string name="faq_splits_and_exclude_answer">Yes. You can split all 5 transaction types across categories (including from the swipe quick-picker), unless a linked refund already reduced the net amount to zero. Turn on \'Ignore transaction\' to keep a row in history for audit and view-only, not counted anywhere.</string>
 
@@ -835,22 +837,22 @@
         <item quantity="other">%1$d transactions waiting for review</item>
     </plurals>
     <string name="settings_transaction_tags_review_all_caught_up">All auto-tagged transactions reviewed</string>
-    <!-- Freeze Periods -->
-    <string name="settings_group_freeze_periods">Freeze Periods</string>
-    <string name="freeze_periods_title">Freeze Periods</string>
-    <string name="freeze_periods_subtitle_none">Lock date ranges against SMS, email &amp; in-app changes</string>
+    <!-- Locked Periods -->
+    <string name="settings_group_freeze_periods">Locked Periods</string>
+    <string name="freeze_periods_title">Locked Periods</string>
+    <string name="freeze_periods_subtitle_none">Keep SMS and email scans from changing saved date ranges</string>
     <plurals name="freeze_periods_subtitle_active">
-        <item quantity="one">%d active freeze period</item>
-        <item quantity="other">%d active freeze periods</item>
+        <item quantity="one">%d active locked period</item>
+        <item quantity="other">%d active locked periods</item>
     </plurals>
     <string name="freeze_periods_back">Back</string>
-    <string name="freeze_periods_intro">Transactions inside enabled Freeze Periods cannot be inserted, edited, demoted, or deleted by SMS/email rescans or in-app actions.</string>
-    <string name="freeze_periods_add">Add Freeze Period</string>
-    <string name="freeze_periods_empty_title">No freeze periods configured</string>
-    <string name="freeze_periods_empty_body">Add a start and end date &amp; time to protect historical transactions from rescans and accidental changes.</string>
-    <string name="freeze_periods_untitled">Freeze Period</string>
-    <string name="freeze_periods_delete_title">Delete freeze period?</string>
-    <string name="freeze_periods_delete_body">Remove \"%1$s\"? Future scans and edits in its date range will no longer be blocked unless transactions are individually frozen.</string>
+    <string name="freeze_periods_intro">Automatic SMS and email scans skip transactions inside enabled Locked Periods. Manual edits and deletes always work.</string>
+    <string name="freeze_periods_add">Add Locked Period</string>
+    <string name="freeze_periods_empty_title">No locked periods yet</string>
+    <string name="freeze_periods_empty_body">Add a start and end date and time to keep automatic SMS and email scans from changing past transactions.</string>
+    <string name="freeze_periods_untitled">Locked Period</string>
+    <string name="freeze_periods_delete_title">Delete locked period?</string>
+    <string name="freeze_periods_delete_body">Remove \"%1$s\"? Automatic SMS and email scans will be able to update this date range again.</string>
     <string name="freeze_periods_delete_confirm">Delete</string>
     <string name="freeze_periods_badge_active">Active</string>
     <string name="freeze_periods_badge_paused">Paused</string>
@@ -858,26 +860,27 @@
     <string name="freeze_periods_end_value">To: %1$s</string>
     <string name="freeze_periods_action_edit">Edit</string>
     <string name="freeze_periods_action_delete_cd">Delete %1$s</string>
-    <string name="freeze_periods_editor_add_title">Add Freeze Period</string>
-    <string name="freeze_periods_editor_edit_title">Edit Freeze Period</string>
+    <string name="freeze_periods_editor_add_title">Add Locked Period</string>
+    <string name="freeze_periods_editor_edit_title">Edit Locked Period</string>
     <string name="freeze_periods_editor_label">Label (optional)</string>
     <string name="freeze_periods_editor_label_hint">e.g. Imported History</string>
     <string name="freeze_periods_editor_start">Start date &amp; time</string>
     <string name="freeze_periods_editor_end">End date &amp; time</string>
-    <string name="freeze_periods_editor_enabled">Enable this freeze period</string>
+    <string name="freeze_periods_editor_enabled">Enable this locked period</string>
     <string name="freeze_periods_editor_save">Save</string>
     <string name="freeze_periods_pick_start_time">Select start time</string>
     <string name="freeze_periods_pick_end_time">Select end time</string>
-    <string name="freeze_period_error_range">End date &amp; time must be on or after start date &amp; time.</string>
-    <string name="freeze_period_blocked_edit_msg">This transaction is frozen and cannot be modified.</string>
-    <string name="freeze_period_blocked_delete_msg">This transaction is frozen and cannot be deleted.</string>
-    <string name="freeze_period_covered_unfreeze_blocked">Protected by an active Freeze Period. Disable or adjust the Freeze Period in Settings first.</string>
-    <string name="txn_detail_freeze_title">Freeze Transaction</string>
-    <string name="txn_detail_frozen_period_title">Frozen by Freeze Period</string>
-    <string name="txn_detail_frozen_period_subtitle">Protected against edits, rescans, demotions, and deletion by an active Freeze Period.</string>
-    <string name="txn_detail_freeze_on_subtitle">Locked against edits, rescans, demotions, and deletion.</string>
-    <string name="txn_detail_freeze_off_subtitle">Protect this transaction from rescans, edits, and deletion.</string>
-    <string name="txn_detail_unfreeze_action">Unfreeze</string>
+    <string name="freeze_period_error_range">End date and time must be on or after start date and time.</string>
+    <string name="freeze_period_blocked_edit_msg">Automatic edits are blocked in this Locked Period. Manual edits are allowed.</string>
+    <string name="freeze_period_blocked_delete_msg">Automatic deletes are blocked in this Locked Period. Manual deletes are allowed.</string>
+    <string name="freeze_period_covered_unfreeze_blocked">This date range is covered by an active Locked Period. Turn it off in Settings to allow automatic scans.</string>
+    <string name="txn_detail_freeze_title">Lock Transaction</string>
+    <string name="txn_detail_frozen_period_title">Locked against auto-scans</string>
+    <string name="txn_detail_frozen_period_subtitle">SMS and email scans skip this transaction because it sits inside an active Locked Period. You can still edit or delete it manually.</string>
+    <string name="txn_detail_locked_period_action">See Locked Period</string>
+    <string name="txn_detail_freeze_on_subtitle">Automatic SMS and email scans skip this transaction.</string>
+    <string name="txn_detail_freeze_off_subtitle">Keep automatic scans from changing this transaction.</string>
+    <string name="txn_detail_unfreeze_action">Unlock</string>
     <string name="learned_categories_title">Learned categories</string>
     <string name="learned_categories_subtitle">Categories Autocent remembers from your edits</string>
     <string name="learned_categories_intro">When you change a transaction\'s category, Autocent remembers it for that merchant and uses it for new transactions. Remove one to stop that. Past transactions keep their category.</string>
@@ -894,7 +897,7 @@
     <string name="app_journey_pennywise_title">Finding PennyWise</string>
     <string name="app_journey_pennywise_body">Then I found PennyWise. It already had SMS parsing, budgets, subscriptions, loans, and a clean interface, and it was open source. I really liked the older PennyWise layout, so %1$s keeps that style instead of chasing every redesign. Upstream PennyWise has changed its UI a lot and gets frequent updates, so it is worth checking out too.</string>
     <string name="app_journey_name_title">What\'s more in %1$s?</string>
-    <string name="app_journey_name_body">On top of PennyWise, %1$s adds bank email parsing (Gmail OAuth, IMAP, Email Bridge, and ntfy wake-ups), Beancount import and export, sensitive data locks, a custom PIN, Shake Lock, duplicate grouping with SMS priority over email, Freeze Periods, Financial Brain, and scheduled backups. Refund and reimbursement links, receipt scanning, account reordering, loan EMI spending, and credit card bill reminders are now also supported officially by PennyWise, and official email parsing is planned there too.</string>
+    <string name="app_journey_name_body">On top of PennyWise, %1$s adds bank email parsing (Gmail OAuth, IMAP, Email Bridge, and ntfy wake-ups), Beancount import and export, sensitive data locks, a custom PIN, Shake Lock, duplicate grouping with SMS priority over email, Locked Periods, Financial Brain, and scheduled backups. Refund and reimbursement links, receipt scanning, account reordering, loan EMI spending, and credit card bill reminders are now also supported officially by PennyWise, and official email parsing is planned there too.</string>
     <string name="app_journey_ai_title">Built with AI</string>
     <string name="app_journey_ai_body">I am a computer engineer who wrote Android apps back before Kotlin existed. I am still learning Kotlin, so I built %1$s with a lot of help from AI. It is free, Android-only, and has no Pro version. Because the fork has drifted far from upstream, bug fixes and upstream merges happen slowly when I have time. AI tokens cost money, so if the app saves you time, a small tip helps cover them.</string>
     <string name="faq_web_guide_title">Online Guide</string>

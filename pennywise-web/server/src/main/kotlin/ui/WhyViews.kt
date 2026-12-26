@@ -37,7 +37,7 @@ object WhyViews {
             Chapter(
                 title = "What's more in ${BrandConfig.APP_NAME}?",
                 badge = "Chapter 3",
-                body = "On top of ${BrandConfig.UPSTREAM_NAME}, ${BrandConfig.APP_NAME} adds bank email parsing (Gmail OAuth, IMAP, Email Bridge, and ntfy wake-ups), Beancount import and export, sensitive data locks, a custom PIN, Shake Lock, duplicate grouping with SMS priority over email, Freeze Periods, Financial Brain, and scheduled backups. Refund and reimbursement links, receipt scanning, account reordering, loan EMI spending, and credit card bill reminders are now also supported officially by ${BrandConfig.UPSTREAM_NAME}, and official email parsing is planned there too.",
+                body = "On top of ${BrandConfig.UPSTREAM_NAME}, ${BrandConfig.APP_NAME} adds bank email parsing (Gmail OAuth, IMAP, Email Bridge, and ntfy wake-ups), Beancount import and export, sensitive data locks, a custom PIN, Shake Lock, duplicate grouping with SMS priority over email, Locked Periods, Financial Brain, and scheduled backups. Refund and reimbursement links, receipt scanning, account reordering, loan EMI spending, and credit card bill reminders are now also supported officially by ${BrandConfig.UPSTREAM_NAME}, and official email parsing is planned there too.",
                 accent = "#38BDF8",
             ),
             Chapter(

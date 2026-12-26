@@ -75,7 +75,7 @@ class SmsTransactionProcessor @Inject constructor(
         freezePeriodDao?.isTimestampFrozen(dateTime) == true
 
     private suspend fun isTxFrozen(tx: TransactionEntity): Boolean =
-        tx.isFrozen || isDateFrozen(tx.dateTime)
+        isDateFrozen(tx.dateTime)
     private val bankAccountMerges = BankAccountMergeStore(appContext)
     companion object {
         private const val TAG = "SmsTransactionProcessor"

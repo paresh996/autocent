@@ -226,6 +226,7 @@ fun PennyWiseNavHost(
 
         entry<FreezePeriods> { key ->
             com.pennywiseai.tracker.presentation.settings.freeze.FreezePeriodsScreen(
+                highlightPeriodId = key.highlightPeriodId,
                 onNavigateBack = { backStack.pop(key) }
             )
         }
@@ -284,6 +285,9 @@ fun PennyWiseNavHost(
                     },
                     onNavigateToTransaction = { targetId ->
                         backStack.navigate(TransactionDetail(targetId))
+                    },
+                    onNavigateToFreezePeriod = { periodId ->
+                        backStack.navigate(FreezePeriods(highlightPeriodId = periodId))
                     }
                 )
             }

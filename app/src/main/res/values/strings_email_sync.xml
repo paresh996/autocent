@@ -119,7 +119,7 @@
     <string name="email_sync_idle_battery_btn">Battery Optimization Settings</string>
 
     <string name="email_sync_section_diagnostics">Sync Status &amp; Fetched Previews</string>
-    <string name="email_sync_force_resync_checkbox">Force Re-Sync: Scan email and re-add any previously deleted transactions from this app, for the scan period (transactions inside active Freeze Periods are exempted)</string>
+    <string name="email_sync_force_resync_checkbox">Force Re-Sync: Scan email and re-add any previously deleted transactions from this app, for the scan period (transactions inside active Locked Periods are skipped)</string>
     <string name="email_sync_now">Sync Now</string>
     <string name="email_sync_never_synced">Never synced yet</string>
     <string name="email_sync_previews_empty">No fetched email previews yet. Tap Sync Now after connecting to verify inbox access.</string>

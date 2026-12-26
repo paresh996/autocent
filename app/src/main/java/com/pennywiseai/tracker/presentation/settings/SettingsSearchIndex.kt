@@ -129,7 +129,7 @@ internal val settingsSearchEntries: List<SettingsSearchEntry> = listOf(
     SettingsSearchEntry(
         R.string.freeze_periods_title, R.string.settings_tracking_title,
         Icons.Default.AcUnit, Color(0xFFF97316), SearchTarget.Section(SettingsSection.TRACKING),
-        "freeze periods immutable lock date range history resync audit"
+        "locked periods freeze periods lock date range history resync audit"
     ),
     SettingsSearchEntry(
         R.string.sms_checkup_title, R.string.settings_tracking_title,

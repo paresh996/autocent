@@ -4,6 +4,7 @@ package com.pennywiseai.tracker.data.backup
 
 import kotlinx.serialization.ExperimentalSerializationApi
 
+import com.pennywiseai.shared.data.bootstrap.DefaultCategoryData
 import com.pennywiseai.tracker.data.preferences.BankAccountMergeStore
 import com.pennywiseai.tracker.data.database.entity.builtinKey
 
@@ -502,11 +503,21 @@ class BackupImporter @Inject constructor(
                         val duplicatesBuiltin = category.builtinKey?.let { key ->
                             existingCategoryRows.any { it.builtinKey == key }
                         } == true
+                        val resolvedDefaultTag = if (!category.isIncome && !category.isInvestment) {
+                            category.defaultTag?.takeIf { it.isNotBlank() }
+                                ?: DefaultCategoryData.ALL.firstOrNull {
+                                    it.name.equals(category.builtinKey ?: category.name, ignoreCase = true)
+                                }?.defaultTag
+                                ?: "WANTS"
+                        } else {
+                            null
+                        }
                         val newCategory = category.copy(
                             id = 0,
                             parentId = category.parentId?.let { categoryIdMap[it] },
                             isSystem = category.isSystem && !duplicatesBuiltin,
-                            systemName = if (duplicatesBuiltin) null else category.systemName
+                            systemName = if (duplicatesBuiltin) null else category.systemName,
+                            defaultTag = resolvedDefaultTag
                         )
                         val newId = database.categoryDao().insertCategory(newCategory)
                         categoryIdMap[category.id] = newId

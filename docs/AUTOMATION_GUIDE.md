@@ -145,6 +145,6 @@ If you installed the debug APK, swap `dev.autocent` for `dev.autocent.debug`.
 
 Categories and tags must exist in Autocent before a broadcast references them, and the category must match the transaction type.
 
-Transactions inside an active Freeze Period cannot be edited or deleted by automation intents.
+Transactions inside an active Locked Period are skipped by automatic SMS and email scans. Manual edits and deletes always work.
 
 If your automation app only supports string extras, `--es amount "140.00"` works the same as a numeric extra.

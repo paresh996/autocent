@@ -528,12 +528,9 @@ class TransactionsViewModel @Inject constructor(
         if (ids.isEmpty()) return
         viewModelScope.launch {
             val previous = _uiState.value.transactions
-                .filter { it.id in ids && !transactionRepository.isTransactionFrozen(it) }
+                .filter { it.id in ids }
                 .associate { it.id to it.category }
-            if (previous.isEmpty()) {
-                _bulkSnack.value = BulkSnack(UiText.Res(R.string.freeze_period_blocked_edit_msg))
-                return@launch
-            }
+            if (previous.isEmpty()) return@launch
             previous.keys.forEach { id ->
                 transactionRepository.updateCategory(id, newCategory)
             }
@@ -613,10 +610,6 @@ class TransactionsViewModel @Inject constructor(
             val all = _uiState.value.transactions
             val a = all.firstOrNull { it.id == aId } ?: return@launch
             val b = all.firstOrNull { it.id == bId } ?: return@launch
-            if (transactionRepository.isTransactionFrozen(a) || transactionRepository.isTransactionFrozen(b)) {
-                _bulkSnack.value = BulkSnack(UiText.Res(R.string.freeze_period_blocked_edit_msg))
-                return@launch
-            }
 
             // Source of the money = the EXPENSE row's account.
             // Destination = the INCOME row's account.
@@ -699,11 +692,8 @@ class TransactionsViewModel @Inject constructor(
         if (ids.isEmpty()) return
         viewModelScope.launch {
             val snapshot = _uiState.value.transactions
-                .filter { it.id in ids && !transactionRepository.isTransactionFrozen(it) }
-            if (snapshot.isEmpty()) {
-                _bulkSnack.value = BulkSnack(UiText.Res(R.string.freeze_period_blocked_delete_msg))
-                return@launch
-            }
+                .filter { it.id in ids }
+            if (snapshot.isEmpty()) return@launch
             deleteTransactionUseCase(snapshot)
             refreshWidgets()
             clearSelection()
@@ -1193,10 +1183,6 @@ class TransactionsViewModel @Inject constructor(
 
     fun updateCategory(transaction: TransactionEntity, newCategory: String, autoApplyToAll: Boolean = false) {
         viewModelScope.launch {
-            if (transactionRepository.isTransactionFrozen(transaction)) {
-                _bulkSnack.value = BulkSnack(UiText.Res(R.string.freeze_period_blocked_edit_msg))
-                return@launch
-            }
             transactionRepository.removeSplits(transaction.id)
             if (autoApplyToAll) {
                 val merchantKey = transaction.merchantName.lowercase().trim()
@@ -1213,10 +1199,6 @@ class TransactionsViewModel @Inject constructor(
     fun updateTransactionTypeToTransfer(transaction: TransactionEntity) {
         if (transaction.transactionType == TransactionType.TRANSFER) return
         viewModelScope.launch {
-            if (transactionRepository.isTransactionFrozen(transaction)) {
-                _bulkSnack.value = BulkSnack(UiText.Res(R.string.freeze_period_blocked_edit_msg))
-                return@launch
-            }
             transactionRepository.removeSplits(transaction.id)
             val updated = transaction.copy(
                 transactionType = TransactionType.TRANSFER,
@@ -1238,10 +1220,6 @@ class TransactionsViewModel @Inject constructor(
     ) {
         if (newType == transaction.transactionType) return
         viewModelScope.launch {
-            if (transactionRepository.isTransactionFrozen(transaction)) {
-                _bulkSnack.value = BulkSnack(UiText.Res(R.string.freeze_period_blocked_edit_msg))
-                return@launch
-            }
             val updated = applyTypeCopy(transaction, newType, transaction.category)
             transactionRepository.updateTransaction(updated)
             accountBalanceRepository.applyTransactionBalanceShift(original = transaction, updated = updated)
@@ -1263,10 +1241,6 @@ class TransactionsViewModel @Inject constructor(
         autoApplyToAll: Boolean = false
     ) {
         viewModelScope.launch {
-            if (transactionRepository.isTransactionFrozen(transaction)) {
-                _bulkSnack.value = BulkSnack(UiText.Res(R.string.freeze_period_blocked_edit_msg))
-                return@launch
-            }
             transactionRepository.removeSplits(transaction.id)
             val updated = applyTypeCopy(transaction, newType, newCategory)
             transactionRepository.updateTransaction(updated)
@@ -1284,7 +1258,7 @@ class TransactionsViewModel @Inject constructor(
                     merchantMappingRepository.setMapping(transaction.merchantName.lowercase().trim(), newCategory)
                 }
                 val siblings = transactionRepository.getActiveTransactionsForMerchant(transaction.merchantName)
-                    .filter { it.id != transaction.id && !transactionRepository.isTransactionFrozen(it) }
+                    .filter { it.id != transaction.id }
                 for (sibling in siblings) {
                     transactionRepository.removeSplits(sibling.id)
                     val updatedSibling = applyTypeCopy(sibling, newType, newCategory)
@@ -1313,10 +1287,6 @@ class TransactionsViewModel @Inject constructor(
             return
         }
         viewModelScope.launch {
-            if (transactionRepository.isTransactionFrozen(transaction)) {
-                _bulkSnack.value = BulkSnack(UiText.Res(R.string.freeze_period_blocked_edit_msg))
-                return@launch
-            }
             transactionRepository.removeSplits(transaction.id)
             val primaryCategory = splits.firstOrNull()?.category ?: defaultCategory
             val updated = applyTypeCopy(transaction, newType, primaryCategory)
@@ -1370,10 +1340,6 @@ class TransactionsViewModel @Inject constructor(
     fun updateTransactionType(transaction: TransactionEntity, newType: TransactionType) {
         if (newType == transaction.transactionType) return
         viewModelScope.launch {
-            if (transactionRepository.isTransactionFrozen(transaction)) {
-                _bulkSnack.value = BulkSnack(UiText.Res(R.string.freeze_period_blocked_edit_msg))
-                return@launch
-            }
             val allCats = categoryRepository.getAllCategories().first()
             val existingCat = allCats.firstOrNull { it.name.equals(transaction.category, ignoreCase = true) }
             val isSupported = when (newType) {
@@ -1575,10 +1541,6 @@ class TransactionsViewModel @Inject constructor(
 
     fun deleteTransaction(transaction: TransactionEntity) {
         viewModelScope.launch {
-            if (transactionRepository.isTransactionFrozen(transaction)) {
-                _bulkSnack.value = BulkSnack(UiText.Res(R.string.freeze_period_blocked_delete_msg))
-                return@launch
-            }
             _deletedTransaction.value = transaction
             deleteTransactionUseCase(transaction)
             refreshWidgets()
@@ -2026,7 +1988,7 @@ class TransactionsViewModel @Inject constructor(
                 _selectedPeriod.value = TimePeriod.THIS_MONTH
                 cycleRange
             }
-            TimePeriod.THIS_MONTH, TimePeriod.LAST_MONTH -> cycleRange
+            TimePeriod.THIS_MONTH, TimePeriod.LAST_MONTH -> getDateRangeForPeriod(period)
             else -> getDateRangeForPeriod(period)
         } ?: return null
         return dates.first.atStartOfDay() to dates.second.atTime(23, 59, 59)

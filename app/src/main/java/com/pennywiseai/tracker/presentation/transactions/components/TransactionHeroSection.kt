@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.QueryStats
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -107,6 +108,8 @@ fun TransactionHeroSection(
     onCategoryClick: () -> Unit,
     onSeeDuplicates: () -> Unit,
     onReimbursableClick: () -> Unit = {},
+    isLockedByPeriod: Boolean = false,
+    onLockedInfoClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val isDark = com.pennywiseai.tracker.ui.theme.isDarkTheme()
@@ -131,23 +134,41 @@ fun TransactionHeroSection(
             color = heroCardBg,
             tonalElevation = Dimensions.Elevation.raisedCard
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = Spacing.lg, vertical = Spacing.lg),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = if (isIncomeMasked) AmountPrivacy.MASK else merchantDisplayName,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = excludedAlpha),
+            Box(modifier = Modifier.fillMaxWidth()) {
+                if (isLockedByPeriod) {
+                    IconButton(
+                        onClick = onLockedInfoClick,
+                        shapes = IconButtonDefaults.shapes(),
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(top = Spacing.xs, end = Spacing.xs)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Info,
+                            contentDescription = stringResource(R.string.txn_detail_frozen_period_title),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
+                Column(
                     modifier = Modifier
-                        .clip(MaterialTheme.shapes.small)
-                        .clickable(onClick = onMerchantClick)
-                        .padding(horizontal = Spacing.sm, vertical = Spacing.xs)
-                )
+                        .fillMaxWidth()
+                        .padding(horizontal = Spacing.lg, vertical = Spacing.lg),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = if (isIncomeMasked) AmountPrivacy.MASK else merchantDisplayName,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = excludedAlpha),
+                        modifier = Modifier
+                            .padding(horizontal = if (isLockedByPeriod) 32.dp else 0.dp)
+                            .clip(MaterialTheme.shapes.small)
+                            .clickable(onClick = onMerchantClick)
+                            .padding(horizontal = Spacing.sm, vertical = Spacing.xs)
+                    )
 
                 Spacer(modifier = Modifier.height(Spacing.sm))
 
@@ -236,29 +257,6 @@ fun TransactionHeroSection(
                             )
                         }
                     }
-                } else if (transaction.lentSharesTotal == null) {
-                    SuggestionChip(
-                        onClick = onMarkAsLoanClick,
-                        label = {
-                            Text(
-                                text = stringResource(R.string.txn_detail_mark_as_loan),
-                                style = MaterialTheme.typography.labelMedium
-                            )
-                        },
-                        icon = {
-                            Icon(
-                                Icons.Default.SwapHoriz,
-                                contentDescription = null,
-                                modifier = Modifier.size(Dimensions.Icon.small)
-                            )
-                        },
-                        colors = SuggestionChipDefaults.suggestionChipColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            iconContentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                        ),
-                        border = null
-                    )
                 }
 
                 Spacer(modifier = Modifier.height(Spacing.sm))
@@ -299,7 +297,7 @@ fun TransactionHeroSection(
                         .clickable(onClick = onAmountClick)
                         .padding(horizontal = Spacing.sm, vertical = Spacing.xs)
                 ) {
-                    if (linkedSummary != null && linkedSummary.linkCount > 0) {
+                    if (!isIncomeMasked && linkedSummary != null && linkedSummary.linkCount > 0) {
                         Icon(
                             imageVector = Icons.Default.Refresh,
                             contentDescription = stringResource(R.string.txn_link_linked_badge),
@@ -467,6 +465,7 @@ fun TransactionHeroSection(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+            }
             }
         }
 

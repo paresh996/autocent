@@ -219,7 +219,7 @@ fun MainScreen(
     // What a Settings row opens lives either in this tab's graph or above the tabs.
     fun openFromSettings(tab: BottomNavItem, key: NavKey) = when (key) {
         Rules, Loans, RecurringTransactions, ExchangeRates, TransactionGroups, Webhooks, AiAccess, BackupProfiles,
-        EmailSync, FreezePeriods, FinancialBrainEligibility,
+        EmailSync, is FreezePeriods, FinancialBrainEligibility,
         is FinancialBrainConfig, is BudgetGroups, is BeancountReview, is TagsReview -> openRoot(key)
         else -> open(tab, key)
     }
@@ -688,6 +688,7 @@ fun MainScreen(
 
         entry<FreezePeriods> { key ->
                 com.pennywiseai.tracker.presentation.settings.freeze.FreezePeriodsScreen(
+                    highlightPeriodId = key.highlightPeriodId,
                     onNavigateBack = {
                         backFrom(tab, key)
                     }

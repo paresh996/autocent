@@ -312,7 +312,7 @@ class ImportBeancountUseCase @Inject constructor(
                             inserted++
                         }
                         is BeancountDeduplicator.MatchResult.DuplicateToUpdate -> {
-                            if (match.existing.isFrozen || isTimestampFrozen(match.existing.dateTime)) {
+                            if (isTimestampFrozen(match.existing.dateTime)) {
                                 continue
                             }
                             val updatedWithDup = if (resolvedDuplicateOfId != null && match.updated.duplicateOfId == null) {

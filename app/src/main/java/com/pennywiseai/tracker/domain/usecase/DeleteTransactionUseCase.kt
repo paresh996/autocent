@@ -21,8 +21,8 @@ open class DeleteTransactionUseCase @Inject constructor(
     private val accountBalanceRepository: AccountBalanceRepository,
     private val freezePeriodRepository: FreezePeriodRepository? = null
 ) {
-    private suspend fun isFrozen(tx: TransactionEntity, bypassDemo: Boolean): Boolean =
-        tx.isFrozen || freezePeriodRepository?.isTimestampFrozen(tx.dateTime, bypassDemo = bypassDemo) == true
+    // Manual deletes are always allowed, even inside an active Locked Period.
+    private suspend fun isFrozen(tx: TransactionEntity, bypassDemo: Boolean): Boolean = false
     internal open suspend fun <R> runInTransaction(block: suspend () -> R): R =
         database.withTransaction(block)
 

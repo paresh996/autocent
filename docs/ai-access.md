@@ -31,7 +31,7 @@ Open `https://ai.pennywise.zynth.dev/dashboard/` on a computer, click **Connect 
   - **Review & Approve Proposals (default):** AI apps only receive `propose_*` and `get_change_status` tools (`propose_create_category`, `propose_set_merchant_aliases`, `propose_update_transactions`, plus budget/goal/rule/merchant classification proposals). Every proposal stages on your phone with a notification and requires you to tap **Approve** or **Decline** in PennyWise before touching the database.
   - **Direct Auto-Apply:** Opt-in mode allowing AI write tools to run immediately during an active session.
   - **Read-only:** Rejects both write tools and write proposals.
-- **Built-in fork safeguards (always enforced):** Write operations are automatically refused while **Demo Mode** is active, frozen transactions (`isFrozen` / active **Freeze Periods**) and duplicate records (`duplicateOfId != null`) cannot be modified, and category/tag edits automatically maintain mutual exclusivity for `#Needs` / `#Wants`.
+- **Built-in fork safeguards:** Write operations are refused while Demo Mode is active. Duplicate records (`duplicateOfId != null`) cannot be modified. Active **Locked Periods** stop automatic SMS and email scans from changing covered dates (manual edits in the app always work), and category or tag edits keep `#Needs` and `#Wants` mutually exclusive.
 - **Never get:** SMS text, full account numbers, UPI or reference numbers, notes/descriptions, receipts, ignored accounts, or settings.
 - Amounts always come with their currency; totals are never added across currencies.
 - The AI app's provider (for example Anthropic or OpenAI) sees the answers it receives, under its own privacy policy.

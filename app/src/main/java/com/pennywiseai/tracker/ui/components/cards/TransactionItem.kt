@@ -31,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.Surface
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.automirrored.filled.CallSplit
 import androidx.compose.runtime.Composable
@@ -140,6 +141,25 @@ fun TransactionItem(
         tags.filterNot { it.equals("NEEDS", ignoreCase = true) || it.equals("WANTS", ignoreCase = true) }
     }
 
+    val isExpenseType = transaction.transactionType == TransactionType.EXPENSE || transaction.transactionType == TransactionType.CREDIT
+    val isEarnings = isExpenseType && (linkedSummary?.isReimbursementEarnings(transaction.amount) == true)
+    val effectiveNumericAmount: BigDecimal = when {
+        linkedSummary != null && linkedSummary.linkCount > 0 -> when {
+            isEarnings -> linkedSummary.reimbursementEarnings(transaction.amount)
+            isExpenseType -> linkedSummary.netExpense(transaction.amount)
+            else -> linkedSummary.netIncome(transaction.amount)
+        }
+        else -> transaction.amount
+    }
+    val isZeroEffectiveAmount = !isIncomeMasked && effectiveNumericAmount.compareTo(BigDecimal.ZERO) == 0
+    val greyTint = if (isDark) Color(0xFF9E9E9E) else Color(0xFF757575)
+    val excludedAlpha = if (transaction.excludedFromAnalytics) 0.72f else 1f
+    val contentAlpha = when {
+        isZeroEffectiveAmount -> 0.62f
+        transaction.excludedFromAnalytics -> 0.72f
+        else -> 1f
+    }
+
     val subtitle = remember(
         transaction,
         mandatoryTag,
@@ -153,17 +173,23 @@ fun TransactionItem(
         isIncomeMasked,
         isIncomeHiddenByDefault,
         linkedSummary,
-        duplicateCount
+        duplicateCount,
+        isZeroEffectiveAmount
     ) {
         buildAnnotatedString {
             append(dateText)
 
             if (mandatoryTag != null) {
                 append(" \u00B7 ")
-                val tagColor = if (mandatoryTag.equals("Needs", ignoreCase = true)) {
+                val baseTagColor = if (mandatoryTag.equals("Needs", ignoreCase = true)) {
                     if (isDark) tag_needs_dark else tag_needs_light
                 } else {
                     if (isDark) tag_wants_dark else tag_wants_light
+                }
+                val tagColor = if (isZeroEffectiveAmount) {
+                    lerp(baseTagColor, greyTint, 0.30f).copy(alpha = 0.65f)
+                } else {
+                    baseTagColor
                 }
                 withStyle(SpanStyle(color = tagColor, fontWeight = FontWeight.Medium)) {
                     append("#$mandatoryTag")
@@ -202,7 +228,7 @@ fun TransactionItem(
                 if (transaction.isRecurring) add(resources.getString(R.string.txn_item_tag_recurring))
                 if (isEffectivelyBusiness) add(resources.getString(R.string.txn_item_tag_business))
                 if (transaction.excludedFromAnalytics) add(resources.getString(R.string.txn_item_tag_excluded))
-                if (linkedSummary != null && linkedSummary.linkCount > 0) {
+                if (!isIncomeMasked && linkedSummary != null && linkedSummary.linkCount > 0) {
                     val isExp = transaction.transactionType == TransactionType.EXPENSE || transaction.transactionType == TransactionType.CREDIT
                     if (isExp) {
                         if (linkedSummary.isReimbursementEarnings(transaction.amount)) {
@@ -238,9 +264,8 @@ fun TransactionItem(
         }
     }
 
-    val isExpenseType = transaction.transactionType == TransactionType.EXPENSE || transaction.transactionType == TransactionType.CREDIT
-    val isEarnings = isExpenseType && (linkedSummary?.isReimbursementEarnings(transaction.amount) == true)
     val effectiveAmountColor = when {
+        isZeroEffectiveAmount -> lerp(amountColor, greyTint, 0.45f).copy(alpha = 0.68f)
         transaction.excludedFromAnalytics -> if (isDark) Color(0xFFB0B0B0) else Color(0xFF757575)
         isEarnings -> if (!isDark) income_light else income_dark
         else -> amountColor
@@ -249,7 +274,7 @@ fun TransactionItem(
 
     val formattedAmount = if (convertedAmount != null && displayCurrency != null) {
         CurrencyFormatter.formatCurrency(convertedAmount, displayCurrency)
-    } else if (linkedSummary != null && linkedSummary.linkCount > 0) {
+    } else if (!isIncomeMasked && linkedSummary != null && linkedSummary.linkCount > 0) {
         when {
             isEarnings -> {
                 val earnings = linkedSummary.reimbursementEarnings(transaction.amount)
@@ -278,8 +303,16 @@ fun TransactionItem(
     // duplicate rows in the list. Falls back to merchant otherwise.
     val transferTitle = transferTitleOverride(transaction, resources)
 
-    val excludedAlpha = if (transaction.excludedFromAnalytics) 0.72f else 1f
-    val titleColor = MaterialTheme.colorScheme.onSurface.copy(alpha = excludedAlpha)
+    val titleColor = if (isZeroEffectiveAmount) {
+        lerp(MaterialTheme.colorScheme.onSurface, greyTint, 0.25f).copy(alpha = contentAlpha)
+    } else {
+        MaterialTheme.colorScheme.onSurface.copy(alpha = contentAlpha)
+    }
+    val subtitleColor = if (isZeroEffectiveAmount) {
+        lerp(MaterialTheme.colorScheme.onSurfaceVariant, greyTint, 0.20f).copy(alpha = 0.65f)
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
     val displayTitle = if (isIncomeMasked) AmountPrivacy.MASK else (transferTitle ?: merchantDisplay(transaction.merchantName) ?: transaction.merchantName)
 
     Box(modifier = modifier.fillMaxWidth()) {
@@ -288,6 +321,7 @@ fun TransactionItem(
             subtitle = subtitle,
             amount = CurrencyFormatter.signed(effectiveAmountPrefix, formattedAmount),
             titleColor = titleColor,
+            subtitleColor = subtitleColor,
             amountColor = effectiveAmountColor,
             shape = listItemPosition.toShape(),
             contentPadding = Dimensions.Padding.cardCompact,
@@ -403,7 +437,7 @@ fun TransactionItem(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
-                        if (linkedSummary != null && linkedSummary.linkCount > 0) {
+                        if (!isIncomeMasked && linkedSummary != null && linkedSummary.linkCount > 0) {
                             Icon(
                                 imageVector = Icons.Default.Refresh,
                                 contentDescription = stringResource(R.string.txn_link_linked_badge),
@@ -422,7 +456,7 @@ fun TransactionItem(
                     Text(
                         text = if (isIncomeMasked) "(${AmountPrivacy.MASK})" else "(${transaction.formatAmount()})",
                         style = PennyWiseText.amountSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = subtitleColor,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -433,7 +467,7 @@ fun TransactionItem(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    if (linkedSummary != null && linkedSummary.linkCount > 0) {
+                    if (!isIncomeMasked && linkedSummary != null && linkedSummary.linkCount > 0) {
                         Icon(
                             imageVector = Icons.Default.Refresh,
                             contentDescription = stringResource(R.string.txn_link_linked_badge),
@@ -460,7 +494,7 @@ fun TransactionItem(
                     lineHeight = 10.sp
                 ),
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = excludedAlpha),
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = contentAlpha),
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .padding(start = 6.dp, top = 4.dp)

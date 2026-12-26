@@ -24,6 +24,9 @@ object AmountPrivacy {
     @Volatile
     var loaded = false
 
+    /** Mirror of [UserPreferencesRepository.isIncomeHiddenByDefault] for instant, flash-free masking. */
+    var lockSensitiveDataEnabled by mutableStateOf(false)
+
     /**
      * Whether income amounts specifically have been unlocked via biometric/device credential
      * for the current app session.

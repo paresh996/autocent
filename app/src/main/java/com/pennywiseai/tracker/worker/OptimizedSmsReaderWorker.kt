@@ -253,7 +253,7 @@ class OptimizedSmsReaderWorker @AssistedInject constructor(
         activeFreezePeriods.any { !timestamp.isBefore(it.startDateTime) && !timestamp.isAfter(it.endDateTime) }
 
     private fun isTxFrozen(tx: com.pennywiseai.tracker.data.database.entity.TransactionEntity): Boolean =
-        tx.isFrozen || isTimeFrozen(tx.dateTime)
+        isTimeFrozen(tx.dateTime)
 
     /**
      * Typed accounts as they were before a force resync wiped their rebuildable

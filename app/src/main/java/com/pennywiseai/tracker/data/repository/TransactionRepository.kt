@@ -75,7 +75,7 @@ open class TransactionRepository @Inject constructor(
         freezePeriodRepository?.isTimestampFrozen(dateTime, bypassDemo = bypassDemo) == true
 
     suspend fun isTransactionFrozen(tx: TransactionEntity, bypassDemo: Boolean = false): Boolean =
-        tx.isFrozen || isTimestampFrozen(tx.dateTime, bypassDemo = bypassDemo)
+        isTimestampFrozen(tx.dateTime, bypassDemo = bypassDemo)
 
     suspend fun setTransactionFrozen(transactionId: Long, frozen: Boolean): Boolean {
         if (demoModeManager?.isDemoActive == true && demoDataStore != null) {
@@ -351,19 +351,7 @@ open class TransactionRepository @Inject constructor(
      */
     open suspend fun updateTransaction(transaction: TransactionEntity, bypassDemo: Boolean = false) {
         if (!bypassDemo && demoModeManager?.isDemoActive == true && demoDataStore != null) {
-            val existing = demoDataStore.getTransactionById(transaction.id)
-            if ((existing != null && demoDataStore.isTransactionFrozen(existing)) ||
-                demoDataStore.isTimestampFrozen(transaction.dateTime)
-            ) {
-                return
-            }
             demoDataStore.updateTransaction(transaction)
-            return
-        }
-        val existing = transactionDao.getTransactionById(transaction.id)
-        if ((existing != null && isTransactionFrozen(existing, bypassDemo = true)) ||
-            isTimestampFrozen(transaction.dateTime, bypassDemo = true)
-        ) {
             return
         }
         goalRepository.writeAndCap(transaction.id) {
@@ -386,10 +374,7 @@ open class TransactionRepository @Inject constructor(
     }
     
     open suspend fun deleteTransaction(transaction: TransactionEntity, hardDelete: Boolean, bypassDemo: Boolean) {
-        if (isTransactionFrozen(transaction, bypassDemo = bypassDemo)) return
         if (bypassDemo) {
-            val persisted = transactionDao.getTransactionById(transaction.id)
-            if (persisted != null && isTransactionFrozen(persisted, bypassDemo = true)) return
             if (hardDelete) {
                 transactionDao.deleteTransaction(transaction)
             } else {
@@ -402,13 +387,9 @@ open class TransactionRepository @Inject constructor(
 
     open suspend fun deleteTransaction(transaction: TransactionEntity, hardDelete: Boolean = false) {
         if (demoModeManager?.isDemoActive == true && demoDataStore != null) {
-            val current = demoDataStore.getTransactionById(transaction.id) ?: transaction
-            if (demoDataStore.isTransactionFrozen(current)) return
             demoDataStore.deleteTransaction(transaction.id)
             return
         }
-        val persisted = transactionDao.getTransactionById(transaction.id) ?: transaction
-        if (isTransactionFrozen(persisted, bypassDemo = true)) return
         if (hardDelete) {
             transactionDao.deleteTransaction(transaction)
         } else {
@@ -418,13 +399,9 @@ open class TransactionRepository @Inject constructor(
 
     suspend fun deleteTransactionById(id: Long, hardDelete: Boolean = false, bypassDemo: Boolean = false) {
         if (!bypassDemo && demoModeManager?.isDemoActive == true && demoDataStore != null) {
-            val current = demoDataStore.getTransactionById(id)
-            if (current != null && demoDataStore.isTransactionFrozen(current)) return
             demoDataStore.deleteTransaction(id)
             return
         }
-        val current = transactionDao.getTransactionById(id)
-        if (current != null && isTransactionFrozen(current, bypassDemo = true)) return
         if (hardDelete) {
             transactionDao.deleteTransactionById(id)
         } else {
@@ -537,9 +514,6 @@ open class TransactionRepository @Inject constructor(
             val duplicate = demoDataStore.getTransactionById(duplicateId) ?: return null
             val oldWinnerId = duplicate.duplicateOfId ?: return null
             val oldWinner = demoDataStore.getTransactionById(oldWinnerId) ?: return null
-            if (demoDataStore.isTransactionFrozen(duplicate) || demoDataStore.isTransactionFrozen(oldWinner)) {
-                return null
-            }
             val promoted = duplicate.copy(duplicateOfId = null, updatedAt = now)
             val demoted = oldWinner.copy(duplicateOfId = duplicateId, updatedAt = now)
             demoDataStore.updateTransaction(promoted)
@@ -547,18 +521,13 @@ open class TransactionRepository @Inject constructor(
             demoDataStore.transactions.value
                 .filter { !it.isDeleted && it.duplicateOfId == oldWinnerId && it.id != duplicateId }
                 .forEach { sibling ->
-                    if (!demoDataStore.isTransactionFrozen(sibling)) {
-                        demoDataStore.updateTransaction(sibling.copy(duplicateOfId = duplicateId, updatedAt = now))
-                    }
+                    demoDataStore.updateTransaction(sibling.copy(duplicateOfId = duplicateId, updatedAt = now))
                 }
             return DuplicatePromotionResult(oldWinner = oldWinner, newWinner = promoted)
         }
         val duplicate = transactionDao.getTransactionById(duplicateId) ?: return null
         val oldWinnerId = duplicate.duplicateOfId ?: return null
         val oldWinner = transactionDao.getTransactionById(oldWinnerId) ?: return null
-        if (isTransactionFrozen(duplicate, bypassDemo = true) || isTransactionFrozen(oldWinner, bypassDemo = true)) {
-            return null
-        }
         transactionDao.promoteDuplicateToWinnerInDb(oldWinnerId, duplicateId, now)
         val promoted = transactionDao.getTransactionById(duplicateId)
             ?: duplicate.copy(duplicateOfId = null, updatedAt = now)
@@ -569,13 +538,13 @@ open class TransactionRepository @Inject constructor(
         val now = LocalDateTime.now()
         if (demoModeManager?.isDemoActive == true && demoDataStore != null) {
             val duplicate = demoDataStore.getTransactionById(duplicateId) ?: return null
-            if (duplicate.duplicateOfId == null || demoDataStore.isTransactionFrozen(duplicate)) return null
+            if (duplicate.duplicateOfId == null) return null
             val unlinked = duplicate.copy(duplicateOfId = null, updatedAt = now)
             demoDataStore.updateTransaction(unlinked)
             return unlinked
         }
         val duplicate = transactionDao.getTransactionById(duplicateId) ?: return null
-        if (duplicate.duplicateOfId == null || isTransactionFrozen(duplicate, bypassDemo = true)) return null
+        if (duplicate.duplicateOfId == null) return null
         transactionDao.updateDuplicateOfId(duplicateId, null, now)
         return transactionDao.getTransactionById(duplicateId)
             ?: duplicate.copy(duplicateOfId = null, updatedAt = now)
@@ -590,15 +559,10 @@ open class TransactionRepository @Inject constructor(
             if (main.isDeleted || chosen.isDeleted || main.duplicateOfId != null || chosen.duplicateOfId != null) {
                 return null
             }
-            if (demoDataStore.isTransactionFrozen(main) || demoDataStore.isTransactionFrozen(chosen)) {
-                return null
-            }
             demoDataStore.transactions.value
                 .filter { !it.isDeleted && it.duplicateOfId == chosenWinnerId && it.id != mainId }
                 .forEach { sibling ->
-                    if (!demoDataStore.isTransactionFrozen(sibling)) {
-                        demoDataStore.updateTransaction(sibling.copy(duplicateOfId = mainId, updatedAt = now))
-                    }
+                    demoDataStore.updateTransaction(sibling.copy(duplicateOfId = mainId, updatedAt = now))
                 }
             demoDataStore.updateTransaction(chosen.copy(duplicateOfId = mainId, updatedAt = now))
             return chosen
@@ -606,9 +570,6 @@ open class TransactionRepository @Inject constructor(
         val main = transactionDao.getTransactionById(mainId) ?: return null
         val chosen = transactionDao.getTransactionById(chosenWinnerId) ?: return null
         if (main.isDeleted || chosen.isDeleted || main.duplicateOfId != null || chosen.duplicateOfId != null) {
-            return null
-        }
-        if (isTransactionFrozen(main, bypassDemo = true) || isTransactionFrozen(chosen, bypassDemo = true)) {
             return null
         }
         transactionDao.mergeAsDuplicateInDb(mainId = mainId, chosenId = chosenWinnerId, now = now)
@@ -814,8 +775,7 @@ open class TransactionRepository @Inject constructor(
      * @return whether the duplicate was deleted.
      */
     suspend fun deleteDuplicate(duplicateId: Long, keeperId: Long): Boolean {
-        val dup = transactionDao.getTransactionById(duplicateId) ?: return false
-        if (isTransactionFrozen(dup, bypassDemo = true)) return false
+        transactionDao.getTransactionById(duplicateId) ?: return false
         if (transactionDao.getShareAmounts(duplicateId).isNotEmpty() &&
             !transactionDao.moveSharesToKeeper(duplicateId, keeperId)
         ) return false
@@ -826,7 +786,6 @@ open class TransactionRepository @Inject constructor(
 
     /** Restores a deleted row from its snapshot, through the split-bill guard (#346). */
     open suspend fun undoDeleteTransaction(transaction: TransactionEntity) {
-        if (isTransactionFrozen(transaction)) return
         writeKeepingSplit(transaction.copy(isDeleted = false))
     }
     
@@ -834,7 +793,7 @@ open class TransactionRepository @Inject constructor(
         if (demoModeManager?.isDemoActive == true && demoDataStore != null) {
             val changedIds = mutableListOf<Long>()
             demoDataStore.transactions.value
-                .filter { it.merchantName.equals(merchantName, ignoreCase = true) && !it.isDeleted && !demoDataStore.isTransactionFrozen(it) }
+                .filter { it.merchantName.equals(merchantName, ignoreCase = true) && !it.isDeleted }
                 .forEach { tx ->
                     if (!tx.category.equals(newCategory, ignoreCase = true) &&
                         tx.transactionType in listOf(TransactionType.EXPENSE, TransactionType.CREDIT)
@@ -858,7 +817,6 @@ open class TransactionRepository @Inject constructor(
     suspend fun updateCategory(transactionId: Long, category: String) {
         if (demoModeManager?.isDemoActive == true && demoDataStore != null) {
             val tx = demoDataStore.getTransactionById(transactionId) ?: return
-            if (demoDataStore.isTransactionFrozen(tx)) return
             demoDataStore.updateTransaction(tx.copy(category = category, updatedAt = LocalDateTime.now()))
             if (!tx.category.equals(category, ignoreCase = true) &&
                 tx.transactionType in listOf(TransactionType.EXPENSE, TransactionType.CREDIT)
@@ -868,7 +826,6 @@ open class TransactionRepository @Inject constructor(
             return
         }
         val existing = transactionDao.getTransactionById(transactionId)
-        if (existing != null && isTransactionFrozen(existing, bypassDemo = true)) return
         transactionDao.updateCategoryById(transactionId, category, LocalDateTime.now())
         if (existing != null &&
             !existing.category.equals(category, ignoreCase = true) &&
@@ -926,12 +883,9 @@ open class TransactionRepository @Inject constructor(
     suspend fun setExcludedFromAnalytics(transactionId: Long, excluded: Boolean): Int {
         if (demoModeManager?.isDemoActive == true && demoDataStore != null) {
             val tx = demoDataStore.getTransactionById(transactionId) ?: return 0
-            if (demoDataStore.isTransactionFrozen(tx)) return 0
             demoDataStore.updateTransaction(tx.copy(excludedFromAnalytics = excluded, updatedAt = LocalDateTime.now()))
             return 1
         }
-        val existing = transactionDao.getTransactionById(transactionId) ?: return 0
-        if (isTransactionFrozen(existing, bypassDemo = true)) return 0
         return transactionDao.setExcludedFromAnalytics(transactionId, excluded, LocalDateTime.now())
     }
 

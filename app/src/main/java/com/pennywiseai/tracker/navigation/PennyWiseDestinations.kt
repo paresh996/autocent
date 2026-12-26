@@ -166,7 +166,7 @@ data object Webhooks : NavKey
 data object BackupProfiles : NavKey
 
 @Serializable
-data object FreezePeriods : NavKey
+data class FreezePeriods(val highlightPeriodId: Long? = null) : NavKey
 
 @Serializable
 data object AutomationGuide : NavKey

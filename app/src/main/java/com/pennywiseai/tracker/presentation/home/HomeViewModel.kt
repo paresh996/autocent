@@ -600,7 +600,6 @@ class HomeViewModel @Inject constructor(
 
     fun updateCategory(transaction: TransactionEntity, newCategory: String, autoApplyToAll: Boolean = false) {
         viewModelScope.launch {
-            if (transactionRepository.isTransactionFrozen(transaction)) return@launch
             transactionRepository.removeSplits(transaction.id)
             if (autoApplyToAll) {
                 transactionRepository.updateCategoryForMerchant(transaction.merchantName, newCategory)
@@ -1724,7 +1723,6 @@ class HomeViewModel @Inject constructor(
     
     fun deleteTransaction(transaction: TransactionEntity) {
         viewModelScope.launch {
-            if (transactionRepository.isTransactionFrozen(transaction)) return@launch
             _deletedTransaction.value = transaction
             deleteTransactionUseCase(transaction)
             com.pennywiseai.tracker.widget.WidgetRefresher.refreshTransactionWidgets(context)

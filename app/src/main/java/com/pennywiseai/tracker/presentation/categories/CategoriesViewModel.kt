@@ -53,8 +53,8 @@ class CategoriesViewModel @Inject constructor(
     }
     
     fun showEditDialog(category: CategoryEntity) {
-        // Built-ins can be renamed and restyled too (#823); the dialog locks their
-        // type and parent, and they still can't be deleted.
+        // Built-ins can be renamed, restyled, and deleted too; the dialog keeps
+        // their type and parent locked.
         _editingCategory.value = category
         _showAddEditDialog.value = true
     }
@@ -128,11 +128,6 @@ class CategoriesViewModel @Inject constructor(
     }
     
     fun deleteCategory(category: CategoryEntity) {
-        if (category.isSystem) {
-            _snackbarMessage.value = UiText.Res(R.string.categories_msg_system_not_deletable)
-            return
-        }
-        
         viewModelScope.launch {
             try {
                 val deleted = categoryRepository.deleteCategory(category.id)

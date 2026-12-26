@@ -413,7 +413,6 @@ interface TransactionDao {
     @Query("""
         DELETE FROM transactions
         WHERE loan_id IS NULL AND group_id IS NULL AND is_deleted = 0
-          AND is_frozen = 0
           AND NOT EXISTS (
               SELECT 1 FROM freeze_periods fp
               WHERE fp.is_enabled = 1
@@ -441,12 +440,6 @@ interface TransactionDao {
     @Query("""
         UPDATE transactions SET category = :newCategory, updated_at = strftime('%Y-%m-%dT%H:%M:%f', 'now', 'localtime')
         WHERE merchant_name = :merchantName COLLATE NOCASE AND duplicate_of_id IS NULL
-          AND is_frozen = 0
-          AND NOT EXISTS (
-              SELECT 1 FROM freeze_periods fp
-              WHERE fp.is_enabled = 1
-                AND datetime(date_time) BETWEEN datetime(fp.start_date_time) AND datetime(fp.end_date_time)
-          )
     """)
     suspend fun updateCategoryForMerchant(merchantName: String, newCategory: String)
 
@@ -457,12 +450,6 @@ interface TransactionDao {
           AND is_deleted = 0
           AND duplicate_of_id IS NULL
           AND transaction_type IN ('EXPENSE', 'CREDIT')
-          AND is_frozen = 0
-          AND NOT EXISTS (
-              SELECT 1 FROM freeze_periods fp
-              WHERE fp.is_enabled = 1
-                AND datetime(date_time) BETWEEN datetime(fp.start_date_time) AND datetime(fp.end_date_time)
-          )
     """)
     suspend fun getIdsForMerchantCategoryTagSync(merchantName: String, newCategory: String): List<Long>
 
@@ -483,12 +470,6 @@ interface TransactionDao {
           AND transaction_type IN (:types)
           AND loan_id IS NULL
           AND lent_shares_total IS NULL
-          AND is_frozen = 0
-          AND NOT EXISTS (
-              SELECT 1 FROM freeze_periods fp
-              WHERE fp.is_enabled = 1
-                AND datetime(date_time) BETWEEN datetime(fp.start_date_time) AND datetime(fp.end_date_time)
-          )
           AND id NOT IN (SELECT transaction_id FROM transaction_splits)
     """)
     suspend fun getMovableMerchantRowIds(merchantName: String, category: String, types: List<String>): List<Long>
@@ -497,24 +478,12 @@ interface TransactionDao {
     @Query("""
         UPDATE transactions SET category = :to, updated_at = strftime('%Y-%m-%dT%H:%M:%f', 'now', 'localtime')
         WHERE id IN (:ids) AND category = :from
-          AND is_frozen = 0
-          AND NOT EXISTS (
-              SELECT 1 FROM freeze_periods fp
-              WHERE fp.is_enabled = 1
-                AND datetime(date_time) BETWEEN datetime(fp.start_date_time) AND datetime(fp.end_date_time)
-          )
     """)
     suspend fun moveCategory(ids: List<Long>, from: String, to: String): Int
 
     @Query("""
         UPDATE transactions SET category = :category, updated_at = :updatedAt
         WHERE id = :transactionId
-          AND is_frozen = 0
-          AND NOT EXISTS (
-              SELECT 1 FROM freeze_periods fp
-              WHERE fp.is_enabled = 1
-                AND datetime(date_time) BETWEEN datetime(fp.start_date_time) AND datetime(fp.end_date_time)
-          )
     """)
     suspend fun updateCategoryById(transactionId: Long, category: String, updatedAt: LocalDateTime)
 
@@ -522,12 +491,6 @@ interface TransactionDao {
     @Query("""
         UPDATE transactions SET excluded_from_analytics = :excluded, updated_at = :updatedAt
         WHERE id = :transactionId AND excluded_from_analytics != :excluded
-          AND is_frozen = 0
-          AND NOT EXISTS (
-              SELECT 1 FROM freeze_periods fp
-              WHERE fp.is_enabled = 1
-                AND datetime(date_time) BETWEEN datetime(fp.start_date_time) AND datetime(fp.end_date_time)
-          )
     """)
     suspend fun setExcludedFromAnalytics(transactionId: Long, excluded: Boolean, updatedAt: LocalDateTime): Int
 
@@ -550,12 +513,6 @@ interface TransactionDao {
     @Query("""
         UPDATE transactions SET profile_id = :profileId, updated_at = :updatedAt
         WHERE bank_name = :bankName AND account_number = :accountLast4 AND is_deleted = 0 AND profile_id IS NOT NULL AND profile_id != :profileId
-          AND is_frozen = 0
-          AND NOT EXISTS (
-              SELECT 1 FROM freeze_periods fp
-              WHERE fp.is_enabled = 1
-                AND datetime(date_time) BETWEEN datetime(fp.start_date_time) AND datetime(fp.end_date_time)
-          )
     """)
     suspend fun setProfileForAccountTransactions(bankName: String, accountLast4: String, profileId: Long, updatedAt: LocalDateTime): Int
 
@@ -608,36 +565,18 @@ interface TransactionDao {
     @Query("""
         UPDATE transactions SET updated_at = strftime('%Y-%m-%dT%H:%M:%f', 'now', 'localtime'), is_deleted = 1, transaction_hash = 'DELETED_' || id || '_' || transaction_hash
         WHERE duplicate_of_id = :winnerId AND is_deleted = 0
-          AND is_frozen = 0
-          AND NOT EXISTS (
-              SELECT 1 FROM freeze_periods fp
-              WHERE fp.is_enabled = 1
-                AND datetime(date_time) BETWEEN datetime(fp.start_date_time) AND datetime(fp.end_date_time)
-          )
     """)
     suspend fun softDeleteDuplicatesForWinner(winnerId: Long)
 
     @Query("""
         UPDATE transactions SET duplicate_of_id = :newWinnerId, updated_at = strftime('%Y-%m-%dT%H:%M:%f', 'now', 'localtime')
         WHERE duplicate_of_id = :oldWinnerId AND id != :newWinnerId AND is_deleted = 0
-          AND is_frozen = 0
-          AND NOT EXISTS (
-              SELECT 1 FROM freeze_periods fp
-              WHERE fp.is_enabled = 1
-                AND datetime(date_time) BETWEEN datetime(fp.start_date_time) AND datetime(fp.end_date_time)
-          )
     """)
     suspend fun reassignDuplicatesOwner(oldWinnerId: Long, newWinnerId: Long)
 
     @Query("""
         UPDATE transactions SET duplicate_of_id = :duplicateOfId, updated_at = :updatedAt
         WHERE id = :transactionId
-          AND is_frozen = 0
-          AND NOT EXISTS (
-              SELECT 1 FROM freeze_periods fp
-              WHERE fp.is_enabled = 1
-                AND datetime(date_time) BETWEEN datetime(fp.start_date_time) AND datetime(fp.end_date_time)
-          )
     """)
     suspend fun updateDuplicateOfId(transactionId: Long, duplicateOfId: Long?, updatedAt: LocalDateTime)
 
@@ -658,24 +597,12 @@ interface TransactionDao {
     @Query("""
         UPDATE transactions SET updated_at = strftime('%Y-%m-%dT%H:%M:%f', 'now', 'localtime'), is_deleted = 1, transaction_hash = 'DELETED_' || id || '_' || transaction_hash
         WHERE id = :transactionId
-          AND is_frozen = 0
-          AND NOT EXISTS (
-              SELECT 1 FROM freeze_periods fp
-              WHERE fp.is_enabled = 1
-                AND datetime(date_time) BETWEEN datetime(fp.start_date_time) AND datetime(fp.end_date_time)
-          )
     """)
     suspend fun softDeleteTransaction(transactionId: Long)
 
     @Query("""
         UPDATE transactions SET updated_at = strftime('%Y-%m-%dT%H:%M:%f', 'now', 'localtime'), is_deleted = 1, transaction_hash = 'DELETED_' || id || '_' || transaction_hash
         WHERE transaction_hash = :transactionHash
-          AND is_frozen = 0
-          AND NOT EXISTS (
-              SELECT 1 FROM freeze_periods fp
-              WHERE fp.is_enabled = 1
-                AND datetime(date_time) BETWEEN datetime(fp.start_date_time) AND datetime(fp.end_date_time)
-          )
     """)
     suspend fun softDeleteByHash(transactionHash: String)
 
@@ -780,7 +707,6 @@ interface TransactionDao {
         UPDATE transactions
         SET amount = :amount, currency = :currency, updated_at = :now
         WHERE id = :id AND amount = :expectedAmount AND currency = :expectedCurrency
-          AND is_frozen = 0
           AND NOT EXISTS (
               SELECT 1 FROM freeze_periods fp
               WHERE fp.is_enabled = 1

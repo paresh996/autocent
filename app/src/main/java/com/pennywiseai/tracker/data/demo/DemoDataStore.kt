@@ -14,6 +14,8 @@ import com.pennywiseai.tracker.data.database.entity.LoanDirection
 import com.pennywiseai.tracker.data.database.entity.LoanEntity
 import com.pennywiseai.tracker.data.database.entity.LoanShareEntity
 import com.pennywiseai.tracker.data.database.entity.LoanStatus
+import com.pennywiseai.tracker.data.database.entity.MerchantAliasEntity
+import com.pennywiseai.tracker.data.database.entity.MerchantMappingEntity
 import com.pennywiseai.tracker.data.database.entity.RecurringFrequency
 import com.pennywiseai.tracker.data.database.entity.RecurringTransactionEntity
 import com.pennywiseai.tracker.data.database.entity.SubscriptionEntity
@@ -28,6 +30,14 @@ import com.pennywiseai.tracker.data.database.entity.TransactionWithSplits
 import com.pennywiseai.tracker.data.manager.EmailChannelTag
 import com.pennywiseai.tracker.data.repository.LinkedTransactionSummary
 import com.pennywiseai.tracker.data.repository.TransactionRepository
+import com.pennywiseai.tracker.domain.model.rule.ActionType
+import com.pennywiseai.tracker.domain.model.rule.ConditionOperator
+import com.pennywiseai.tracker.domain.model.rule.FieldModification
+import com.pennywiseai.tracker.domain.model.rule.RuleAction
+import com.pennywiseai.tracker.domain.model.rule.RuleApplication
+import com.pennywiseai.tracker.domain.model.rule.RuleCondition
+import com.pennywiseai.tracker.domain.model.rule.TransactionField
+import com.pennywiseai.tracker.domain.model.rule.TransactionRule
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -94,6 +104,74 @@ class DemoDataStore @Inject constructor() {
     private val _freezePeriods = MutableStateFlow<List<FreezePeriodEntity>>(emptyList())
     val freezePeriods: StateFlow<List<FreezePeriodEntity>> = _freezePeriods.asStateFlow()
 
+    private val _rules = MutableStateFlow<List<TransactionRule>>(emptyList())
+    val rules: StateFlow<List<TransactionRule>> = _rules.asStateFlow()
+
+    private val _ruleApplications = MutableStateFlow<List<RuleApplication>>(emptyList())
+    val ruleApplications: StateFlow<List<RuleApplication>> = _ruleApplications.asStateFlow()
+
+    private val _merchantMappings = MutableStateFlow<List<MerchantMappingEntity>>(emptyList())
+    val merchantMappings: StateFlow<List<MerchantMappingEntity>> = _merchantMappings.asStateFlow()
+
+    private val _merchantAliases = MutableStateFlow<List<MerchantAliasEntity>>(emptyList())
+    val merchantAliases: StateFlow<List<MerchantAliasEntity>> = _merchantAliases.asStateFlow()
+
+    fun upsertRule(rule: TransactionRule) {
+        val current = _rules.value.toMutableList()
+        val idx = current.indexOfFirst { it.id == rule.id }
+        if (idx >= 0) current[idx] = rule else current.add(rule)
+        _rules.value = current.sortedBy { it.priority }
+    }
+
+    fun deleteRule(ruleId: String) {
+        _rules.value = _rules.value.filterNot { it.id == ruleId }
+        _ruleApplications.value = _ruleApplications.value.filterNot { it.ruleId == ruleId }
+    }
+
+    fun clearRules() {
+        _rules.value = emptyList()
+        _ruleApplications.value = emptyList()
+    }
+
+    fun setRuleActive(ruleId: String, isActive: Boolean) {
+        _rules.value = _rules.value.map { if (it.id == ruleId) it.copy(isActive = isActive) else it }
+    }
+
+    fun updateRulePriority(ruleId: String, priority: Int) {
+        _rules.value = _rules.value.map { if (it.id == ruleId) it.copy(priority = priority) else it }.sortedBy { it.priority }
+    }
+
+    fun addRuleApplication(application: RuleApplication) {
+        _ruleApplications.value = _ruleApplications.value + application
+    }
+
+    fun deleteRuleApplicationsForTransaction(transactionId: String) {
+        _ruleApplications.value = _ruleApplications.value.filterNot { it.transactionId == transactionId }
+    }
+
+    fun getMerchantMapping(merchantName: String): MerchantMappingEntity? =
+        _merchantMappings.value.firstOrNull { it.merchantName.equals(merchantName, ignoreCase = true) }
+
+    fun setMerchantMapping(merchantName: String, category: String, updatedAt: LocalDateTime = LocalDateTime.now()) {
+        val entity = MerchantMappingEntity(merchantName = merchantName, category = category, updatedAt = updatedAt)
+        val filtered = _merchantMappings.value.filterNot { it.merchantName.equals(merchantName, ignoreCase = true) }
+        _merchantMappings.value = (listOf(entity) + filtered).sortedBy { it.merchantName.lowercase() }
+    }
+
+    fun removeMerchantMapping(merchantName: String) {
+        _merchantMappings.value = _merchantMappings.value.filterNot { it.merchantName.equals(merchantName, ignoreCase = true) }
+    }
+
+    fun setMerchantAlias(merchantName: String, alias: String) {
+        val entity = MerchantAliasEntity(merchantName = merchantName, alias = alias, updatedAt = LocalDateTime.now())
+        val filtered = _merchantAliases.value.filterNot { it.merchantName.equals(merchantName, ignoreCase = true) }
+        _merchantAliases.value = (listOf(entity) + filtered).sortedBy { it.merchantName.lowercase() }
+    }
+
+    fun removeMerchantAlias(merchantName: String) {
+        _merchantAliases.value = _merchantAliases.value.filterNot { it.merchantName.equals(merchantName, ignoreCase = true) }
+    }
+
     fun addFreezePeriod(period: FreezePeriodEntity): Long {
         val nextId = (_freezePeriods.value.maxOfOrNull { it.id } ?: 8000L) + 1
         _freezePeriods.value = listOf(period.copy(id = nextId)) + _freezePeriods.value
@@ -114,7 +192,7 @@ class DemoDataStore @Inject constructor() {
         _freezePeriods.value.any { it.isEnabled && !dateTime.isBefore(it.startDateTime) && !dateTime.isAfter(it.endDateTime) }
 
     fun isTransactionFrozen(tx: TransactionEntity): Boolean =
-        tx.isFrozen || isTimestampFrozen(tx.dateTime)
+        isTimestampFrozen(tx.dateTime)
 
     fun setLocation(transactionId: Long, latitude: Double, longitude: Double, accuracy: Float? = null) {
         val entity = TransactionLocationEntity(
@@ -149,7 +227,7 @@ class DemoDataStore @Inject constructor() {
         initDemoData("USD")
     }
 
-    fun initDemoData(currency: String) {
+    fun initDemoData(currency: String, demoReceiptPath: String? = null) {
         clearDemoChatMessages()
         currentCurrency = currency
         val now = LocalDateTime.now()
@@ -183,7 +261,10 @@ class DemoDataStore @Inject constructor() {
                 isCreditCard = true,
                 timestamp = now,
                 currency = currency,
-                accountType = "CREDIT"
+                accountType = "CREDIT",
+                cardDueDay = now.plusDays(9).dayOfMonth.coerceIn(1, 28),
+                cardBillAmount = BigDecimal("1248.75"),
+                cardBillAsOf = now.minusDays(4)
             ),
             AccountBalanceEntity(
                 id = 8004L,
@@ -220,6 +301,7 @@ class DemoDataStore @Inject constructor() {
                 smsSender = "VM-CHASEB-S",
                 smsBody = "Spent $currency 18.50 on Chase Card xx4321 at Sweetgreen today.",
                 currency = currency,
+                receiptPath = demoReceiptPath,
                 transactionHash = "demo_hash_9001"
             ),
             TransactionEntity(
@@ -249,6 +331,9 @@ class DemoDataStore @Inject constructor() {
                 smsSender = "VM-CHASEB-S",
                 smsBody = "Debited $currency 45.00 from Chase A/c xx4321 at Shell Oil.",
                 currency = currency,
+                reimbursableAmount = BigDecimal("45.00"),
+                reimbursableDueAt = now.plusDays(5).withHour(11).withMinute(0),
+                reimbursableRemind = true,
                 transactionHash = "demo_hash_9003"
             ),
             TransactionEntity(
@@ -291,6 +376,9 @@ class DemoDataStore @Inject constructor() {
                 groupId = 4001L,
                 profileId = 2L,
                 currency = currency,
+                reimbursableAmount = BigDecimal("135.00"),
+                reimbursableDueAt = now.minusDays(1).withHour(19).withMinute(30),
+                reimbursableRemind = false,
                 transactionHash = "demo_hash_9006"
             ),
             TransactionEntity(
@@ -441,6 +529,9 @@ class DemoDataStore @Inject constructor() {
                 groupId = 4001L,
                 profileId = 2L,
                 currency = currency,
+                reimbursableAmount = BigDecimal("350.00"),
+                reimbursableDueAt = now.plusDays(2).withHour(18).withMinute(0),
+                reimbursableRemind = true,
                 transactionHash = "demo_hash_9016"
             ),
             TransactionEntity(
@@ -1162,7 +1253,15 @@ class DemoDataStore @Inject constructor() {
 
         // ── 8. Demo Groups, Loans, Goals, Budgets, Cards & Recurring Templates ──
         val demoGroups = listOf(
-            TransactionGroupEntity(id = 4001L, name = "Q4 Business Trip", note = "Reimbursable summit stay and client dinners", createdAt = now.minusDays(5), updatedAt = now),
+            TransactionGroupEntity(
+                id = 4001L,
+                name = "Q4 Business Trip",
+                note = "Reimbursable summit stay and client dinners",
+                createdAt = now.minusDays(5),
+                updatedAt = now,
+                tripStart = now.minusDays(6).withHour(0).withMinute(0),
+                tripEnd = now.plusDays(2).withHour(23).withMinute(59)
+            ),
             TransactionGroupEntity(id = 4002L, name = "Home & Utilities", note = "Monthly household essentials", createdAt = now.minusDays(4), updatedAt = now)
         )
 
@@ -1274,7 +1373,9 @@ class DemoDataStore @Inject constructor() {
                 monthStartDay = 1,
                 currency = currency,
                 includeAllCategories = false,
-                color = "#FC8019"
+                color = "#FC8019",
+                rolloverEnabled = true,
+                rolloverSince = monthStart.minusMonths(2)
             )
         )
         val demoBudgetCategories = listOf(
@@ -1324,6 +1425,137 @@ class DemoDataStore @Inject constructor() {
             )
         )
 
+        val demoFreezePeriods = listOf(
+            FreezePeriodEntity(
+                id = 8501L,
+                label = "Archived Statement History",
+                startDateTime = now.minusMonths(6).withDayOfMonth(1).withHour(0).withMinute(0).withSecond(0),
+                endDateTime = now.minusMonths(2).withDayOfMonth(1).minusDays(1).withHour(23).withMinute(59).withSecond(59),
+                isEnabled = true,
+                createdAt = now.minusDays(10),
+                updatedAt = now.minusDays(2)
+            )
+        )
+
+        val demoRules = listOf(
+            TransactionRule(
+                id = "demo_rule_coffee",
+                name = "Coffee & Lunch",
+                description = "Categorize Sweetgreen orders as Food & Dining and tag Wants",
+                priority = 10,
+                conditions = listOf(
+                    RuleCondition(TransactionField.MERCHANT, ConditionOperator.CONTAINS, "Sweetgreen")
+                ),
+                actions = listOf(
+                    RuleAction(TransactionField.CATEGORY, ActionType.SET, "Food & Dining"),
+                    RuleAction(TransactionField.TAGS, ActionType.ADD_TAG, "WANTS")
+                ),
+                isActive = true
+            ),
+            TransactionRule(
+                id = "demo_rule_block_otp",
+                name = "Block OTP & Promo SMS",
+                description = "Skip one-time password and promotional messages",
+                priority = 20,
+                conditions = listOf(
+                    RuleCondition(TransactionField.SMS_TEXT, ConditionOperator.CONTAINS, "OTP")
+                ),
+                actions = listOf(
+                    RuleAction(TransactionField.MERCHANT, ActionType.BLOCK, "")
+                ),
+                isActive = true
+            ),
+            TransactionRule(
+                id = "demo_rule_utilities",
+                name = "Electric Bills",
+                description = "Mark ConEdison as recurring Bills & Utilities with Needs tag",
+                priority = 30,
+                conditions = listOf(
+                    RuleCondition(TransactionField.MERCHANT, ConditionOperator.CONTAINS, "ConEdison")
+                ),
+                actions = listOf(
+                    RuleAction(TransactionField.CATEGORY, ActionType.SET, "Bills & Utilities"),
+                    RuleAction(TransactionField.IS_RECURRING, ActionType.SET, "true"),
+                    RuleAction(TransactionField.TAGS, ActionType.ADD_TAG, "NEEDS")
+                ),
+                isActive = true
+            ),
+            TransactionRule(
+                id = "demo_rule_travel",
+                name = "Summit Hotel Travel",
+                description = "Route Hyatt stays in $currency to Travel",
+                priority = 40,
+                conditions = listOf(
+                    RuleCondition(TransactionField.MERCHANT, ConditionOperator.CONTAINS, "Hyatt"),
+                    RuleCondition(TransactionField.CURRENCY, ConditionOperator.EQUALS, currency)
+                ),
+                actions = listOf(
+                    RuleAction(TransactionField.CATEGORY, ActionType.SET, "Travel")
+                ),
+                isActive = true
+            ),
+            TransactionRule(
+                id = "demo_rule_fuel_paused",
+                name = "Fuel Expense (Paused)",
+                description = "Sample paused rule matching fuel purchases with a reference ID",
+                priority = 50,
+                conditions = listOf(
+                    RuleCondition(TransactionField.MERCHANT, ConditionOperator.CONTAINS, "Shell"),
+                    RuleCondition(TransactionField.REFERENCE, ConditionOperator.IS_NOT_EMPTY, "")
+                ),
+                actions = listOf(
+                    RuleAction(TransactionField.CATEGORY, ActionType.SET, "Travel")
+                ),
+                isActive = false
+            )
+        )
+
+        val demoRuleApps = listOf(
+            RuleApplication(
+                id = "demo_app_1",
+                ruleId = "demo_rule_coffee",
+                ruleName = "Coffee & Lunch",
+                transactionId = "9001",
+                fieldsModified = listOf(
+                    FieldModification(TransactionField.CATEGORY, "Others", "Food & Dining", ActionType.SET),
+                    FieldModification(TransactionField.TAGS, null, "WANTS", ActionType.ADD_TAG)
+                )
+            ),
+            RuleApplication(
+                id = "demo_app_2",
+                ruleId = "demo_rule_utilities",
+                ruleName = "Electric Bills",
+                transactionId = "9004",
+                fieldsModified = listOf(
+                    FieldModification(TransactionField.CATEGORY, "Others", "Bills & Utilities", ActionType.SET),
+                    FieldModification(TransactionField.TAGS, null, "NEEDS", ActionType.ADD_TAG)
+                )
+            ),
+            RuleApplication(
+                id = "demo_app_3",
+                ruleId = "demo_rule_travel",
+                ruleName = "Summit Hotel Travel",
+                transactionId = "9016",
+                fieldsModified = listOf(
+                    FieldModification(TransactionField.CATEGORY, "Others", "Travel", ActionType.SET)
+                )
+            )
+        )
+
+        val demoMerchantMappings = listOf(
+            MerchantMappingEntity("sweetgreen", "Food & Dining", now.minusDays(1)),
+            MerchantMappingEntity("target superstore", "Groceries", now.minusDays(2)),
+            MerchantMappingEntity("conedison electric", "Bills & Utilities", now.minusDays(3)),
+            MerchantMappingEntity("shell oil", "Travel", now.minusDays(4)),
+            MerchantMappingEntity("amc theatres", "Entertainment", now.minusDays(5))
+        )
+
+        val demoMerchantAliases = listOf(
+            MerchantAliasEntity("Tech Corp Payroll", "Salary (Tech Corp)", now.minusDays(3)),
+            MerchantAliasEntity("ConEdison Electric", "Home Electric", now.minusDays(4)),
+            MerchantAliasEntity("Target Superstore", "Target", now.minusDays(5))
+        )
+
         _accounts.value = demoAccounts
         _transactions.value = demoTransactions
         _splits.value = demoSplits
@@ -1340,6 +1572,11 @@ class DemoDataStore @Inject constructor() {
         _budgetCategories.value = demoBudgetCategories
         _cards.value = demoCards
         _recurringTransactions.value = demoRecurring
+        _freezePeriods.value = demoFreezePeriods
+        _rules.value = demoRules
+        _ruleApplications.value = demoRuleApps
+        _merchantMappings.value = demoMerchantMappings
+        _merchantAliases.value = demoMerchantAliases
     }
 
     // ── Queries & Flow Adapters ──

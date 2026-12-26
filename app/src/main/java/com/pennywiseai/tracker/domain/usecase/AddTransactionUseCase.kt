@@ -47,9 +47,7 @@ class AddTransactionUseCase @Inject constructor(
         bypassDemo: Boolean = false,
         isTagReviewed: Boolean = true
     ): Long {
-        check(freezePeriodRepository?.isTimestampFrozen(date, bypassDemo = bypassDemo) != true) {
-            "Transactions within an active Freeze Period cannot be added."
-        }
+    // Manual adds are allowed even inside an active Locked Period.
         // Generate a unique hash for manual transactions
         val transactionHash = generateManualTransactionHash(
             amount = amount,
@@ -172,9 +170,7 @@ class AddTransactionUseCase @Inject constructor(
         toLast4: String,
         bypassDemo: Boolean = false
     ): Long {
-        check(freezePeriodRepository?.isTimestampFrozen(date, bypassDemo = bypassDemo) != true) {
-            "Transactions within an active Freeze Period cannot be added."
-        }
+    // Manual adds are allowed even inside an active Locked Period.
         // Unique hash incorporating both legs — with bank names, not just last4 —
         // so two distinct transfers (e.g. Kotak ••9999 vs HDFC ••9999 to the same
         // destination for the same amount at the same second) never collide on the

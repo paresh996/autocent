@@ -152,28 +152,25 @@ class TransactionDetailViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     val isIncomeHiddenByDefault: StateFlow<Boolean> = userPreferencesRepository.isIncomeHiddenByDefault
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AmountPrivacy.lockSensitiveDataEnabled)
 
-    val isFrozenByPeriod: StateFlow<Boolean> = combine(
+    val freezingPeriodId: StateFlow<Long?> = combine(
         _transaction,
         freezePeriodRepository?.observeAll() ?: flowOf(emptyList())
     ) { txn, periods ->
-        txn != null && periods.any {
-            it.isEnabled && !txn.dateTime.isBefore(it.startDateTime) && !txn.dateTime.isAfter(it.endDateTime)
+        txn?.let { t ->
+            periods.firstOrNull {
+                it.isEnabled && !t.dateTime.isBefore(it.startDateTime) && !t.dateTime.isAfter(it.endDateTime)
+            }?.id
         }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
-    private suspend fun ensureMutable(isDelete: Boolean = false): TransactionEntity? {
-        val current = _transaction.value ?: return null
-        if (transactionRepository.isTransactionFrozen(current)) {
-            _errorMessage.value = UiText.Res(
-                if (isDelete) R.string.freeze_period_blocked_delete_msg
-                else R.string.freeze_period_blocked_edit_msg
-            )
-            return null
-        }
-        return current
-    }
+    val isFrozenByPeriod: StateFlow<Boolean> = freezingPeriodId
+        .map { it != null }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
+    private suspend fun ensureMutable(isDelete: Boolean = false): TransactionEntity? =
+        _transaction.value
 
     fun toggleTransactionFrozen() {
         val current = _transaction.value ?: return
@@ -326,7 +323,8 @@ class TransactionDetailViewModel @Inject constructor(
 
     fun unlockIncome(
         activity: androidx.fragment.app.FragmentActivity,
-        onSuccess: () -> Unit = {}
+        onSuccess: () -> Unit = {},
+        onError: () -> Unit = {}
     ) {
         if (AmountPrivacy.incomeUnlocked) {
             onSuccess()
@@ -339,7 +337,8 @@ class TransactionDetailViewModel @Inject constructor(
                 AmountPrivacy.incomeUnlocked = true
                 onSuccess()
             },
-            onError = { /* ignored */ }
+            onError = { onError() },
+            onCancel = { onError() }
         )
     }
 
@@ -843,11 +842,6 @@ class TransactionDetailViewModel @Inject constructor(
     }
 
     fun enterEditMode() {
-        val current = _transaction.value
-        if (current != null && (current.isFrozen || isFrozenByPeriod.value)) {
-            _errorMessage.value = UiText.Res(R.string.freeze_period_blocked_edit_msg)
-            return
-        }
         _editableTransaction.value = _transaction.value?.copy()
         _isEditMode.value = true
         _errorMessage.value = null
@@ -1387,10 +1381,6 @@ class TransactionDetailViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            if (original != null && transactionRepository.isTransactionFrozen(original)) {
-                _errorMessage.value = UiText.Res(R.string.freeze_period_blocked_edit_msg)
-                return@launch
-            }
             // Goal contributions keep their share in the transaction's currency (#914).
             if (original != null && original.currency != toSave.currency &&
                 goalRepository.observeContributionsForTransaction(original.id).first().isNotEmpty()

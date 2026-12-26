@@ -539,7 +539,7 @@ private fun TrackingPage(
                     activeFreezePeriodCount
                 )
             },
-            onClick = { onNavigate(FreezePeriods) },
+            onClick = { onNavigate(FreezePeriods()) },
             position = ListItemPosition.Single,
             trailingText = if (freezePeriods.isEmpty()) null else freezePeriods.size.toString()
         )

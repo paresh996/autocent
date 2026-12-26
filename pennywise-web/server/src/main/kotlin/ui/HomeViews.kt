@@ -126,7 +126,7 @@ object HomeViews {
             head {
                 commonHead(
                     pageTitle = "$appName - Private, automated finance tracker for Android",
-                    description = "$appName builds on $upstreamName with Email Sync, Financial Brain, Beancount accounting, sensitive data locks, refund links, Freeze Periods, and scheduled backups.",
+                    description = "$appName builds on $upstreamName with Email Sync, Financial Brain, Beancount accounting, sensitive data locks, refund links, Locked Periods, and scheduled backups.",
                     canonicalPath = "/",
                 )
                 style { unsafe { +commonStyles; +landingStyles } }

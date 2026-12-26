@@ -88,6 +88,36 @@ class ApplicationTest {
     }
 
     @Test
+    fun testProxyHandlesRecorderEndpoint() = testApplication {
+        environment {
+            config = config.mergeWith(testConfig())
+        }
+        application {
+            module()
+        }
+        // recorder.js fetches its configuration with GET, not POST.
+        val response = client.get("/m/api/websites/c3542d12-71d0-47a0-a9a4-7dbe1428f318/recorder")
+        assertEquals(HttpStatusCode.NoContent, response.status)
+        val postResponse = client.post("/m/api/websites/c3542d12-71d0-47a0-a9a4-7dbe1428f318/recorder")
+        assertEquals(HttpStatusCode.NotFound, postResponse.status)
+    }
+
+    @Test
+    fun testProxyRejectsArbitraryWebsitesEndpoint() = testApplication {
+        environment {
+            config = config.mergeWith(testConfig())
+        }
+        application {
+            module()
+        }
+        // Umami v3.5 posts events to /api/event, never /api/websites/{id}/send.
+        val blocked = client.post("/m/api/websites/c3542d12-71d0-47a0-a9a4-7dbe1428f318/send")
+        assertEquals(HttpStatusCode.NotFound, blocked.status)
+        val allowed = client.post("/m/api/event")
+        assertEquals(HttpStatusCode.NoContent, allowed.status)
+    }
+
+    @Test
     fun testPrivacyPolicyExplicitlyScopedToAndroidApp() = testApplication {
         environment {
             config = config.mergeWith(testConfig())

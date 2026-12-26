@@ -140,7 +140,7 @@ object GuideViews {
                 def("Refunds & linked transactions", "Link an expense or credit to one or more income entries (even across currencies) so totals reflect your net out-of-pocket cost.")
                 def("Same merchant, every time", "When changing a category, toggle Apply to all to update past rows and remember it for future SMS.")
                 def("Exclude from analytics", "Keeps it in your history and balance but out of spending totals.")
-                def("Location & Freeze Periods", "Attach GPS or pick a pin on OpenStreetMap. Transactions inside an active Freeze Period stay locked against edits, rules, syncs, and deletes.")
+                def("Location and Locked Periods", "Attach GPS or pick a pin on OpenStreetMap. Transactions inside an active Locked Period are skipped by automatic SMS and email scans, and manual edits still work.")
             }
         },
         Guide(
@@ -373,7 +373,7 @@ object GuideViews {
                 Step("settings-tracking-email", "Turn on Email Tracking", "Enable Email Tracking and tap Email Sync. When both SMS and Email are enabled, ${BrandConfig.APP_NAME} deduplicates matching transactions automatically (SMS wins)."),
                 Step("email-sync", "Connect your mailbox", "Check Supported Email Banks (currently HDFC Bank). Choose Google OAuth 2.0 (works alongside IMAP on separate accounts) or IMAP + App Password."),
                 Step("email-sync-delivery", "Pick a delivery mode", "Choose Direct Polling + Instant Sync (lowest battery), Self-Hosted Email Bridge (24×7 watching without battery drain), or Real-Time Wake-up via ntfy."),
-                Step("email-sync-imap", "Direct IMAP IDLE & resync", "For IMAP-only instant push without external servers, enable Direct IMAP IDLE (shows a persistent notification). Force Re-Sync re-checks the scan period while respecting Freeze Periods."),
+                Step("email-sync-imap", "Direct IMAP IDLE and resync", "For IMAP-only instant push without external servers, turn on Direct IMAP IDLE (shows a persistent notification). Force Re-Sync scans the selected range again while skipping active Locked Periods."),
             ),
             "email gmail oauth imap app password bridge ntfy idle push sync hdfc",
             cover = "email-sync",
@@ -441,16 +441,16 @@ object GuideViews {
             }
         },
         Guide(
-            "freeze-periods", "Privacy & safety", "Freeze Periods (immutable history)",
-            "Lock reconciled date ranges so syncs, rules, imports, and accidental taps cannot alter past records.",
+            "freeze-periods", "Privacy & safety", "Locked Periods (protect past scans)",
+            "Keep automatic SMS and email scans from changing saved date ranges while keeping manual edits open.",
             listOf(
-                Step("freeze-periods", "Manage Freeze Periods", "Settings → SMS & Email Tracking → Freeze Periods lists every named date-and-time window with an instant enable/disable toggle."),
-                Step("freeze-period-add", "Add a Freeze Period", "Give it an optional label, exact start date & time, exact end date & time, and enable it. Frozen transactions cannot be inserted into, edited, demoted, unlinked, modified by rules/imports, wiped by Force Resync, or deleted."),
+                Step("freeze-periods", "Manage Locked Periods", "Settings -> SMS & Email Tracking -> Locked Periods lists every named date and time range with a quick enable/disable toggle."),
+                Step("freeze-period-add", "Add a Locked Period", "Give it an optional label, start date and time, and end date and time. Automatic SMS and email scans and Force Re-Sync skip dates inside an enabled Locked Period, while manual edits and deletes always work. Turn off or delete the period to let automatic scans touch those dates again."),
             ),
-            "freeze period immutable lock history audit reconcile force resync",
+            "locked period freeze period lock history audit reconcile force resync",
             cover = "freeze-periods",
         ) {
-            p { +"All Freeze Periods and frozen flags are preserved automatically inside .autocent backups and restores." }
+            p { +"All Locked Periods are saved automatically inside .autocent backups and restores." }
         },
 
         // ── Your data ──────────────────────────────────────────────────────────
@@ -467,7 +467,7 @@ object GuideViews {
         ) {
             dl(classes = "defs") {
                 def("Backup formats", "Exports AES-256-GCM encrypted .autocent backups (and restores both .autocent and legacy PennyWise .pennywisebackup files), plus Beancount (.bean / .bean.gpg) and 19-column CSV.")
-                def("What's preserved", "Transactions, accounts, categories, tags, rules, budgets, goals, loans, linked refunds, duplicate clusters, locations, Freeze Periods, Financial Brain profiles & sinking funds, webhooks, and security settings.")
+                def("What's preserved", "Transactions, accounts, categories, tags, rules, budgets, goals, loans, linked refunds, duplicate clusters, locations, Locked Periods, Financial Brain profiles & sinking funds, webhooks, and security settings.")
                 def("Include receipt photos", "Adds attached image & PDF receipts to the backup (50 MB receipt cap).")
                 def("Delete All Data", "Complete clean wipe of all tables, rules, profiles, and settings with authentication and anti-paste DELETE confirmation.")
             }
@@ -591,14 +591,17 @@ object GuideViews {
         Faq("Older transactions are missing.", "old history scan rescan past") {
             +"Set "
             path("Settings → SMS Scan Period")
-            +" to All Time, then long-press the sync button for a full rescan. ${BrandConfig.APP_NAME} can only see SMS still on your phone (and Freeze Periods protect covered dates from Force Resync)."
+            +" to All Time, then long-press the sync button for a full rescan. ${BrandConfig.APP_NAME} can only see SMS still on your phone (and Locked Periods skip covered dates during Force Re-Sync)."
         },
         Faq("A transaction shows up twice.", "duplicate double twice repeated sms email") {
             +"When SMS, Email, Notification, or UPI alerts match, duplicates are stored behind the main row with a +N badge (SMS takes priority over Email) and excluded from totals and AI. Tap See Duplicates under the summary card to Promote as Main or Mark as Non-Duplicate, or use ⋮ → Merge Duplicates."
         },
-        Faq("Why can't I edit, rule-update, or delete a transaction?", "freeze period locked immutable cannot edit delete") {
-            +"It likely falls inside an active Freeze Period or is marked frozen. Check "
-            path("Settings → SMS & Email Tracking → Freeze Periods")
+        Faq("What is the difference between Mark as reimbursable and Mark as loan?", "reimbursable loan difference iou refund") {
+            +"Mark as reimbursable is for a single expense or credit waiting on a payback, like an office bill or store return. It sets a reminder and does not change totals until you link the incoming refund. Mark as loan tracks a running balance with a person across multiple entries under Loans, and leaves the loaned part out of your spending totals right away. Use reimbursable for one-off refunds and loan for ongoing personal IOUs."
+        },
+        Faq("What do Locked Periods do?", "locked period freeze period sms email rescan edit delete") {
+            +"Automatic SMS and email scans, plus Force Re-Sync, skip transactions inside an enabled Locked Period. Manual edits and deletes always work. Manage them under "
+            path("Settings -> SMS & Email Tracking -> Locked Periods")
             +" to disable or adjust that date range temporarily."
         },
         Faq("Why are Income, Investments, or Balances showing dots (••••)?", "hidden dots mask privacy lock sensitive data") {
