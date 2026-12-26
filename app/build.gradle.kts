@@ -55,6 +55,7 @@ android {
     }
 
     val fdroidSplitApks = providers.gradleProperty("fdroidSplitApks").orNull.toBoolean()
+    val fdroidArm64Only = providers.gradleProperty("fdroidArm64Only").orNull.toBoolean()
     val hasReleaseSigningEnv = !System.getenv("RELEASE_STORE_FILE").isNullOrBlank()
 
     signingConfigs {
@@ -95,7 +96,11 @@ android {
             // Only restrict F-Droid to ARM architectures when not building CI split APKs for all ABIs.
             if (!fdroidSplitApks) {
                 ndk {
-                    abiFilters += setOf("arm64-v8a", "armeabi-v7a")
+                    abiFilters += if (fdroidArm64Only) {
+                        setOf("arm64-v8a")
+                    } else {
+                        setOf("arm64-v8a", "armeabi-v7a")
+                    }
                 }
             }
             // Type-safe flavor check for code that adapts to F-Droid (everything

@@ -1,0 +1,78 @@
+name: Branch Debug APK
+
+on:
+  push:
+    branches-ignore:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: branch-debug-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-arm64-debug:
+    name: Build arm64-v8a Debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Read version from app/build.gradle.kts
+        id: version
+        run: |
+          VERSION_NAME=$(grep -E '^\s*versionName\s*=' app/build.gradle.kts | head -n1 | sed -E 's/.*"([^"]+)".*/\1/')
+          SHORT_SHA=$(git rev-parse --short HEAD)
+          if [ -z "$VERSION_NAME" ]; then
+            echo "::error::Failed to parse versionName from app/build.gradle.kts"
+            exit 1
+          fi
+          echo "name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
+          echo "sha=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "Parsed version: ${VERSION_NAME}, commit: ${SHORT_SHA}"
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+
+      - name: Cache Gradle packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/libs.versions.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
+      - name: Build arm64-v8a fdroid debug APK
+        run: |
+          chmod +x ./gradlew
+          ./gradlew :app:assembleFdroidDebug -PfdroidArm64Only=true --no-daemon
+
+      - name: Collect APK
+        run: |
+          OUT_DIR="${RUNNER_TEMP}/branch-apk"
+          mkdir -p "$OUT_DIR"
+          cp app/build/outputs/apk/fdroid/debug/app-fdroid-debug.apk \
+            "$OUT_DIR/autocent-v${{ steps.version.outputs.name }}-${{ steps.version.outputs.sha }}-arm64-v8a-debug.apk"
+          ls -lh "$OUT_DIR"
+
+      - name: Upload debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: autocent-arm64-debug-${{ steps.version.outputs.sha }}
+          path: ${{ runner.TEMP }}/branch-apk/*.apk
+          retention-days: 14
+          if-no-files-found: error
