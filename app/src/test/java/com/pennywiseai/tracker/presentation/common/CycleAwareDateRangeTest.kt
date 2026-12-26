@@ -1,6 +1,5 @@
 package com.pennywiseai.tracker.presentation.common
 
-import com.pennywiseai.tracker.utils.DateRangeUtils
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -66,11 +65,13 @@ class CycleAwareDateRangeTest {
 
     @Test
     fun `periods that do not follow the cycle are unchanged`() {
+        // Fork policy: "This Month" and "Last Month" dropdown filters resolve strictly
+        // to calendar months (independent of budget cycle start day).
         assertEquals(false, TimePeriod.ALL.followsBudgetCycle)
         assertEquals(false, TimePeriod.CURRENT_FY.followsBudgetCycle)
         assertEquals(false, TimePeriod.CUSTOM.followsBudgetCycle)
-        assertEquals(true, TimePeriod.THIS_MONTH.followsBudgetCycle)
-        assertEquals(true, TimePeriod.LAST_MONTH.followsBudgetCycle)
+        assertEquals(false, TimePeriod.THIS_MONTH.followsBudgetCycle)
+        assertEquals(false, TimePeriod.LAST_MONTH.followsBudgetCycle)
 
         assertEquals(
             getDateRangeForPeriod(TimePeriod.CURRENT_FY),
@@ -79,19 +80,17 @@ class CycleAwareDateRangeTest {
         assertEquals(null, getCycleAwareDateRange(TimePeriod.CUSTOM, cycleStartDay = 25))
     }
 
-    // #686: a chip that just says "This Month" on an 11th-start cycle looks
-    // like a truncated chart. Show the resolved dates instead.
+    // Fork keeps calendar-month labels for "This Month" / "Last Month" regardless of cycleStartDay.
     @Test
     fun `issue 686 - non-calendar cycle chips show their dates`() {
         val today = LocalDate.of(2026, 8, 18)
 
-        // Compare through the formatter: month abbreviations are locale-dependent ("Sep"/"Sept").
         assertEquals(
-            DateRangeUtils.formatDateRange(LocalDate.of(2026, 8, 11), LocalDate.of(2026, 9, 10)),
+            "This Month",
             TimePeriod.THIS_MONTH.chipLabel(cycleStartDay = 11, customRangeLabel = null, label = "This Month", today = today)
         )
         assertEquals(
-            DateRangeUtils.formatDateRange(LocalDate.of(2026, 7, 11), LocalDate.of(2026, 8, 10)),
+            "Last Month",
             TimePeriod.LAST_MONTH.chipLabel(cycleStartDay = 11, customRangeLabel = null, label = "Last Month", today = today)
         )
         // Calendar cycle keeps the plain label; non-cycle periods are untouched.
