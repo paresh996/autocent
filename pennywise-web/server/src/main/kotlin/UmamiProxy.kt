@@ -81,7 +81,7 @@ object UmamiProxy {
                     call.respond(HttpStatusCode.NoContent)
                     return@get
                 }
-                proxyScript(call, UmamiConfig.scriptName)
+                proxyScript(call, UmamiConfig.scriptName, fallbackScriptName = "script.js")
             }
             get("/r.js") {
                 if (!isEnabled(application)) {
@@ -146,17 +146,9 @@ object UmamiProxy {
         }
     }
 
-    private suspend fun proxyScript(call: ApplicationCall, scriptName: String) {
-        val now = System.currentTimeMillis()
-        val cached = scriptCache[scriptName]
-        if (cached != null && cached.expiresAtMs > now) {
-            call.response.header(HttpHeaders.CacheControl, "public, max-age=600")
-            call.respondBytes(cached.body, ContentType.parse(cached.contentType), HttpStatusCode.OK)
-            return
-        }
-
+    private suspend fun fetchScriptBytes(scriptName: String): HttpResponse<ByteArray>? {
         val targetUri = URI.create("${UmamiConfig.baseUrl}/$scriptName")
-        val fetched = withContext(Dispatchers.IO) {
+        return withContext(Dispatchers.IO) {
             runCatching {
                 val request = HttpRequest.newBuilder(targetUri)
                     .timeout(Duration.ofSeconds(PROXY_TIMEOUT_SECONDS))
@@ -166,18 +158,57 @@ object UmamiProxy {
                 httpClient.send(request, HttpResponse.BodyHandlers.ofByteArray())
             }.getOrNull()
         }
+    }
 
-        if (fetched != null && fetched.statusCode() in 200..299 && fetched.body().isNotEmpty()) {
-            val contentType = fetched.headers().firstValue("Content-Type")
-                .orElse("application/javascript; charset=utf-8")
-            scriptCache[scriptName] = CachedScript(fetched.body(), contentType, now + SCRIPT_CACHE_TTL_MS)
+    private suspend fun proxyScript(
+        call: ApplicationCall,
+        scriptName: String,
+        fallbackScriptName: String? = null,
+    ) {
+        val now = System.currentTimeMillis()
+        val cached = scriptCache[scriptName]
+        if (cached != null && cached.expiresAtMs > now) {
             call.response.header(HttpHeaders.CacheControl, "public, max-age=600")
-            call.respondBytes(fetched.body(), ContentType.parse(contentType), HttpStatusCode.OK)
+            call.respondBytes(cached.body, ContentType.parse(cached.contentType), HttpStatusCode.OK)
+            return
+        }
+
+        val logger = call.application.log
+        var fetched = fetchScriptBytes(scriptName)
+        var ok = fetched != null && fetched.statusCode() in 200..299 && fetched.body().isNotEmpty()
+
+        if (!ok && fallbackScriptName != null && fallbackScriptName != scriptName) {
+            logger.warn(
+                "Umami script '{}' returned HTTP {} (bytes={}); falling back to '{}'",
+                scriptName,
+                fetched?.statusCode() ?: "error",
+                fetched?.body()?.size ?: 0,
+                fallbackScriptName,
+            )
+            fetched = fetchScriptBytes(fallbackScriptName)
+            ok = fetched != null && fetched.statusCode() in 200..299 && fetched.body().isNotEmpty()
+        }
+
+        if (ok && fetched != null) {
+            val rawCt = fetched.headers().firstValue("Content-Type")
+                .orElse("application/javascript; charset=utf-8")
+            val contentType = runCatching { ContentType.parse(rawCt) }
+                .getOrElse { ContentType.Application.JavaScript }
+            scriptCache[scriptName] = CachedScript(fetched.body(), contentType.toString(), now + SCRIPT_CACHE_TTL_MS)
+            call.response.header(HttpHeaders.CacheControl, "public, max-age=600")
+            call.respondBytes(fetched.body(), contentType, HttpStatusCode.OK)
         } else if (cached != null) {
             // Serve stale cache rather than breaking page analytics on a transient hiccup.
             call.response.header(HttpHeaders.CacheControl, "public, max-age=60")
             call.respondBytes(cached.body, ContentType.parse(cached.contentType), HttpStatusCode.OK)
         } else {
+            logger.warn(
+                "Failed to fetch Umami script '{}' (fallback='{}'): HTTP {} (bytes={})",
+                scriptName,
+                fallbackScriptName ?: "none",
+                fetched?.statusCode() ?: "error",
+                fetched?.body()?.size ?: 0,
+            )
             call.respond(HttpStatusCode.BadGateway, "// umami script unavailable")
         }
     }

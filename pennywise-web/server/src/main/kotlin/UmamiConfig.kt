@@ -15,9 +15,11 @@ object UmamiConfig {
         ?.takeIf { it.isNotBlank() }
         ?: "c3542d12-71d0-47a0-a9a4-7dbe1428f318"
 
+    // Default to script.js (metrics.js can return HTTP 204 behind Cloudflare);
+    // UmamiProxy also falls back to script.js automatically if a custom name fails.
     val scriptName: String = (System.getenv("UMAMI_SCRIPT_NAME")
         ?.takeIf { it.isNotBlank() }
-        ?: "metrics.js").trimStart('/')
+        ?: "script.js").trimStart('/')
 
     val recorderScriptName: String = (System.getenv("UMAMI_RECORDER_SCRIPT_NAME")
         ?.takeIf { it.isNotBlank() }
